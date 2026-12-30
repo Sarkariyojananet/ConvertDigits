@@ -1,5 +1,5 @@
 # Owner-directed category roadmap
-- Roman numerals: two-way converter (available), arithmetic calculator, date converter, printable chart and tattoo layout (planned).
+- Roman numerals: two-way converter, arithmetic calculator, date converter, chart and tattoo/font preview (all available; extended numeric notation up to 1,000,000, Gregorian year 1–3,999 for date inputs).
 - Date and calendar: Gregorian/Julian, Hebrew, Hijri, Nepali BS/AD (planned; verify official data and supported range first).
 - Numbers in words: English, Indian and international system, amount in words for INR/USD/GBP/PKR/BDT; later Hindi/Urdu/Bangla with native review.
 - Number systems: binary, decimal, hex, octal, configurable base conversion.

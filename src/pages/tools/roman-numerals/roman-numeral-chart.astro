@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {buildRomanChart,MAX_CHART_ROWS} from '../../../lib/roman-chart.mjs';
+const path='/tools/roman-numerals/roman-numeral-chart/';
+const title='Roman Numeral Chart 1-100 | Custom Ranges to 1,000,000';
+const description='The complete Roman numeral chart from 1 to 100, plus a custom chart generator from 1 to 1,000,000 with overline and calculator input notation. Print or download a UTF-8 CSV.';
+const reference=buildRomanChart(1,100);
+const groups=Array.from({length:4},(_,i)=>reference.slice(i*25,(i+1)*25));
+const faq=[
+ {q:'What is the Roman numeral for 100?',a:'100 is C. The reference chart above lists every number from 1 through 100, including 90 (XC), 99 (XCIX) and 100 (C).'},
+ {q:'How can I make a Roman numeral chart from 1 to 500?',a:'Enter 1 as the start and 500 as the end, then click Generate chart. The tool accepts up to 500 consecutive values per chart, which you can print or download as CSV.'},
+ {q:'Can I generate a chart from 1 to 1,000?',a:'The tool limits each generated range to 500 rows. Create 1-500 and 501-1,000 as two charts. Both use the same standard Roman notation.'},
+ {q:'How do I read numbers such as XLIX and XCIX?',a:'Read the groups rather than subtracting every smaller symbol from a larger one. XL is 40 and IX is 9, so XLIX is 49. XC is 90 and IX is 9, so XCIX is 99.'},
+ {q:'Can I print or save the chart?',a:'Yes. Print the 1-100 reference chart or a generated chart using the browser print dialog. Download CSV saves the decimal number, Roman numeral and ASCII calculator input in three UTF-8 columns for a spreadsheet.'},
+ {q:'How does the chart write numbers above 3,999?',a:'An overline multiplies a Roman symbol or group by 1,000. The chart uses overlines above 3,999 and also gives the ASCII calculator form. For example, 4,000 is I\u0305V\u0305, entered as _I_V; 1,000,000 is M\u0305, entered as _M.'},
+ {q:'Why can I not generate a chart beyond one million?',a:'This converter covers positive whole numbers through 1,000,000 and generates up to 500 consecutive rows at once. Zero and larger values are outside its supported notation and range.'},
+ {q:'Why does my clock use IIII instead of IV?',a:'Some clock faces use IIII for four as a historical or design convention. This chart uses standard modern notation, where four is IV.'}
+];
+const url=new URL(path,Astro.site).href;
+const graph={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#chart'}},
+ {'@type':'WebApplication','@id':url+'#chart',name:'Roman Numeral Chart',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled for custom ranges and downloads',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Roman numerals',item:'https://convertdigits.com/tools/roman-numerals/'},{'@type':'ListItem',position:3,name:'Roman Numeral Chart',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page chart-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/roman-numerals/">Roman numerals</a> / <span aria-current="page">Chart</span></nav>
+<header class="roman-intro"><span class="eyebrow">Reference and practice</span><h1>Roman numeral chart</h1><p class="lede">Look up any number from 1 to 100 in the reference chart, or generate a custom range up to 1,000,000. For extended values, compare visual overlines with the ASCII calculator input. Print your chart or save a three-column CSV.</p></header>
+<section class="roman-tool chart-tool" aria-labelledby="chart-generator">
+<div class="roman-tool-head"><div><h2 id="chart-generator">Generate a custom Roman numeral chart</h2><p>Choose the first and last numbers you want to see. Both ends of the range are included.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="chart-form" novalidate>
+<div class="chart-fields"><div class="roman-field"><label for="chart-start">Start number</label><input id="chart-start" type="text" inputmode="numeric" maxlength="7" placeholder="e.g. 101" autocomplete="off" aria-describedby="chart-range chart-error"/></div><div class="roman-field"><label for="chart-end">End number</label><input id="chart-end" type="text" inputmode="numeric" maxlength="7" placeholder="e.g. 150" autocomplete="off" aria-describedby="chart-range chart-error"/></div></div>
+<p id="chart-range" class="note">Use whole numbers from 1 to 1,000,000, with no more than {MAX_CHART_ROWS} rows per chart.</p><p id="chart-error" class="chart-error" role="alert"></p>
+<div class="roman-actions chart-actions"><button type="submit">Generate chart</button><button type="button" id="chart-clear" class="secondary">Clear</button></div>
+</form>
+<div id="custom-chart" hidden>
+<div class="chart-table-head"><div><h3 id="custom-heading">Custom chart</h3><p id="chart-status" role="status" aria-live="polite"></p></div><div class="chart-actions custom-actions"><button id="chart-download" type="button" class="secondary" disabled>Download CSV</button><button id="chart-print" type="button" class="secondary" disabled>Print chart</button></div></div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Generated Roman numeral table"><table class="chart-table custom-table"><caption class="sr-only" id="custom-caption">Generated Roman numeral chart</caption><thead><tr><th scope="col">Number</th><th scope="col">Roman numeral</th><th scope="col">Calculator input (ASCII)</th></tr></thead><tbody id="chart-rows"></tbody></table></div>
+</div>
+<p id="chart-download-status" class="note chart-actions" role="status" aria-live="polite"></p>
+<noscript><p>Enable JavaScript to generate, print or download a custom range. The complete 1–100 reference is available below.</p></noscript>
+<div class="chart-tool-foot"><span>1–1,000,000 (standard and overline notation)</span><span>Up to 500 consecutive values</span><span>Runs locally</span></div>
+</section>
+<section class="roman-tool chart-reference" id="reference-chart" aria-labelledby="reference-heading">
+<div class="chart-table-head"><div><h2 id="reference-heading">Roman numerals 1 to 100 chart</h2><p>Read each group from top to bottom. The four tables cover all 100 numbers without skipping any.</p></div><div class="chart-actions reference-actions" id="reference-actions" hidden><button id="reference-download" class="secondary" type="button">Download 1–100 CSV</button><button id="reference-print" class="secondary" type="button">Print 1–100</button></div></div>
+<p id="reference-status" class="note chart-actions" role="status" aria-live="polite"></p><div class="reference-grid">{groups.map(g=><div class="chart-group"><table class="chart-table"><caption>{g[0].number}–{g[g.length-1].number}</caption><thead><tr><th scope="col">Number</th><th scope="col">Roman</th></tr></thead><tbody>{g.map(r=><tr><td>{r.number}</td><td>{r.roman}</td></tr>)}</tbody></table></div>)}</div>
+</section>
+<div class="roman-guide chart-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#chart-generator">Custom chart generator</a><a href="#reference-chart">Chart 1–100</a><a href="#reading">Read the chart</a><a href="#larger">Larger numbers</a><a href="#extended-symbols">Extended symbols</a><a href="#printing">Print or download</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="reading"><h2>How to read the Roman numeral chart</h2><p>The reference chart is handy when you need a numeral quickly; learning a few anchor values also makes the chart easier to remember. Start with the seven standard symbols, then look at the jumps at 4, 9, 40 and 90.</p>
+<div class="chart-symbols" aria-label="Seven basic Roman numeral symbols">{[[1,'I'],[5,'V'],[10,'X'],[50,'L'],[100,'C'],[500,'D'],[1000,'M']].map(([n,r])=><div><strong>{r}</strong><span>{n}</span></div>)}</div>
+<p>For most values, combine symbol groups from largest to smallest. For example, 37 is XXXVII (30 + 7). Standard subtraction pairs are IV, IX, XL, XC, CD and CM. These groups account for entries such as 44 (XLIV), 59 (LIX) and 99 (XCIX). Do not write IL for 49 or IC for 99.</p></section>
+<section id="larger"><h2>Generate a chart for larger Roman numerals</h2><p>Enter 490 to 510 for a short reference around 500. The generated list includes CDXC (490), CDXCIX (499), D (500) and DX (510). For a range such as 1,000–1,100, the chart starts at M and ends at MC. For larger ranges, generate separate 500-row sections rather than one very long chart.</p><p>Up to 3,999, the chart uses ordinary standard Roman notation. For larger values, it uses an overline (vinculum), which multiplies the marked symbol by 1,000. This is an extended notation convention, not a single universal historical system. The largest supported value is 1,000,000, written M&#772; (calculator input _M). There is no zero. For a single conversion in either direction, use the <a href="/tools/roman-numerals/roman-numeral-converter/">Roman Numeral Converter</a>.</p></section>
+<section id="extended-symbols"><h2>Extended Roman numerals from 1,000 to 1,000,000</h2><p>In the extended convention, the overline marks symbols that are worth one thousand times their usual value. When a symbol is difficult to type, use its ASCII calculator input with an underscore before each marked letter.</p>
+<div class="extended-scroll"><table class="chart-table extended-table"><caption class="sr-only">Extended Roman numeral symbols and calculator input</caption><thead><tr><th scope="col">Value</th><th scope="col">Overlined symbol</th><th scope="col">Calculator input</th></tr></thead><tbody>{[[1000,'I'],[5000,'V'],[10000,'X'],[50000,'L'],[100000,'C'],[500000,'D'],[1000000,'M']].map(([value,symbol])=><tr><td>{Number(value).toLocaleString('en-US')}</td><td>{symbol+'\u0305'}</td><td>{'_'+symbol}</td></tr>)}</tbody></table></div>
+<p>For standard values through 3,999, the chart keeps the usual compact symbols (1,000 is M). The overlined I is also 1,000, and its input form is _I. At 4,000, the overlined IV group is written I&#772;V&#772;, or _I_V. At 4,001, use I&#772;V&#772;I, or _I_VI. A group is marked letter by letter; an underscore applies only to the next Roman letter.</p></section><section id="printing"><h2>Print a Roman numeral chart or use a CSV</h2><p>For a classroom reference or personal study, Print 1–100 opens your browser’s print dialog with only the reference tables. To make a shorter worksheet reference, generate the range you want and use Print chart. Paper size and margins depend on the print dialog, and your browser may also allow Save as PDF.</p><p>The UTF-8 CSV starts with Number, Roman numeral and Calculator input. The UTF-8 byte order mark helps spreadsheet programs display combining overlines correctly. Each row includes the visual and ASCII notation. Open the file in a spreadsheet to sort, highlight values or build exercises. The chart does not depend on a server or an account.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<section class="roman-more"><h2>Related tools</h2><p><a href="/tools/roman-numerals/roman-numeral-converter/">Roman Numeral Converter</a> · <a href="/tools/roman-numerals/roman-numeral-calculator/">Roman Numeral Calculator</a> · <a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman Numeral Date Converter</a> · <a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Roman Numeral Tattoo Font Preview</a> · <a href="/tools/roman-numerals/">Roman numeral tools</a></p><p class="note">Read our <a href="/editorial-guidelines/">editorial guidelines</a> for how conversion tools and their limits are checked.</p></section>
+</article></div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />
+<script>
+import {buildRomanChart,parseChartEndpoint,romanChartCsv,romanChartFilename} from '../../../lib/roman-chart.mjs';
+const form=document.querySelector<HTMLFormElement>('#chart-form')!,start=document.querySelector<HTMLInputElement>('#chart-start')!,end=document.querySelector<HTMLInputElement>('#chart-end')!,error=document.querySelector<HTMLElement>('#chart-error')!,custom=document.querySelector<HTMLElement>('#custom-chart')!,rows=document.querySelector<HTMLTableSectionElement>('#chart-rows')!,heading=document.querySelector<HTMLElement>('#custom-heading')!,caption=document.querySelector<HTMLElement>('#custom-caption')!,status=document.querySelector<HTMLElement>('#chart-status')!,download=document.querySelector<HTMLButtonElement>('#chart-download')!,print=document.querySelector<HTMLButtonElement>('#chart-print')!,downloadStatus=document.querySelector<HTMLElement>('#chart-download-status')!;
+let range:{start:number,end:number}|null=null;
+const urls=new Set<string>();
+function reset(){range=null;rows.replaceChildren();custom.hidden=true;download.disabled=true;print.disabled=true;error.textContent='';status.textContent='';downloadStatus.textContent='';start.removeAttribute('aria-invalid');end.removeAttribute('aria-invalid');}
+form.addEventListener('input',reset);
+form.addEventListener('submit',event=>{
+ event.preventDefault();reset();
+ let first:number,last:number;
+ try{first=parseChartEndpoint(start.value,'Start');}catch(ex){start.setAttribute('aria-invalid','true');error.textContent=(ex as Error).message;start.focus();return;}
+ try{last=parseChartEndpoint(end.value,'End');}catch(ex){end.setAttribute('aria-invalid','true');error.textContent=(ex as Error).message;end.focus();return;}
+ try{
+  const chart=buildRomanChart(first,last),frag=document.createDocumentFragment();
+  for(const item of chart){const tr=document.createElement('tr'),num=document.createElement('td'),roman=document.createElement('td'),ascii=document.createElement('td');num.textContent=String(item.number);roman.textContent=item.roman;ascii.textContent=item.calculatorInput;tr.append(num,roman,ascii);frag.append(tr);}
+  rows.replaceChildren(frag);range={start:first,end:last};heading.textContent='Roman numerals '+first.toLocaleString('en-US')+' to '+last.toLocaleString('en-US');caption.textContent=heading.textContent;custom.hidden=false;status.textContent=chart.length+' row'+(chart.length===1?'':'s')+' generated.';download.disabled=false;print.disabled=false;
+ }catch(ex){end.setAttribute('aria-invalid','true');error.textContent=ex instanceof Error?ex.message:'Unable to generate chart.';end.focus();}
+});
+document.querySelector('#chart-clear')?.addEventListener('click',()=>{form.reset();reset();start.focus();});
+function saveCsv(first:number,last:number,message=downloadStatus){const blob=new Blob([romanChartCsv(first,last)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');urls.add(url);link.href=url;link.download=romanChartFilename(first,last);document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},30000);message.textContent='CSV download requested: '+romanChartFilename(first,last)+'.';}
+download.addEventListener('click',()=>{if(range&&!download.disabled)saveCsv(range.start,range.end);});
+document.querySelector('#reference-download')?.addEventListener('click',()=>saveCsv(1,100,document.querySelector<HTMLElement>('#reference-status')!));
+function printChart(which:'reference'|'custom'){if(which==='custom'&&!range)return;document.documentElement.dataset.romanPrint=which;window.print();}
+document.querySelector('#reference-print')?.addEventListener('click',()=>printChart('reference'));
+print.addEventListener('click',()=>printChart('custom'));
+window.addEventListener('afterprint',()=>{delete document.documentElement.dataset.romanPrint;});
+window.addEventListener('pagehide',()=>{for(const url of urls)URL.revokeObjectURL(url);urls.clear();delete document.documentElement.dataset.romanPrint;});
+document.querySelector<HTMLElement>('#reference-actions')!.hidden=false;
+reset();
+</script>
+<style>
+.chart-page [hidden]{display:none!important}.chart-tool,.chart-reference{margin-bottom:24px}.chart-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.chart-fields input{font-size:1.2rem;font-weight:650;min-height:64px}.chart-error{min-height:1em;color:var(--ink);font-weight:650;margin:6px 0 12px}.chart-error:empty{min-height:0;margin:0}.chart-fields input[aria-invalid=true]{border:2px solid var(--focus)}.chart-tool-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:flex;gap:8px 20px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}.chart-tool-foot span::before{content:'✓ ';color:var(--accent);font-weight:800}.chart-table-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:18px}.chart-table-head p{margin:6px 0 0;font-size:.94rem}.chart-actions{display:flex;gap:8px;flex-wrap:wrap}.chart-actions button{font-size:.9rem;min-height:44px;padding:8px 12px}.chart-actions button:disabled{opacity:.5;cursor:not-allowed}.custom-actions{justify-content:flex-end}.chart-scroll{overflow:auto;max-height:530px;border:1px solid var(--line);border-radius:12px}.chart-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem;line-height:1.4}.chart-table th,.chart-table td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line)}.chart-table th{font-size:.82rem;background:var(--soft);color:var(--ink);font-weight:750}.chart-table td:first-child{color:var(--muted);font-weight:650;width:40%}.chart-table td:last-child{font-weight:760;color:var(--accent);letter-spacing:.025em;overflow-wrap:anywhere}.chart-table tbody tr:nth-child(even){background:var(--bg)}.chart-table tbody tr:last-child td{border-bottom:0}.custom-table,.extended-table{table-layout:fixed}.custom-table td:first-child,.extended-table td:first-child{width:25%}.custom-table td:nth-child(2),.extended-table td:nth-child(2){font-weight:760;color:var(--accent);line-height:1.6;overflow-wrap:anywhere}.custom-table td:last-child,.extended-table td:last-child{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}.extended-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}.custom-table thead th{position:sticky;top:0;z-index:1}.reference-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.chart-group{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.chart-group caption{text-align:left;padding:8px 11px;background:var(--surface);font-weight:800;color:var(--ink);border-bottom:1px solid var(--line)}.chart-symbols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0}.chart-symbols>div{display:grid;text-align:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px 4px;background:var(--surface)}.chart-symbols strong{font-size:1.25rem;color:var(--accent)}.chart-symbols span{color:var(--muted);font-size:.86rem}.chart-guide{margin-top:30px}
+/* Compact reference chart; print rules below retain every number. */ .reference-grid{gap:10px}.reference-grid .chart-table th,.reference-grid .chart-table td{padding:4px 8px;line-height:1.35}.reference-grid .chart-group caption{padding:6px 8px}.extended-table th,.extended-table td{padding:5px 8px}.chart-scroll{max-height:350px}@media(max-width:900px){.reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.chart-table-head{flex-wrap:wrap}.custom-actions{justify-content:flex-start}.chart-fields{gap:10px}.chart-fields input{min-height:52px;font-size:1rem}.reference-grid{gap:8px}.chart-table th,.chart-table td{padding:8px 7px;font-size:.79rem}.chart-group caption{padding:7px;font-size:.85rem}.reference-grid .chart-table th,.reference-grid .chart-table td{padding:3px 5px;line-height:1.35}.reference-grid .chart-group caption{padding:5px 6px}.extended-table th,.extended-table td{padding:4px 5px}.chart-symbols{grid-template-columns:repeat(4,minmax(0,1fr))}.chart-actions button{max-width:100%}}
+@media(max-width:340px){.reference-grid,.chart-fields{grid-template-columns:1fr}}
+@media print{
+ :global(body:has(.chart-page)){background:white!important;color:black!important}
+ :global(body:has(.chart-page)>header),:global(body:has(.chart-page)>footer),:global(body:has(.chart-page)>dialog),:global(body:has(.chart-page)>.skip),:global(body:has(.chart-page)>.floating-top){display:none!important}
+ .chart-page{padding:0!important;max-width:none}.chart-page>.breadcrumb,.chart-page>.roman-intro,.chart-guide,.chart-tool-foot,.chart-actions,#chart-form,.chart-tool>.roman-tool-head{display:none!important}.chart-reference,.chart-tool{box-shadow:none!important;border:0!important;background:white!important;color:black!important;padding:0!important;margin:0!important}.chart-scroll{max-height:none;overflow:visible;border:0}.chart-table th,.chart-table td,.chart-table caption{color:black!important;background:white!important;border-color:#aaa!important;padding:4px 5px;font-size:10pt}.chart-table th{font-weight:700}.chart-table tr{break-inside:avoid}.chart-table thead th{position:static}.reference-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.chart-group{break-inside:avoid;border-color:#aaa}.chart-table-head p{color:black!important}
+ :global(html[data-roman-print=custom]) .chart-reference{display:none!important}
+ :global(html:not([data-roman-print=custom])) .chart-tool{display:none!important}
+}
+</style>
+</BaseLayout>
+
+
+

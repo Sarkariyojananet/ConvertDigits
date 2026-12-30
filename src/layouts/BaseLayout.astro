@@ -1,7 +1,10 @@
 ---
 import '../styles/global.css';
+import { categories } from '../data/categories';
 const { title, description, path = '/', canonical = true } = Astro.props;
 const canonicalUrl = new URL(path, Astro.site);
+const shortLabels=['Roman numerals','Calendar','Numbers in words','Number systems','Date & time'];
+const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/'));
 ---
 <!doctype html>
 <html lang="en">
@@ -11,16 +14,78 @@ const canonicalUrl = new URL(path, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description}/>
     <meta name="robots" content="noindex, follow"/>
+    <script is:inline>
+      (() => {
+        let mode = 'system';
+        try { const saved = localStorage.getItem('convertdigits-theme'); if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved; } catch {}
+        const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeMode = mode;
+      })();
+    </script>
     {canonical && <link rel="canonical" href={canonicalUrl.href}/>}
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:type" content="website"/>
+    {canonical && <meta property="og:url" content={canonicalUrl.href}/>}
+    <meta name="theme-color" content="#284ac8"/>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <header><div class="wrap nav">
-      <a class="brand" href="/" aria-label="ConvertDigits home"><span class="mark" aria-hidden="true">1↔I</span>ConvertDigits</a>
-      <nav class="navlinks" aria-label="Main navigation"><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numerals</a><a href="/#categories">All categories</a><a href="/privacy/">Privacy</a></nav>
-    </div></header>
+    <header class="site-header" id="top" tabindex="-1">
+      <div class="wrap header-main">
+        <a class="brand" href="/" aria-label="ConvertDigits home"><span class="mark" aria-hidden="true">1↔I</span><span>Convert<span class="brand-accent">Digits</span></span></a>
+        <div class="header-tools">
+          <a class="header-quick" href="/tools/roman-numerals/roman-numeral-converter/">Roman converter <span aria-hidden="true">↗</span></a>
+          <div class="theme-control" id="theme-control">
+            <label class="sr-only" for="theme-select">Color theme</label>
+            <select id="theme-select" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+            <details class="theme-menu" id="theme-menu" hidden>
+              <summary id="theme-trigger" aria-label="Color theme: System">
+                <svg class="theme-indicator" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6M10 14v3"/></svg>
+                <span id="theme-label">System</span><svg class="theme-chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 5 5 5-5"/></svg>
+              </summary>
+              <div class="theme-options" aria-label="Color theme choices">
+                <button type="button" data-theme-choice="light" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2m0 12.4v2M1.8 10h2m12.4 0h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4"/></svg><span>Light</span><span class="theme-check" aria-hidden="true">✓</span></button>
+                <button type="button" data-theme-choice="dark" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16.6 12.4A7.2 7.2 0 0 1 7.6 3.4a7.2 7.2 0 1 0 9 9Z"/><path d="M14.8 2v5m-2.5-2.5h5" stroke-linecap="round"/></svg><span>Dark</span><span class="theme-check" aria-hidden="true">✓</span></button>
+                <button type="button" data-theme-choice="system" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6M10 14v3"/></svg><span>System</span><span class="theme-check" aria-hidden="true">✓</span></button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="menu-strip"><div class="wrap">
+        <nav class="desktop-menu" aria-label="Main navigation">
+          <a class:list={['menu-link',path==='/'&&'active']} href="/" aria-current={path==='/'&&canonical?'page':undefined}><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9.5 10 3l7 6.5v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg> Home</a>
+          {categories.map((c,i)=><a class:list={['menu-link',currentCategory?.id===c.id&&'active']} href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}>{shortLabels[i]}</a>)}
+        </nav>
+        <button type="button" class="drawer-open" id="drawer-open" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Browse tools</span><span class="drawer-current">{currentCategory?.title||'All categories'}</span><svg class="drawer-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <details class="mobile-menu"><summary><span class="mobile-bars" aria-hidden="true">☰</span><span>Browse tools</span><span class="menu-current">{currentCategory?.title||'All categories'}</span><span class="mobile-chevron" aria-hidden="true">⌄</span></summary><nav aria-label="Mobile navigation"><a href="/" aria-current={path==='/'&&canonical?'page':undefined}>Home</a>{categories.map((c,i)=><a href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}>{shortLabels[i]}</a>)}<a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a></nav></details>
+      </div></div>
+    </header>
+    <dialog id="mobile-drawer" class="mobile-drawer" aria-labelledby="drawer-title">
+      <div class="drawer-heading"><div><span class="eyebrow">ConvertDigits</span><h2 id="drawer-title">Browse tools</h2></div><button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <nav class="drawer-nav" aria-label="Mobile navigation"><a href="/" aria-current={path==='/'&&canonical?'page':undefined}><span>Home</span><span aria-hidden="true">›</span></a>{categories.map((c,i)=><a href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}><span>{shortLabels[i]}</span><span aria-hidden="true">›</span></a>)}</nav>
+      <div class="drawer-feature"><span class="tag live-tag">Available now</span><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter <span aria-hidden="true">→</span></a></div>
+      <nav class="drawer-policies" aria-label="Site information"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+    </dialog>
     <main id="content"><slot/></main>
-    <footer class="footer"><div class="wrap"><p>ConvertDigits · Development preview</p><a href="/privacy/">Privacy</a></div></footer>
+    <footer class="site-footer footer-v2"><div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about"><a class="brand" href="/"><span class="mark" aria-hidden="true">1↔I</span><span>ConvertDigits</span></a><p>Number and date conversions with visible rules, useful examples and honest limitations.</p><span class="footer-badge"><span aria-hidden="true">●</span> Browser-based tools</span></div>
+        <div><h2>Explore categories</h2><ul>{categories.map(c=><li><a href={'/tools/'+c.id+'/'}>{c.title}</a></li>)}</ul></div>
+        <div><h2>Quick access</h2><ul><li><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-calculator/">Roman numeral calculator</a></li><li><a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman numeral date converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-chart/">Roman numeral chart</a></li><li><a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Tattoo &amp; font preview</a></li><li><a href="/#categories">All categories</a></li><li><a href="/#content">Back to homepage</a></li></ul></div>
+        <div><h2>About &amp; policies</h2><ul><li><a href="/about/">About ConvertDigits</a></li><li><a href="/editorial-guidelines/">Editorial guidelines</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><p>ConvertDigits.com · Development preview</p><a href="#top" class="back-top">Back to top <span aria-hidden="true">↑</span></a></div>
+    </div></footer>
+    <button type="button" class="floating-top" id="floating-top" aria-label="Back to top" title="Back to top" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button>
+    <script>
+      import { initializeTheme } from '../scripts/theme';
+      import { initializeNavigation } from '../scripts/navigation';
+      initializeTheme();
+      initializeNavigation();
+    </script>
   </body>
 </html>

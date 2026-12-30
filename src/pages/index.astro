@@ -1,21 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const categories=[
-{title:'Roman numerals',desc:'Read, convert and calculate using Roman numbers. Start with the two-way converter.',href:'/tools/roman-numerals/roman-numeral-converter/'},
-{title:'Dates & calendars',desc:'Convert dates between calendar systems, including Gregorian, Julian and regional calendars.'},
-{title:'Numbers in words',desc:'Spell out amounts in international and South Asian number formats, with currency wording.'},
-{title:'Number systems',desc:'Work with decimal, binary, hexadecimal and octal representations.'},
-{title:'Date & time',desc:'Calculate date intervals, workdays and time conversions.'}
+import { categories } from '../data/categories';
+const faq = [
+['Which tools are ready to use?', 'Five Roman numeral tools are available: a number converter, arithmetic calculator, date converter, number chart and tattoo/font preview. Other categories have guides and planned tools.'],
+['Is a date converter the same as a date calculator?', 'No. A converter changes a date format or calendar system. A date calculator measures a duration, adds days or counts business days.'],
+['What is the difference between a lakh and a million?', 'One lakh is 100,000. One million is 1,000,000, or ten lakh. One crore is ten million. The value is the same regardless of how you group or spell it.'],
+['Do conversions happen on my device?', 'All five Roman numeral tools run in your browser. They do not require an account or send your input to a conversion service.'],
+['Can I use a Roman numeral date for a tattoo?', 'The Roman numeral date converter and tattoo/font preview support dates. Decide the order of day, month and year first and double-check the inscription before using it permanently.']
 ];
 ---
-<BaseLayout title="ConvertDigits | Number, Roman Numeral & Date Tools" description="A growing collection of browser-based number, Roman numeral and date conversion tools. Start with the free Roman numeral converter.">
-  <div class="wrap">
-    <section class="hero">
-      <div><span class="eyebrow">Numbers · Dates · Notation</span><h1>Different formats.<br/>Same meaning.</h1><p class="lede">Convert numbers and dates into the notation you need. Start with Roman numerals; more specialized conversion tools will follow.</p><a class="button" href="/tools/roman-numerals/roman-numeral-converter/">Convert Roman numerals →</a><p class="note" style="margin-top:12px">Runs in your browser. No account required.</p></div>
-      <div class="hero-demo" aria-label="Example: 2026 equals MMXXVI"><span class="eyebrow">Conversion example</span><div class="demo-row"><small>Decimal number</small><span class="digits">2026</span></div><div class="demo-arrow" aria-hidden="true">↓</div><div class="demo-row"><small>Roman numeral</small><span class="digits">MMXXVI</span></div><p class="note">M + M + X + X + V + I = 2026</p></div>
-    </section>
-    <section class="section" id="categories"><h2>Explore conversion categories</h2><p>Only tested tools are marked available. Planned categories are a development roadmap.</p><div class="grid">
-      {categories.map(c=><article class="card"><span class="tag">{c.href?'Available':'Planned'}</span><h3>{c.title}</h3><p>{c.desc}</p>{c.href&&<a href={c.href}>Open converter →</a>}</article>)}
-    </div></section>
-  </div>
+<BaseLayout title="ConvertDigits | Roman Numeral Converter, Number & Date Tools" description="Convert Roman numerals to numbers with a free browser-based tool. Explore guides to date converters, numbers in words, binary and hexadecimal, and time zones.">
+<div class="wrap">
+  <section class="home-hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Free online conversion tools</span>
+      <h1>Numbers and dates,<br/><span class="accent-text">made readable.</span></h1>
+      <p class="lede">Turn a number up to 1,000,000 into Roman numerals, work out what a different number format means, or understand how dates change between calendars. Find the right conversion for the job.</p>
+      <div class="actions"><a class="button" href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter <span aria-hidden="true">→</span></a><a class="button secondary" href="#categories">Browse categories</a></div>
+      <div class="hero-notes"><span>✓ Browser-based tool</span><span>✓ No account required</span><span>✓ Clear conversion rules</span></div>
+    </div>
+    <aside class="featured-conversion" aria-label="Featured working Roman numeral converter">
+      <div class="feature-top"><span class="tag live-tag">Available now</span><span class="mini-icon" aria-hidden="true">I↔1</span></div>
+      <h2>Roman numeral converter</h2><p>See the same value in two notations.</p>
+      <div class="demo-row"><span class="demo-label">Decimal number</span><strong class="digits">2026</strong></div><div class="convert-divider" aria-hidden="true"><span>↓</span></div><div class="demo-row accent-result"><span class="demo-label">Roman numeral</span><strong class="digits">MMXXVI</strong></div>
+      <div class="example-line"><small>Try something simple: 49 becomes XLIX.</small><a href="/tools/roman-numerals/roman-numeral-converter/">Open tool <span aria-hidden="true">→</span></a></div>
+    </aside>
+  </section>
+  <section class="section home-categories" id="categories">
+    <div class="section-heading"><div><span class="eyebrow">Tool library</span><h2>Find a conversion by category</h2></div><p>Start with a working tool or read a guide to a number, calendar or time format. Planned tools are clearly marked.</p></div>
+    <div class="category-grid">{categories.map((c,i)=><article class="category-card"><div class="category-card-top"><span class:list={['category-icon','tone-'+i]} aria-hidden="true">{c.icon}</span><span class:list={['tag',i===0?'live-tag':'plan-tag']}>{c.tag}</span></div><h3>{c.title}</h3><p>{c.summary}</p><div class="category-example">{c.example}</div><a class="category-link" href={'/tools/'+c.id+'/'}>Explore {c.title.toLowerCase()} <span aria-hidden="true">→</span></a></article>)}</div>
+  </section>
+  <section class="section">
+    <div class="learning-panel"><div><span class="eyebrow">A quick reference</span><h2>Same value, different format</h2><p>Think of a conversion as translating a value. The format changes, but the number itself remains the same. For example, the binary number 1010 and the decimal number 10 refer to the same value.</p><p>Date conversions need extra care. A calendar name, date order and sometimes a time zone are part of the input. If you leave one out, the result may be ambiguous.</p><a href="/tools/number-systems/">Read the number systems guide →</a></div><div class="reference-table"><table><caption>Common examples</caption><thead><tr><th scope="col">Input</th><th scope="col">Equivalent</th></tr></thead><tbody><tr><td>Roman XLIX</td><td>Decimal 49</td></tr><tr><td>Binary 1010</td><td>Decimal 10</td></tr><tr><td>1 million</td><td>10 lakh</td></tr><tr><td>12:00 UTC</td><td>17:30 IST (India)</td></tr></tbody></table></div></div>
+  </section>
+  <section class="section home-faq"><div><span class="eyebrow">Help with conversions</span><h2>Frequently asked questions</h2><p>What to check before using a number or date in a form, document or inscription.</p></div><div class="faq-stack">{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+  <section class="section"><div class="trust-strip"><div><h3>Built for clear, verifiable results</h3><p>Read how the site checks conversion rules, handles limits and marks tools that are still in development.</p></div><a class="button secondary" href="/editorial-guidelines/">Our editorial approach</a></div></section>
+</div>
 </BaseLayout>

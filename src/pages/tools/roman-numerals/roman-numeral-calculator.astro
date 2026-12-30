@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const path='/tools/roman-numerals/roman-numeral-calculator/';
+const title='Roman Numeral Calculator | Add, Subtract, Multiply & Divide';
+const description='Calculate with Roman numerals or decimal numbers up to 1,000,000. Add, subtract, multiply and divide, including extended overline notation and underscore calculator input.';
+const romanSymbols=[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]];
+const inputGroups=[
+  {label:'Standard Roman symbols',rows:romanSymbols.map(([letter,value])=>({roman:letter,value:Number(value),input:letter}))},
+  {label:'Extended symbols (overline = × 1,000)',rows:romanSymbols.map(([letter,value])=>({roman:letter+'\u0305',value:Number(value)*1000,input:'_'+letter}))}
+];
+const faq=[
+{q:'How do I use the Roman numeral calculator?',a:'Enter your first and second values as standard or overlined Roman numerals, or whole numbers from 1 to 1,000,000. Choose an operation and click Calculate. You will see the decimal result and, when possible, the Roman numeral result.'},
+{q:'Can I mix Roman and decimal numbers?',a:'Yes. Enter XIV as the first value and 9 as the second, select addition, then click Calculate. The result is 23, written XXIII in Roman numerals.'},
+{q:'How do you add Roman numerals?',a:'Convert each numeral to decimal, add the two values, then convert the sum back into standard Roman notation. XIV + IX is 14 + 9 = 23, or XXIII.'},
+{q:'What happens if the answer is zero or negative?',a:'The decimal answer is still shown. This calculator does not represent zero or negative numbers as standard Roman numerals, so the Roman result is marked unavailable.'},
+{q:'Can Roman numerals be divided?',a:'Yes. This calculator divides their decimal values. If the quotient is a positive integer within the supported range, such as XLVIII ÷ VI = VIII, it also returns the Roman numeral. A fractional result is shown as a decimal and exact fraction instead.'},
+{q:'What is the largest number I can calculate with?',a:'Each input must represent a whole number from 1 to 1,000,000. The decimal answer can be larger, such as 1,000,000 × 1,000,000 = 1,000,000,000,000, but Roman notation is returned only for integer answers up to 1,000,000.'},
+{q:'Why are invalid Roman numerals rejected?',a:'The calculator accepts standard modern notation and a declared overline convention for larger values. IL and IIII are not standard; write XLIX for 49 and IV for 4. For 4,000 use I̅V̅ or _I_V.'},
+{q:'Is this calculator free?',a:'Yes. It runs in your browser without registration or a conversion service. You can copy a valid result for personal reference.'}
+];
+const url=new URL(path,Astro.site).href;
+const graph={'@context':'https://schema.org','@graph':[
+{'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#calculator'}},
+{'@type':'WebApplication','@id':url+'#calculator',name:'Roman Numeral Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Roman numerals',item:'https://convertdigits.com/tools/roman-numerals/'},{'@type':'ListItem',position:3,name:'Roman Numeral Calculator',item:url}]},
+{'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/roman-numerals/">Roman numerals</a> / <span aria-current="page">Calculator</span></nav>
+  <header class="roman-intro"><span class="eyebrow">Free arithmetic tool</span><h1>Roman numeral calculator</h1><p class="lede">Add, subtract, multiply or divide Roman numerals and regular numbers. The calculator shows the decimal calculation and a Roman numeral answer when the result fits supported notation.</p></header>
+  <section class="roman-tool calc-tool" aria-labelledby="calc-heading">
+    <div class="roman-tool-head"><div><h2 id="calc-heading">Calculate with Roman numerals</h2><p>Enter two values, choose an operation and click Calculate.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+    <form id="calc-form" novalidate>
+      <div class="calc-inputs">
+        <div class="roman-field"><label for="first">First value</label><input id="first" type="text" maxlength="40" placeholder="e.g. XIV" autocomplete="off" spellcheck="false" aria-describedby="calc-range calc-error"/></div>
+        <fieldset class="calc-operations"><legend>Operation</legend><div class="operation-group">
+          {[['add','+','Add'],['subtract','−','Subtract'],['multiply','×','Multiply'],['divide','÷','Divide']].map(([value,symbol,name],i)=><label><input type="radio" name="operation" value={value} checked={i===0}/><span class="op-symbol">{symbol}</span><span class="op-name">{name}</span></label>)}
+        </div></fieldset>
+        <div class="roman-field"><label for="second">Second value</label><input id="second" type="text" maxlength="40" placeholder="e.g. IX or 9" autocomplete="off" spellcheck="false" aria-describedby="calc-range calc-error"/></div>
+      </div>
+      <p class="note" id="calc-range">Each input accepts a standard or overlined Roman numeral, underscore input such as _V, or a whole number from 1 to 1,000,000. <a class="calc-chart-link" href="#input-chart">See the Roman numeral input chart ↓</a></p>
+      <div id="calc-error" class="roman-error" role="status" aria-live="polite"></div>
+      <div class="calc-results">
+        <div class="roman-field roman-output"><label for="roman-answer">Roman numeral result</label><output id="roman-answer" for="first second" aria-live="polite"></output><p id="roman-note" class="note"></p></div>
+        <div class="roman-field roman-output decimal-output"><label for="decimal-answer">Decimal result</label><output id="decimal-answer" for="first second" aria-live="polite"></output><p id="calc-exact" class="note"></p></div>
+      </div>
+      <div id="calc-work" class="calc-work" hidden><span class="eyebrow">Calculation</span><p id="calc-expression"></p></div>
+      <div class="roman-actions"><button type="submit">Calculate</button><button type="button" id="calc-clear" class="secondary">Clear</button><button type="button" id="calc-copy" class="secondary copy-button" disabled>Copy result</button></div>
+      <p id="calc-copy-status" class="note" aria-live="polite"></p>
+    </form><noscript><p>Enable JavaScript to calculate. The worked examples below remain available.</p></noscript>
+    <div class="roman-tool-foot"><span>✓ Two inputs</span><span>✓ Exact fraction when needed</span><span>✓ Runs on your device</span></div>
+  </section>
+  <div class="roman-guide">
+    <aside class="roman-contents"><h2>On this page</h2><a href="#instructions">How to calculate</a><a href="#input-chart">Roman numeral input chart</a><a href="#arithmetic">Arithmetic examples</a><a href="#limits">When a Roman answer isn't possible</a><a href="#practice">Practice problems</a><a href="#faq">FAQs</a></aside>
+    <article class="roman-article">
+      <section id="instructions"><h2>How to calculate with Roman numerals</h2><p>Roman numerals are easy to recognise on a clock face, but multiplying two of them is a different problem. The Roman numeral calculator does the arithmetic with decimal values and writes the answer back into Roman notation when the answer is a supported integer.</p><ol class="roman-steps"><li>Type a standard Roman numeral or whole number in the first field.</li><li>Choose addition, subtraction, multiplication or division.</li><li>Enter the second value and click <strong>Calculate</strong>. Compare the Roman numeral result with the decimal result and the calculation shown underneath.</li></ol><p>Both inputs use the same range: 1 to 1,000,000. For values above 3,999, an overline multiplies each marked Roman symbol by 1,000. If your keyboard cannot type an overline, use an underscore before each marked symbol. You can use uppercase or lowercase Roman letters, or mix a Roman numeral with an ordinary number. Click Clear to start a fresh problem. To convert just one value, use the <a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a> instead.</p></section>
+      <section id="input-chart"><h2>Roman numeral values and calculator inputs</h2>
+        <p>Both fields accept these Roman symbols. For an overlined letter, type the letter with its overline or put an underscore immediately before it. Use the chart to enter values up to 1,000,000.</p>
+        <div class="calc-symbol-grid">{inputGroups.map(group=><div class="roman-table-wrap calc-symbol-table"><table>
+          <caption>{group.label}</caption><thead><tr><th scope="col">Roman numeral</th><th scope="col">Number value</th><th scope="col">Calculator input</th></tr></thead>
+          <tbody>{group.rows.map(row=><tr class:list={[row.value===1000&&'calc-thousand']}><td class="calc-symbol">{row.roman}</td><td class="calc-number">{row.value.toLocaleString('en-US')}</td><td><code>{row.input}</code></td></tr>)}</tbody>
+        </table></div>)}</div>
+        <p class="calc-chart-note"><strong>For example:</strong> to add 4,000 and 5,000, enter <code>_I_V</code> and <code>_V</code>, then select Add. The answer is 9,000, written I&#772;X&#772; (calculator input <code>_I_X</code>). Both M and <code>_I</code> mean 1,000. For more values, see the <a href="/tools/roman-numerals/roman-numeral-chart/">Roman numeral chart</a>.</p>
+      </section>
+      <section id="arithmetic"><h2>Roman numeral arithmetic examples</h2>
+        <h3>Addition: XIV + IX</h3><p>XIV equals 14 and IX equals 9. Add the decimal values to get 23, then write 20 as XX and 3 as III. The Roman answer is XXIII. This avoids incorrect combinations such as writing symbols in their original order without regrouping.</p>
+        <h3>Subtraction: XXV − VII</h3><p>Convert XXV to 25 and VII to 7. Subtract 7 from 25 to get 18. Eighteen is XVIII because X = 10, V = 5 and III = 3.</p>
+        <h3>Multiplication: XII × IV</h3><p>Multiplying 12 by 4 gives 48. Write 40 as XL and 8 as VIII. The answer is XLVIII.</p>
+        <h3>Extended addition: _V + _X</h3><p>Each overlined letter is multiplied by 1,000. _V is 5,000 and _X is 10,000. The sum is 15,000, displayed X̅V̅, with calculator input _X_V.</p><h3>Division: XLVIII ÷ VI</h3><p>48 divided by 6 gives 8, which is VIII. An integer quotient can be converted back directly, as long as it falls within the supported range.</p>
+      </section>
+      <section id="limits"><h2>When a Roman numeral answer isn't possible</h2><p>The Roman numeral convention used here does not represent zero, negative integers or fractional values. The calculator keeps the decimal result visible instead of inventing an invalid Roman numeral.</p><div class="roman-table-wrap"><table><caption>Examples of answers outside the Roman numeral range</caption><thead><tr><th scope="col">Calculation</th><th scope="col">Decimal answer</th><th scope="col">Why no Roman answer?</th></tr></thead><tbody><tr><td>X − X</td><td>0</td><td>Zero</td></tr><tr><td>V − IX</td><td>−4</td><td>Negative</td></tr><tr><td>VII ÷ II</td><td>3.5</td><td>Fractional</td></tr><tr><td>M̅ + I</td><td>1,000,001</td><td>Above the supported limit</td></tr></tbody></table></div>
+        <p>For division with a repeating decimal, the calculator gives an exact fraction and labels the decimal as approximate. For example, I ÷ III is exactly 1/3 and approximately 0.333333. It never rounds that quotient to a Roman numeral.</p>
+        <p>Extended Roman systems for large numbers vary. This calculator uses the overline multiplier convention from 4,000 through 1,000,000, and retains familiar standard notation through 3,999. For example, _V + _X is V̅ + X̅ = X̅V̅, or 15,000; _M represents one million. Values beyond that cap remain visible in decimal form.</p>
+      </section>
+      <section id="practice"><h2>Try these Roman numeral maths problems</h2><p>Cover the answers and try working out the decimal result before you use the tool.</p><div class="roman-table-wrap"><table><caption>Practice problems and checked answers</caption><thead><tr><th scope="col">Problem</th><th scope="col">Decimal</th><th scope="col">Roman</th></tr></thead><tbody>
+        { [['VIII + XII','20','XX'],['XL − XVI','24','XXIV'],['XIX × II','38','XXXVIII'],['C ÷ V','20','XX'],['L + XLIX','99','XCIX']].map(row=><tr>{row.map(cell=><td>{cell}</td>)}</tr>)}
+      </tbody></table></div><p>If you are unsure why XCIX represents 99 rather than IC, the converter's <a href="/tools/roman-numerals/roman-numeral-converter/#rules">subtraction rules and chart</a> explain the permitted pairs.</p></section>
+      <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+      <section class="roman-more"><h2>Related tools</h2><p><a href="/tools/roman-numerals/roman-numeral-converter/">Roman Numeral Converter</a> · <a href="/tools/roman-numerals/roman-numeral-chart/">Roman Numeral Chart</a> · <a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman Numeral Date Converter</a> · <a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Tattoo &amp; Font Preview</a> · <a href="/tools/roman-numerals/">Roman numeral categories</a></p><p class="note">Read our <a href="/editorial-guidelines/">editorial guidelines</a> for how conversion tools and limits are checked.</p></section>
+    </article>
+  </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />
+<script>
+  import {calculateRoman,parseRomanOperand} from '../../../lib/roman-calculator.mjs';
+  const form=document.querySelector<HTMLFormElement>('#calc-form')!;
+  const first=document.querySelector<HTMLInputElement>('#first')!;
+  const second=document.querySelector<HTMLInputElement>('#second')!;
+  const roman=document.querySelector<HTMLOutputElement>('#roman-answer')!;
+  const decimal=document.querySelector<HTMLOutputElement>('#decimal-answer')!;
+  const note=document.querySelector<HTMLElement>('#roman-note')!;
+  const exact=document.querySelector<HTMLElement>('#calc-exact')!;
+  const error=document.querySelector<HTMLElement>('#calc-error')!;
+  const work=document.querySelector<HTMLElement>('#calc-work')!;
+  const expression=document.querySelector<HTMLElement>('#calc-expression')!;
+  const copy=document.querySelector<HTMLButtonElement>('#calc-copy')!;
+  const copyStatus=document.querySelector<HTMLElement>('#calc-copy-status')!;
+  let copyText='',version=0;
+  function reset(){version++;roman.textContent='';decimal.textContent='';note.textContent='';exact.textContent='';error.textContent='';expression.textContent='';copyStatus.textContent='';first.removeAttribute('aria-invalid');second.removeAttribute('aria-invalid');work.hidden=true;copy.disabled=true;copyText='';}
+  form.addEventListener('input',reset);
+  for(const radio of form.querySelectorAll('input[name=operation]'))radio.addEventListener('change',reset);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();reset();
+    for(const [el,name] of [[first,'First value'],[second,'Second value']] as const){
+      try{parseRomanOperand(el.value);}catch(e){el.setAttribute('aria-invalid','true');error.textContent=name+': '+(e instanceof Error?e.message:'Invalid input.');el.focus();return;}
+    }
+    const op=form.querySelector<HTMLInputElement>('input[name=operation]:checked')?.value||'add';
+    try{
+      const r=calculateRoman(first.value,second.value,op);
+      roman.textContent=r.roman||'Not representable';
+      decimal.textContent=r.decimalText;
+      note.textContent=r.note;
+      exact.textContent=r.denominator===1?'Exact whole-number result.':'Exact fraction: '+r.exact;
+      expression.textContent=r.aRoman+' ('+r.a+') '+r.operation+' '+r.bRoman+' ('+r.b+') = '+r.exact+(r.roman?' = '+r.roman:'');
+      work.hidden=false;copyText=r.roman||r.exact;copy.disabled=false;
+    }catch(e){error.textContent=e instanceof Error?e.message:'Unable to calculate.';}
+  });
+  document.querySelector('#calc-clear')?.addEventListener('click',()=>{form.reset();reset();first.focus();});
+  copy.addEventListener('click',async()=>{const v=version,text=copyText;if(!text||copy.disabled)return;try{await navigator.clipboard.writeText(text);if(v===version)copyStatus.textContent='Result copied.';}catch{if(v===version)copyStatus.textContent='Copy is unavailable. Select the result or exact fraction to copy manually.';}});
+  reset();
+</script>
+<style>
+.calc-chart-link{font-weight:650;color:var(--accent);text-underline-offset:3px}
+.calc-symbol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.calc-symbol-grid .calc-symbol-table{margin:0;min-width:0}
+.calc-symbol-table table{table-layout:fixed}
+.calc-symbol-table caption{font-size:.93rem;color:var(--ink)}
+.calc-symbol-table th,.calc-symbol-table td{padding:5px;text-align:center;vertical-align:middle}
+.calc-symbol-table thead th{font-weight:750;line-height:1.35}
+.calc-symbol-table .calc-symbol{font-family:Georgia,'Times New Roman',serif;font-size:1.25rem;line-height:1.65;font-weight:600;color:var(--accent)}
+.calc-symbol-table .calc-number{font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
+.calc-symbol-table code,.calc-chart-note code{font:650 .95rem/1.5 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);padding:3px 6px;border-radius:5px;overflow-wrap:anywhere}
+.calc-symbol-table .calc-thousand td,.calc-symbol-table tbody tr:hover td{background:var(--soft)}
+.roman-article .calc-chart-note{background:var(--surface);border-left:3px solid var(--accent);padding:10px 13px;border-radius:0 8px 8px 0}
+@media(max-width:600px){.calc-symbol-grid{grid-template-columns:1fr;gap:9px}.calc-symbol-table th,.calc-symbol-table td{padding:4px 5px;font-size:.82rem}.calc-symbol-table .calc-symbol{font-size:1.05rem}.calc-symbol-table code{font-size:.82rem;padding:2px 4px}}
+</style>
+</BaseLayout>

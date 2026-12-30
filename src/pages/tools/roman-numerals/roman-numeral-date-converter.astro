@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const path='/tools/roman-numerals/roman-numeral-date-converter/';
+const title='Roman Numeral Date Converter | Convert a Birthday or Date';
+const description='Convert a Gregorian date, birthday or anniversary into Roman numerals. Choose day, month and year order and separators, validate the date and copy the result.';
+const faq=[
+ {q:'How do I write a birthday in Roman numerals?',a:'Enter your birthday in the selected date order, then choose a separator and click Convert. For 18 June 1998 in day-month-year order, the result is XVIII.VI.MCMXCVIII with period separators.'},
+ {q:'Is 05/06/2026 May 6 or June 5?',a:'It depends on the date order. DD/MM/YYYY means 5 June 2026; MM/DD/YYYY means May 6, 2026. The converter follows your explicit selection and displays the equivalent year-month-day date.'},
+ {q:'Why does the tool reject 29 February 1900?',a:'The Gregorian leap-year rule excludes century years unless they are divisible by 400. The year 1900 was not a leap year, but 2000 was.'},
+ {q:'Can I use a date from before 1582?',a:'Yes, within years 0001 to 3999. The tool applies Gregorian rules retrospectively for consistency. That does not mean the Gregorian calendar was in use at the time in a particular place.'},
+ {q:'What is the correct Roman numeral date tattoo format?',a:'There is no single mandatory tattoo or decorative date format. Choose the order and separator that express your intended date, and double-check both the ordinary date and Roman result before using them permanently.'},
+ {q:'Can I enter a two-digit year like 24?',a:'No. Use four digits, such as 2024 or 0024, to avoid accidentally confusing years 24 and 2024.'},
+ {q:'Does this converter change the calendar system?',a:'No. It validates the date using Gregorian rules and changes the notation of the day, month and year individually. It does not convert dates between Gregorian and Julian calendars or calculate a historical Roman calendar date.'},
+ {q:'Does the date leave my device?',a:'No. The validation and conversion run in your browser. The result is ordinary text that you can copy.'}
+];
+const url=new URL(path,Astro.site).href;
+const graph={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#converter'}},
+ {'@type':'WebApplication','@id':url+'#converter',name:'Roman Numeral Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Roman numerals',item:'https://convertdigits.com/tools/roman-numerals/'},{'@type':'ListItem',position:3,name:'Roman Numeral Date Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/roman-numerals/">Roman numerals</a> / <span aria-current="page">Date converter</span></nav>
+<header class="roman-intro"><span class="eyebrow">Free date notation tool</span><h1>Roman numeral date converter</h1><p class="lede">Turn a birthday, anniversary or other date into Roman numerals. Choose how day, month and year are ordered, check the interpreted date and copy the result.</p></header>
+<section class="roman-tool" aria-labelledby="date-heading">
+<div class="roman-tool-head"><div><h2 id="date-heading">Convert a date to Roman numerals</h2><p>Choose your date order, type the date and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="date-form" novalidate>
+<div class="date-settings"><div class="roman-field"><label for="date-order">Date order</label><select id="date-order" name="date-order"><option value="DMY">DD/MM/YYYY (day first)</option><option value="MDY">MM/DD/YYYY (month first)</option><option value="YMD">YYYY/MM/DD (year first)</option></select></div>
+<div class="roman-field"><label for="date-separator">Roman result separator</label><select id="date-separator" name="date-separator"><option value=".">Period (.)</option><option value="/">Slash (/)</option><option value="-">Hyphen (-)</option><option value=" ">Space</option></select></div></div>
+<div class="roman-fields date-fields"><div class="roman-field"><label for="date-input">Date</label><input id="date-input" name="date-input" type="text" maxlength="12" placeholder="DD/MM/YYYY" autocomplete="off" spellcheck="false" aria-describedby="date-hint date-error"/><p id="date-hint" class="note">Use four digits for the year (0001–3999). Separate numbers with matching /, - or . characters.</p></div>
+<div class="roman-field roman-output"><label for="date-result">Roman numeral result</label><output id="date-result" for="date-input date-order date-separator" aria-live="polite"></output><p id="date-normalized" class="note"></p></div></div>
+<div id="date-error" class="roman-error" role="alert"></div>
+<div id="date-breakdown" class="date-breakdown" hidden><div><span>Day</span><strong id="date-day"></strong></div><div><span>Month</span><strong id="date-month"></strong></div><div><span>Year</span><strong id="date-year"></strong></div></div>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="date-clear" class="secondary">Clear</button><button type="button" id="date-copy" class="secondary copy-button" disabled>Copy result</button></div><p id="date-copy-status" class="note" aria-live="polite"></p>
+</form><noscript><p>Enable JavaScript to convert dates. The checked examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>Gregorian date validation</span><span>Standard Roman numerals I–MMMCMXCIX</span><span>Runs on your device</span></div>
+</section>
+<div class="roman-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#instructions">How to convert a date</a><a href="#examples">Worked examples</a><a href="#validation">Valid dates and limits</a><a href="#permanent">Dates on inscriptions</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="instructions"><h2>How to write a date in Roman numerals</h2><ol class="roman-steps"><li>Choose DD/MM/YYYY for day-first dates, MM/DD/YYYY for month-first dates or YYYY/MM/DD for year-first dates.</li><li>Enter the date using slashes, hyphens or periods. Write the complete four-digit year.</li><li>Choose the separator for your Roman result and click <strong>Convert</strong>.</li><li>Check the displayed Gregorian date in year-month-day order, then copy the Roman text.</li></ol><p>Each component is converted independently: 18 becomes XVIII, 6 becomes VI and 1998 becomes MCMXCVIII. It is not one long Roman numeral calculated by combining all the decimal digits.</p></section>
+<section id="examples"><h2>Roman numeral date examples</h2><p>The same calendar date can look different depending on its ordering. For 18 June 1998, these three inputs all describe the same day.</p><div class="roman-table-wrap"><table><caption>Same date, different order</caption><thead><tr><th scope="col">Date order</th><th scope="col">Input</th><th scope="col">Roman date</th></tr></thead><tbody><tr><td>DD/MM/YYYY</td><td>18/06/1998</td><td>XVIII.VI.MCMXCVIII</td></tr><tr><td>MM/DD/YYYY</td><td>06/18/1998</td><td>VI.XVIII.MCMXCVIII</td></tr><tr><td>YYYY/MM/DD</td><td>1998/06/18</td><td>MCMXCVIII.VI.XVIII</td></tr></tbody></table></div>
+<h3>Leap-day example: 29 February 2000</h3><p>In day-first order, 29/02/2000 is XXIX.II.MM. February 29 is valid because 2000 is divisible by 400. By contrast, 29/02/1900 is rejected.</p><h3>Changing only the separator</h3><p>For 7 April 2024 in day-first order, VII-IV-MMXXIV and VII/IV/MMXXIV both represent the same date. The separator is purely visual.</p></section>
+<section id="validation"><h2>How date validation works</h2><p>The converter checks month and day numbers and uses Gregorian leap-year rules: a year divisible by 4 is a leap year, except a century year must also be divisible by 400. April has 30 days; February has 28 or 29. Impossible dates such as 31 April are rejected instead of automatically rolling into the next month.</p><p>The supported year range is 0001 through 3999, because standard modern Roman numerals cover 1 through 3,999. Zero and BCE years are not supported. The tool applies the Gregorian calendar proleptically, extending the same rules to earlier years. It does not recreate local historical calendar transitions or ancient Roman calendar conventions. See the <a href="https://aa.usno.navy.mil/faq/leap_years">US Naval Observatory's explanation of leap years</a> for the rule used here.</p></section>
+<section id="permanent"><h2>Before using a Roman numeral date on a tattoo or engraving</h2><p>Check the original date against a reliable record, especially when both the day and month are below 13. For example, 05/06/2026 could mean 5 June or May 6. Confirm the intended order with the person receiving the engraving or tattoo. Periods, hyphens and slashes are modern presentation choices; they do not turn the result into an ancient Roman calendar inscription.</p><p>Use the <a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a> to verify a single day, month or year independently. The <a href="/tools/roman-numerals/roman-numeral-chart/">Roman numeral chart</a> helps compare common day and month values. To compare the appearance of your verified date in different type styles, try the <a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Roman numeral tattoo font preview</a>. For arithmetic with individual Roman numbers, use the <a href="/tools/roman-numerals/roman-numeral-calculator/">Roman numeral calculator</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<section class="roman-more"><h2>Related tools</h2><p><a href="/tools/roman-numerals/roman-numeral-converter/">Roman Numeral Converter</a> · <a href="/tools/roman-numerals/roman-numeral-calculator/">Roman Numeral Calculator</a> · <a href="/tools/roman-numerals/">Roman numeral tools</a></p><p class="note"><a href="/editorial-guidelines/">Editorial guidelines</a></p></section>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(graph)}/>
+<script>
+import {convertRomanDate} from '../../../lib/roman-date.mjs';
+const form=document.querySelector<HTMLFormElement>('#date-form')!;
+const input=document.querySelector<HTMLInputElement>('#date-input')!,order=document.querySelector<HTMLSelectElement>('#date-order')!,separator=document.querySelector<HTMLSelectElement>('#date-separator')!,output=document.querySelector<HTMLOutputElement>('#date-result')!,error=document.querySelector<HTMLElement>('#date-error')!,normalized=document.querySelector<HTMLElement>('#date-normalized')!,breakdown=document.querySelector<HTMLElement>('#date-breakdown')!,copy=document.querySelector<HTMLButtonElement>('#date-copy')!,copyStatus=document.querySelector<HTMLElement>('#date-copy-status')!;
+let version=0,text='';
+function reset(){version++;output.textContent='';normalized.textContent='';error.textContent='';copyStatus.textContent='';input.removeAttribute('aria-invalid');breakdown.hidden=true;copy.disabled=true;text='';for(const id of ['date-day','date-month','date-year'])document.getElementById(id)!.textContent='';input.placeholder=order.value==='YMD'?'YYYY/MM/DD':order.value==='MDY'?'MM/DD/YYYY':'DD/MM/YYYY';}
+form.addEventListener('input',reset);order.addEventListener('change',reset);separator.addEventListener('change',reset);
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{const r=convertRomanDate(input.value,order.value,separator.value);output.textContent=r.roman;normalized.textContent='Interpreted Gregorian date (YYYY-MM-DD): '+r.iso;document.getElementById('date-day')!.textContent=r.components.day+' ('+r.day+')';document.getElementById('date-month')!.textContent=r.components.month+' ('+r.month+')';document.getElementById('date-year')!.textContent=r.components.year+' ('+r.year+')';breakdown.hidden=false;text=r.roman;copy.disabled=false;}catch(e){input.setAttribute('aria-invalid','true');error.textContent=e instanceof Error?e.message:'Invalid date.';input.focus();}});
+document.querySelector('#date-clear')?.addEventListener('click',()=>{form.reset();reset();input.focus();});
+copy.addEventListener('click',async()=>{const v=version,value=text;if(!value||copy.disabled)return;try{await navigator.clipboard.writeText(value);if(v===version)copyStatus.textContent='Result copied.';}catch{if(v===version)copyStatus.textContent='Copy unavailable. Select the Roman result to copy manually.';}});
+reset();
+</script>
+<style>
+.date-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}.date-settings select{max-width:100%;min-width:0;font-size:1rem}.date-fields{align-items:start}.date-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}.date-breakdown[hidden]{display:none}.date-breakdown>div{display:grid;gap:3px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}.date-breakdown span{font-size:.82rem;color:var(--muted)}.date-breakdown strong{overflow-wrap:anywhere;color:var(--ink)}#date-copy-status{margin:8px 0 0;min-height:1em}@media(max-width:600px){.date-settings{grid-template-columns:1fr;gap:12px}.date-breakdown{grid-template-columns:1fr}.roman-table-wrap td,.roman-table-wrap th{overflow-wrap:anywhere}}
+</style>
+</BaseLayout>
+
+
+

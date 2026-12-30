@@ -11,8 +11,9 @@ export function toRoman(input) {
   return out;
 }
 export function fromRoman(input) {
-  const text = String(input).trim().toUpperCase();
-  if (!text || text.length > 15 || !valid.test(text)) throw new Error('Enter a standard Roman numeral from I to MMMCMXCIX (for example, XIV).');
+  const raw = String(input).trim();
+  const text = raw.toUpperCase();
+  if (!/^[IVXLCDMivxlcdm]+$/.test(raw) || text.length > 15 || !valid.test(text)) throw new Error('Enter a standard Roman numeral from I to MMMCMXCIX (for example, XIV).');
   let n = 0;
   for (let i=0;i<text.length;i++) n += values[text[i]] < values[text[i+1]] ? -values[text[i]] : values[text[i]];
   return n;

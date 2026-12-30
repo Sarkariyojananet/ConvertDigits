@@ -1,2 +1,4 @@
 # Content and SEO
 Write useful explanations for actual conversion tasks. Include accurate worked examples, limits, locale/date-system assumptions, and practical troubleshooting. Use titles and descriptions unique to each search intent; do not create separate routes for every numeric value or date. No promises of ranking, exact search traffic or AdSense approval. For Gregorian/Julian, Hebrew, Hijri, and Nepali dates verify implementation against authoritative references and explicit calendar variants. For money wording distinguish ISO currencies, minor units and locale counting patterns. Real contact/privacy/terms, sitemap and indexability review are required at launch. Google guidance: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+
+Use docs/KEYWORD-MAP.md, docs/ADSENSE-READINESS.md and .agents/skills/convertdigits-content/SKILL.md. Apply owner-provided Humanizer style guidance as writing reference, not an executable installation.

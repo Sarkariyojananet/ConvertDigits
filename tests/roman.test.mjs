@@ -4,3 +4,5 @@ test('all standard Roman numerals round trip',()=>{for(let n=1;n<=3999;n++)asser
 test('lowercase and whitespace',()=>assert.equal(fromRoman(' xiv '),14));
 test('reject invalid numerals',()=>{for(const v of ['','IIII','IL','IC','VV','MMMM','IIV','ABC','Ⅳ','X X','0'])assert.throws(()=>fromRoman(v));});
 test('reject unsupported numbers',()=>{for(const v of ['','0','4000','1.1','-1','1e3','10000','12abc','  '])assert.throws(()=>toRoman(v));});
+
+test('only standard ASCII letters are accepted',()=>{for(const v of ['ı','Ⅹ','Ｉ','İ','Х','Mı'])assert.throws(()=>fromRoman(v));});
