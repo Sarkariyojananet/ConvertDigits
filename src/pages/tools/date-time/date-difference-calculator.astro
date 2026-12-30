@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {calculateDateDifference} from '../../../lib/date-difference.mjs';
+
+const path='/tools/date-time/date-difference-calculator/';
+const title='Date to Date Calculator | Days Between Two Dates';
+const description='Calculate the number of days between two dates, including or excluding the end date. See elapsed days, inclusive calendar days, weeks and remaining days.';
+const examples=[
+ ['2026-06-01','2026-06-16'],
+ ['2024-02-28','2024-03-01'],
+ ['2025-02-28','2025-03-01'],
+ ['2025-12-31','2026-01-01'],
+ ['2026-06-01','2026-06-01']
+].map(([start,end])=>calculateDateDifference({start,end}));
+const faqs=[
+ {q:'How do I calculate days between two dates?',a:'Enter the earlier date as the start and the later date as the end. Subtract the start day number from the end day number. This gives elapsed calendar days; add one to count both dates inclusively.'},
+ {q:'Can I include both the start and end date?',a:'Yes. The calculator displays elapsed days and the inclusive date count separately. For example, from 1 June to 3 June there are 2 elapsed days and 3 calendar dates when both endpoints are included.'},
+ {q:'How many days are there between the same date?',a:'There are zero elapsed days. The inclusive count is one because the date itself is counted once.'},
+ {q:'Does this date difference calculator account for leap years?',a:'Yes. It counts the actual number of Gregorian calendar days, including 29 February in a leap year. Century years such as 1900 and 2100 are not leap years unless divisible by 400.'},
+ {q:'Can I calculate only working days or exact hours?',a:'No. This tool counts all civil calendar days, including weekends and holidays. It does not convert dates to hours or apply a work schedule, time zone, or daylight saving time. Use a business-day or clock-time calculation for those purposes.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Date Difference Calculator',alternateName:'Date to Date Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Date Difference Calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page difference-page">
+ <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Date Difference Calculator</span></nav>
+ <header class="roman-intro"><span class="eyebrow">Calendar day count</span><h1>Date Difference Calculator</h1><p class="lede">Find the number of days between two dates with this date to date calculator. Compare elapsed and inclusive calendar days, then see how many full weeks and extra days the period contains.</p></header>
+ <section class="roman-tool" aria-labelledby="difference-heading">
+  <div class="roman-tool-head"><div><h2 id="difference-heading">Calculate days between dates</h2><p>Select an earlier start date and a later or matching end date.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+  <form id="difference-form" novalidate>
+   <div class="difference-fields">
+    <div class="difference-field"><label for="difference-start">Start date</label><input type="date" id="difference-start" name="start" min="0001-01-01" max="9999-12-31" required aria-describedby="difference-rule difference-error"/></div>
+    <div class="difference-field"><label for="difference-end">End date</label><input type="date" id="difference-end" name="end" min="0001-01-01" max="9999-12-31" required aria-describedby="difference-rule difference-error"/></div>
+   </div>
+   <p id="difference-rule" class="note">Gregorian calendar, years 1–9,999. All calendar days count; includes weekends and holidays. Time of day and time zones are not used.</p>
+   <p id="difference-error" class="roman-error" role="alert"></p>
+   <div class="roman-actions"><button type="submit">Calculate</button><button type="button" id="difference-clear" class="secondary">Clear</button><button type="button" id="difference-copy" class="secondary copy-button" disabled>Copy results</button></div>
+   <div class="difference-results" aria-live="polite">
+    <div class="difference-result-head"><h3>Duration between dates</h3><span class="note" id="difference-range"></span></div>
+    <div class="difference-result-grid">
+     <div class="difference-card"><span>Elapsed days</span><output id="difference-elapsed"></output><small>Difference between the dates</small></div>
+     <div class="difference-card"><span>Inclusive calendar days</span><output id="difference-inclusive"></output><small>Both dates counted</small></div>
+     <div class="difference-card"><span>Elapsed weeks and days</span><output id="difference-weeks"></output><small>Full weeks plus remaining days</small></div>
+     <div class="difference-card"><span>Inclusive weeks and days</span><output id="difference-inclusive-weeks"></output><small>Based on inclusive day count</small></div>
+    </div>
+    <p id="difference-copy-status" class="note" role="status"></p>
+   </div>
+  </form>
+  <noscript><p>Enable JavaScript to calculate. The worked examples below remain available.</p></noscript>
+  <div class="roman-tool-foot"><span>✓ Exact Gregorian day count</span><span>✓ Leap years handled</span><span>✓ No dates uploaded</span></div>
+ </section>
+ <IssueNotice toolPath={path}/>
+ <div class="roman-guide">
+  <aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to calculate</a><a href="#counting">Inclusive vs elapsed</a><a href="#examples">Date difference examples</a><a href="#weeks">Weeks and days</a><a href="#limits">Calendar rules and limits</a><a href="#faq">FAQs</a></aside>
+  <article class="roman-article">
+   <section id="how-to"><h2>How to use the date to date calculator</h2><p>When two dates fall in different months or years, subtracting their day-of-month numbers will not give the length of the interval. Each date first needs to be placed on a continuous calendar day count.</p><ol class="roman-steps"><li>Choose the start date (for example, the first day of a project).</li><li>Choose the end date, on or after the start date.</li><li>Click <strong>Calculate</strong>. Pick the elapsed or inclusive figure that fits the way you need to count the period.</li></ol><p>The tool uses integer Gregorian day numbers rather than subtracting local timestamps. This avoids an extra or missing day caused by converting the clock when daylight saving time begins or ends. Copy the result with the date range for your reference.</p></section>
+   <section id="counting"><h2>Elapsed days versus counting both dates</h2><p>Suppose a course begins on Monday 1 June 2026 and ends on Wednesday 3 June. The date difference is two days, but the course occupies three dates: Monday, Tuesday and Wednesday. Both answers are correct for different purposes.</p><p>Elapsed days measure the distance from the start date to the end date. Inclusive days count every distinct date in that range, including both endpoints. Consequently, inclusive days always equal elapsed days plus one for an ordered range.</p><p>For an overnight stay, elapsed dates often correspond to the number of nights. For an attendance sheet or a period during which both opening and closing dates count, the inclusive number may be a better starting point. Check any official instructions instead of assuming every organisation uses the same counting convention.</p></section>
+   <section id="examples"><h2>Days between dates calculator: worked examples</h2><div class="roman-table-wrap"><table><caption>Elapsed and inclusive calendar days</caption><thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Elapsed</th><th scope="col">Inclusive</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.start}</td><td>{e.end}</td><td>{e.elapsedDays}</td><td>{e.inclusiveDays}</td></tr>)}</tbody></table></div><p>Notice that 28 February to 1 March spans two elapsed days in 2024 but only one in 2025. A calendar calculation must use the actual year and month lengths.</p></section>
+   <section id="weeks"><h2>How many weeks are between two dates?</h2><p>Divide the elapsed day count by seven. The whole-number quotient gives full weeks, and the remainder gives extra days. For example, 15 days contain two full weeks and one day. If you are counting both endpoints, apply the same method to the inclusive total instead.</p><p>It is better not to estimate months by dividing the total by 30: a calendar month can have 28, 29, 30 or 31 days. This date duration calculator reports exact whole days and complete weeks, not approximate months or years. It is not an age calculator.</p></section>
+   <section id="limits"><h2>Gregorian calendar rules and calculation limits</h2><p>The calculator applies the Gregorian calendar consistently to years 0001–9999. Every fourth year is normally a leap year, except century years unless divisible by 400. The <a href="https://aa.usno.navy.mil/faq/leap_years" target="_blank" rel="noopener noreferrer">U.S. Naval Observatory leap-year guide</a> explains the rule.</p><p>Dates before the adoption of the Gregorian calendar are treated using the same proleptic Gregorian rules. Local historical calendar changeovers are not inferred. Reversed date ranges and impossible dates are rejected instead of silently adjusting them. For actual historical Gregorian and Julian date labels, compare the <a href="/tools/calendars/gregorian-julian-date-converter/">Gregorian and Julian calendars</a>.</p><p>Calendar days include Saturdays, Sundays and public holidays. If you need the working days in a local business schedule, or an exact elapsed time that crosses time zones, use the appropriate dedicated tool rather than multiplying calendar days by 24 hours.</p></section>
+   <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+   <CalendarRelated currentPath={path}/>
+  </article>
+ </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { calculateDateDifference } from '../../../lib/date-difference.mjs';
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('difference-'+id) as T;
+const form=get<HTMLFormElement>('form'),start=get<HTMLInputElement>('start'),end=get<HTMLInputElement>('end'),copy=get<HTMLButtonElement>('copy'),status=get('copy-status'),error=get('error');
+let result:ReturnType<typeof calculateDateDifference>|null=null,version=0;
+const count=(n:number)=>n.toLocaleString('en-US');
+const weeks=(w:number,d:number)=>count(w)+(w===1?' week, ':' weeks, ')+count(d)+(d===1?' day':' days');
+function reset(){version++;result=null;for(const id of ['range','elapsed','inclusive','weeks','inclusive-weeks','copy-status','error'])get(id).textContent='';copy.disabled=true;start.removeAttribute('aria-invalid');end.removeAttribute('aria-invalid');}
+form.addEventListener('input',reset);
+form.addEventListener('change',reset);
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  const r=calculateDateDifference({start:start.value,end:end.value});result=r;
+  get('range').textContent=r.start+' to '+r.end;
+  get('elapsed').textContent=count(r.elapsedDays);
+  get('inclusive').textContent=count(r.inclusiveDays);
+  get('weeks').textContent=weeks(r.weeks,r.remainingDays);
+  get('inclusive-weeks').textContent=weeks(r.inclusiveWeeks,r.inclusiveRemainingDays);
+  copy.disabled=false;
+ }catch(ex){
+  const message=ex instanceof Error?ex.message:'Enter two valid dates.';
+  error.textContent=message;
+  const field=message.startsWith('Start date')?start:end;
+  field.setAttribute('aria-invalid','true');field.focus();
+ }
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();start.focus();});
+copy.addEventListener('click',async()=>{
+ if(!result)return;
+ const r=result,v=version,text=['Date difference: '+r.start+' to '+r.end,'Elapsed days: '+r.elapsedDays,'Inclusive days: '+r.inclusiveDays,'Elapsed duration: '+weeks(r.weeks,r.remainingDays),'Inclusive duration: '+weeks(r.inclusiveWeeks,r.inclusiveRemainingDays)].join('\n');
+ try{await copyWithFeedback(text);if(v===version)status.textContent='Results copied.';}
+ catch{if(v===version)status.textContent='Clipboard unavailable. Select the results to copy manually.';}
+});
+reset();
+</script>
+<style>
+.difference-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.difference-field{min-width:0}.difference-field label{display:block;font-weight:700;margin-bottom:6px}.difference-field input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:58px;padding:10px 12px;font-size:1.05rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}.difference-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.difference-field input[aria-invalid=true]{border-color:#be123c}.difference-results{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px}.difference-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}.difference-result-head h3{font-size:1.12rem;margin:0}.difference-result-head .note{margin:0}.difference-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.difference-card{min-width:0;border:1px solid var(--line);background:var(--surface);padding:13px;border-radius:9px}.difference-card span{display:block;font-size:.86rem;font-weight:650;color:var(--muted);margin-bottom:6px}.difference-card output{display:block;min-height:26px;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.difference-card small{display:block;color:var(--muted);font-size:.75rem;line-height:1.35;margin-top:5px}.difference-results .note:empty{display:none}.difference-page .roman-error:empty{min-height:0}.difference-page .roman-table-wrap table{table-layout:fixed}.difference-page .roman-table-wrap td,.difference-page .roman-table-wrap th{overflow-wrap:anywhere;vertical-align:top}@media(max-width:650px){.difference-fields{grid-template-columns:1fr;gap:10px}.difference-field input{min-height:50px}.difference-results{padding:11px}.difference-card{padding:9px}.difference-page .roman-table-wrap td,.difference-page .roman-table-wrap th{font-size:.78rem;padding:8px 5px}}@media(max-width:340px){.difference-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

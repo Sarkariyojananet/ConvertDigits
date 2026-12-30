@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {GREGORIAN_MONTHS,BS_MONTHS,convertNepaliDate,bsMonthLength,MIN_BS_YEAR,MAX_BS_YEAR,MIN_AD_DATE,MAX_AD_DATE,MIN_BS_DATE,MAX_BS_DATE} from '../../../lib/nepali-calendar.mjs';
+const path='/tools/calendars/nepali-date-converter/';
+const title='Nepali Date Converter (BS to AD & AD to BS) | Bikram Sambat';
+const description='Convert Nepali Bikram Sambat dates to Gregorian dates and back. Check BS month lengths, weekdays, date limits and download your converted result as a PDF.';
+const sampleDates=[[1952,5,28],[2008,5,28],[2015,9,20],[2025,4,14],[2026,4,14],[2026,12,28],[2027,4,13]];
+const examples=sampleDates.map(([year,month,day])=>convertNepaliDate({source:'gregorian',year,month,day}));
+const faqs=[
+ {q:'How do I convert a Nepali BS date to AD?',a:'Select Nepali Bikram Sambat (BS) as your source calendar, choose its month, enter the day and year, then press Convert. The result shows the corresponding Gregorian date and weekday.'},
+ {q:'How do I convert an English or Gregorian date to a Nepali BS date?',a:'Choose Gregorian (AD), select the month and enter the date. The converter counts whole days from a reference date and looks up the corresponding year, month and day in the stored Nepali calendar table.'},
+ {q:'Is Bikram Sambat always 57 years ahead of AD?',a:'No. The year labels differ by roughly 56 or 57 depending on the month. They do not start on the same Gregorian day each year, and their monthly day counts differ. Adding or subtracting 57 years cannot provide a complete conversion.'},
+ {q:'Which date range does this converter support?',a:'The supported range is 1 Baisakh 2000 BS (14 April 1943 AD) through 30 Chaitra 2083 BS (13 April 2027 AD), inclusive. The tool rejects dates outside that range rather than forecasting unverified calendar tables.'},
+ {q:'Can Nepali months have 32 days?',a:'Yes. A month can contain 29, 30, 31 or 32 days depending on its year. Asar 2083 has 32 days, but Baisakh 2083 has 31. The converter validates the exact year and month.'},
+ {q:'Is the Nepali BS calendar the same as the Indian Hindu Panchang or national Saka calendar?',a:'No. This converter uses Nepal’s civil Bikram Sambat date table, not the Indian calendrical conventions or a religious tithi calculation. A traditional Hindu calendar uses other rules, and the Indian National Saka calendar has its own fixed month structure.'},
+ {q:'Why is the converter limited to BS 2083?',a:'The licensed source dataset extends further, but the tool deliberately stops after the available government-confirmed annual schedule for 2083. Future calendar publications may differ, so later years are not offered.'},
+ {q:'Does the converter send my chosen date to an external service?',a:'No. The table and calculations run in your browser. You can convert either way, copy the result or download a local PDF without sending the date to a calendar API.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Nepali Date Converter (BS / AD)',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Nepali Date Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page nepali-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Nepali BS / AD</span></nav>
+<header class="roman-intro"><span class="eyebrow">Nepali civil calendar</span><h1>Nepali date converter (BS to AD &amp; AD to BS)</h1><p class="lede">Convert between Nepal's Bikram Sambat (BS) calendar and the Gregorian calendar (AD). Compare a date, its month name and weekday, or save a PDF for your own reference. The tool handles year-specific Nepali month lengths rather than assuming a fixed year offset.</p></header>
+<section class="roman-tool" aria-labelledby="nepali-heading">
+<div class="roman-tool-head"><div><h2 id="nepali-heading">Convert BS and AD dates</h2><p>Choose your source calendar, enter a date and press Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="nepali-form" novalidate>
+<div class="nepali-source"><label for="nepali-source">Convert from</label><select id="nepali-source"><option value="gregorian">Gregorian calendar (AD)</option><option value="bs">Nepali Bikram Sambat (BS)</option></select></div>
+<div class="nepali-date-fields">
+<div class="roman-field"><label for="nepali-day">Day</label><input id="nepali-day" type="text" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="DD"/></div>
+<div class="roman-field"><label for="nepali-month">Month</label><select id="nepali-month"><option value="">Select month</option>{GREGORIAN_MONTHS.map((name,i)=><option value={i+1}>{name}</option>)}</select></div>
+<div class="roman-field"><label for="nepali-year" id="nepali-year-label">Year (AD)</label><input id="nepali-year" type="text" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="YYYY"/></div></div>
+<p class="note" id="nepali-range">Supported Gregorian dates: 14 April 1943 through 13 April 2027.</p>
+<p class="roman-error" id="nepali-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" class="secondary" id="nepali-clear">Clear</button><button type="button" class="secondary copy-button" id="nepali-copy" disabled>Copy results</button><button type="button" class="secondary" id="nepali-pdf" disabled>Download PDF</button></div>
+<div class="nepali-results" aria-live="polite">
+<div class="nepali-result-head"><h3>Equivalent dates</h3><span class="note">Same civil day</span></div>
+<div class="nepali-result-grid">
+<div class="nepali-card"><span>Gregorian calendar (AD)</span><output id="nepali-gregorian"></output><small id="nepali-gregorian-number"></small></div>
+<div class="nepali-card"><span>Nepali Bikram Sambat (BS)</span><output id="nepali-bs"></output><small id="nepali-bs-number"></small></div>
+<div class="nepali-card"><span>Day of the week</span><output id="nepali-weekday"></output></div>
+<div class="nepali-card"><span>Days in this BS month</span><output id="nepali-month-length"></output></div>
+<div class="nepali-card"><span>Day of the BS year</span><output id="nepali-year-day"></output></div>
+<div class="nepali-card"><span>Days in this BS year</span><output id="nepali-year-length"></output></div>
+</div><p class="note" role="status" id="nepali-copy-status"></p><p class="note" role="status" id="nepali-pdf-status"></p>
+</div>
+<p class="note nepali-scope">This tool uses a bounded historical date table (BS 2000–2083), cross-checked against selected Nepal government dates. For an official document, confirm the date against the relevant published calendar or authority.</p>
+</form><noscript><p>Enable JavaScript to convert dates and save results. Examples and the BS month reference remain available below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Two-way BS / AD conversion</span><span>✓ Year-specific month validation</span><span>✓ No external API or date upload</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#calendar-rules">How BS dates work</a><a href="#months">Nepali months</a><a href="#examples">Conversion examples</a><a href="#data">Data and range</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert a Nepali date to an English date</h2><ol class="roman-steps"><li>Look at the original document and identify its calendar. Choose <strong>Nepali Bikram Sambat (BS)</strong> if it uses Nepali month names or a year such as 2083.</li><li>Enter the year and day, then select the named Nepali month. The tool checks that the day exists in that particular year and month.</li><li>Click <strong>Convert</strong> and compare the full Gregorian and Nepali dates. Use Copy results or Download PDF to keep the conversion for your own reference.</li></ol><p>The same steps work in reverse when your starting date is Gregorian. Choose AD to BS if, for example, you have an English date from a foreign document and want to compare it to the date on a Nepali record. Numeric results are displayed year-month-day to reduce confusion.</p></section>
+<section id="calendar-rules"><h2>How Nepal's Bikram Sambat calendar works</h2><p>Nepal uses Bikram Sambat as a civil calendar. Its year begins with Baisakh around the middle of April in the Gregorian calendar. Its twelve months have their own names and varying lengths, so a calendar date such as 1 Baisakh does not translate by simply replacing a month number or subtracting a fixed number of years. For instance, 1 Baisakh 2083 BS is 14 April 2026 AD, but January 2026 was still in BS year 2082.</p><p>Different Nepali years can give the same named month a different number of days. A month may last 29, 30, 31 or 32 days. A date at the end of a month is therefore validated using the year-specific table, not just the usual Gregorian month lengths.</p><p>This civil-date calculator does not work out a religious tithi or an astronomical Hindu festival date. For traditional lunar months and Vikram Samvat estimates, use our <a href="/tools/calendars/hindu-calendar-date-converter/">Hindu calendar date converter</a>. India's <a href="/tools/calendars/saka-calendar-date-converter/">national Saka calendar</a> also has different rules and year numbers.</p></section>
+<section id="months"><h2>Nepali month names and their lengths</h2><p>These are the twelve months in order, with their lengths in BS year 2083 as a concrete example. Do not reuse these lengths unchanged for another year.</p><div class="roman-table-wrap"><table><caption>Month lengths in the supported year 2083 BS</caption><thead><tr><th scope="col">Month number</th><th scope="col">BS month</th><th scope="col">Days in 2083</th></tr></thead><tbody>{BS_MONTHS.map((name,i)=><tr><td>{i+1}</td><td>{name}</td><td>{bsMonthLength(2083,i+1)}</td></tr>)}</tbody></table></div><p>English transliterations vary: Baisakh may also be written Baishakh, Ashwin may appear as Ashoj or Asoj, and Poush as Push. The month order and date values remain the same. If a Nepali date is written 2083-05-12, it refers to day 12 of month 5, Bhadra, in BS year 2083.</p></section>
+<section id="examples"><h2>BS to AD and AD to BS conversion examples</h2><div class="roman-table-wrap"><table><caption>Calendar-date examples and weekdays</caption><thead><tr><th scope="col">Gregorian date (AD)</th><th scope="col">Nepali date (BS)</th><th scope="col">Weekday</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.gregorian.label}</td><td>{e.bs.label}</td><td>{e.weekday}</td></tr>)}</tbody></table></div><p>The <a href="https://microdata.nsonepal.gov.np/index.php/catalog/15" target="_blank" rel="noopener noreferrer">Nepal National Statistics Office's early census record</a> pairs 15 Jestha 2009 with 28 May 1952. Nepal's <a href="https://ag.gov.np/files/Constitution-of-Nepal_2072_Eng_www.moljpa.gov_.npDate-72_11_16.pdf" target="_blank" rel="noopener noreferrer">Constitution publication date</a> is 20 September 2015 (2072-06-03 BS). These and multiple modern dates from Nepal's government publications were used to cross-check the conversion data.</p></section>
+<section id="data"><h2>Supported dates, data source and limitations</h2><p>The supported range is <strong>1 Baisakh 2000 BS to 30 Chaitra 2083 BS</strong>, or <strong>14 April 1943 AD to 13 April 2027 AD</strong>. The converter uses the MIT-licensed <a href="https://github.com/subeshb1/Nepali-Date/blob/f14e039965ec50ebe0a5954b5eff006957238b9e/src/date-config.ts" target="_blank" rel="noopener noreferrer">Nepali-Date month-length data</a> from version 3.4.2, with the original <a href="/licenses/nepali-date-converter.txt">MIT license notice</a>. All conversions remain local to your browser.</p><p>While the source table has later years, it is intentionally limited here to 2083, the latest annual schedule confirmed through sources such as the <a href="https://eg.nepalembassy.gov.np/pages/holidays/" target="_blank" rel="noopener noreferrer">Nepal Embassy in Cairo</a> and the <a href="https://br.nepalembassy.gov.np/content/9/public-holidays-for-2083-b-s-/" target="_blank" rel="noopener noreferrer">Nepal Embassy in Brasilia</a>. We checked selected dated government records, but that is not independent official verification of every date in the older dataset. Future dates beyond the range are rejected; official records or legal forms should always use a relevant authoritative date.</p><p>Converting a date changes its calendar representation, not its weekday. It does not adjust your date for a timezone or change a birth time. For another solar calendar, see the <a href="/tools/calendars/gregorian-julian-date-converter/">Gregorian / Julian date converter</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {convertNepaliDate,GREGORIAN_MONTHS,BS_MONTHS,MIN_BS_YEAR,MAX_BS_YEAR,MIN_AD_DATE,MAX_AD_DATE,MIN_BS_DATE,MAX_BS_DATE} from '../../../lib/nepali-calendar.mjs';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('nepali-'+id) as T;
+const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLSelectElement>('month'),year=get<HTMLInputElement>('year'),error=get('error'),range=get('range'),copy=get<HTMLButtonElement>('copy'),pdf=get<HTMLButtonElement>('pdf'),status=get('copy-status'),pdfStatus=get('pdf-status');
+const fields=['gregorian','gregorian-number','bs','bs-number','weekday','month-length','year-day','year-length'];
+let resultRows:string[][]=[],filename='',copyText='',version=0;
+function reset(){
+ version++;for(const id of fields)get(id).textContent='';
+ error.textContent='';status.textContent='';pdfStatus.textContent='';resultRows=[];filename='';copyText='';copy.disabled=true;pdf.disabled=true;
+}
+function updateSource(){
+ const bs=source.value==='bs';
+ month.replaceChildren(new Option('Select month',''),...(bs?BS_MONTHS:GREGORIAN_MONTHS).map((name,i)=>new Option(name,String(i+1))));
+ day.value='';year.value='';
+ get('year-label').textContent=bs?'Year (BS)':'Year (AD)';
+ range.textContent=bs?'Supported BS dates: '+MIN_BS_DATE+' through '+MAX_BS_DATE+'.':'Supported AD dates: '+MIN_AD_DATE+' through '+MAX_AD_DATE+'.';
+}
+form.addEventListener('input',reset);form.addEventListener('change',reset);source.addEventListener('change',updateSource);
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=convertNepaliDate({source:source.value,day:day.value,month:month.value,year:year.value});
+ const values=[r.gregorian.label,r.gregorian.numeric+' (AD Y-M-D)',r.bs.label,r.bs.numeric+' (BS Y-M-D)',r.weekday,String(r.bs.monthLength),String(r.bs.yearDay),String(r.bs.yearLength)];
+ fields.forEach((id,i)=>get(id).textContent=values[i]);
+ resultRows=[['Gregorian calendar',r.gregorian.label+' ('+r.gregorian.numeric+')'],['Nepali Bikram Sambat',r.bs.label+' ('+r.bs.numeric+')'],['Weekday',r.weekday],['Days in BS month',String(r.bs.monthLength)],['Day of BS year',String(r.bs.yearDay)],['Days in BS year',String(r.bs.yearLength)],['Julian day number',String(r.jdn)]];
+ filename='nepali-date-'+r.bs.numeric+'.pdf';copyText=resultRows.map(row=>row.join(': ')).join('\n');copy.disabled=false;pdf.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateSource();reset();day.focus()});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result text to copy manually.';}});
+pdf.addEventListener('click',async()=>{if(!resultRows.length)return;const v=version,rows=resultRows.map(r=>[...r]),file=filename;pdf.disabled=true;pdfStatus.textContent='Preparing PDF...';
+ try{await downloadCalendarPdf({title:'Nepali BS / AD date converter',filename:file,rows,notes:['Table-based civil date conversion. Dataset: nepali-date-converter v3.4.2 (MIT), BS 2000-2083.','Reference only; confirm official documents with the relevant calendar or authority.']});if(v===version)pdfStatus.textContent='PDF downloaded.';}
+ catch{if(v===version)pdfStatus.textContent='Could not save the PDF. Please try again.';}
+ finally{if(v===version)pdf.disabled=false;}
+});
+updateSource();reset();
+</script>
+<style>
+.nepali-source{display:grid;gap:6px;margin-bottom:16px}.nepali-source label{font-weight:700}.nepali-source select,.nepali-date-fields select{width:100%;max-width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.nepali-date-fields{display:grid;grid-template-columns:1fr 1.7fr 1.4fr;gap:12px}.nepali-date-fields input,.nepali-date-fields select{min-height:60px;max-width:100%;font-size:1.1rem}.nepali-date-fields input::placeholder{font-size:.95rem}
+.nepali-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.nepali-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.nepali-result-head h3{margin:0;font-size:1.1rem}.nepali-result-head span{margin:0}.nepali-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.nepali-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.nepali-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.nepali-card output{display:block;min-height:34px;margin-top:8px;font-weight:750;font-size:clamp(1rem,2vw,1.25rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.nepali-card small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}.nepali-card small:empty,.nepali-results p:empty{display:none}.nepali-results .note{margin:10px 0 0}.nepali-scope{border-left:3px solid var(--accent);padding:10px 12px;margin:14px 0 0;background:var(--bg);border-radius:0 8px 8px 0}.nepali-page .roman-table-wrap td,.nepali-page .roman-table-wrap th{overflow-wrap:anywhere}
+@media(max-width:700px){.nepali-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nepali-date-fields{gap:8px;grid-template-columns:.7fr 1.4fr 1fr}.nepali-date-fields input,.nepali-date-fields select{padding:9px 6px;min-height:54px;font-size:.92rem}.nepali-results{padding:10px}.nepali-card{padding:10px}}@media(max-width:360px){.nepali-date-fields{grid-template-columns:1fr 1fr}.nepali-date-fields .roman-field:nth-child(2){grid-column:2;grid-row:1}.nepali-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

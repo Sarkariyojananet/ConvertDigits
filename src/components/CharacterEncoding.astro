@@ -1,0 +1,61 @@
+<section class="roman-tool encoding-tool" id="character-encoding" aria-labelledby="encoding-heading">
+  <div class="roman-tool-head"><div><h2 id="encoding-heading">Character Encoding Converter</h2><p>Inspect text, binary bytes, hexadecimal bytes and Unicode code points in one place.</p></div><span class="tag live-tag">Free &middot; browser-based</span></div>
+  <form id="encoding-form" novalidate>
+    <div class="encoding-options">
+      <div><label for="encoding-mode">Input format</label><select id="encoding-mode"><option value="text">Plain text</option><option value="binary">Binary bytes</option><option value="hex">Hexadecimal bytes</option><option value="codepoints">Unicode code points (U+)</option></select></div>
+      <div><label for="encoding-format">Character encoding</label><select id="encoding-format"><option value="utf-8">UTF-8 (recommended)</option><option value="ascii">ASCII (7-bit)</option><option value="utf-16le">UTF-16 LE (little-endian)</option><option value="utf-16be">UTF-16 BE (big-endian)</option></select></div>
+    </div>
+    <label for="encoding-input">Enter your input</label>
+    <textarea id="encoding-input" rows="4" aria-describedby="encoding-hint encoding-error" placeholder="For example: Hello" spellcheck="false" required></textarea>
+    <p id="encoding-hint" class="note">Enter text. Up to 4,096 bytes in the selected encoding.</p>
+    <p id="encoding-error" class="roman-error" role="alert"></p>
+    <div class="roman-actions"><button type="submit">Convert encoding</button><button type="button" class="secondary" id="encoding-clear">Clear</button><button type="button" class="secondary copy-button" id="encoding-copy-all" disabled>Copy all results</button></div>
+    <p class="note" id="encoding-summary" role="status"></p>
+    <div class="encoding-results">
+      {['Text','Binary bytes','Hexadecimal bytes','Unicode code points'].map((label,i)=>{const key=['text','binary','hex','codepoints'][i];return <div class="encoding-result"><div class="encoding-result-head"><span id={'encoding-label-'+key}>{label}</span><button type="button" class="secondary encoding-copy" data-encoding-copy={key} disabled aria-label={'Copy '+label}>Copy</button></div><pre id={'encoding-result-'+key} class={key==='text'?'':'encoding-mono'} tabindex="0" aria-labelledby={'encoding-label-'+key}></pre></div>})}
+    </div>
+    <p id="encoding-copy-status" class="note" role="status"></p>
+  </form>
+  <noscript><p>Enable JavaScript to convert character encodings.</p></noscript>
+  <div class="roman-tool-foot"><span>ASCII, UTF-8, UTF-16 LE/BE</span><span>Exact bytes</span><span>No upload</span></div>
+</section>
+<script>
+import {convertCharacterEncoding} from '../lib/character-encoding.mjs';
+import {copyWithFeedback} from '../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('encoding-'+id) as T;
+const form=get<HTMLFormElement>('form'),mode=get<HTMLSelectElement>('mode'),encoding=get<HTMLSelectElement>('format'),input=get<HTMLTextAreaElement>('input'),error=get('error'),summary=get('summary'),status=get('copy-status'),all=get<HTMLButtonElement>('copy-all');
+const keys=['text','binary','hex','codepoints'] as const;
+const buttons=Array.from(form.querySelectorAll<HTMLButtonElement>('[data-encoding-copy]'));
+let result:ReturnType<typeof convertCharacterEncoding>|null=null,version=0;
+function reset(){version++;result=null;for(const key of keys)get('result-'+key).textContent='';summary.textContent='';error.textContent='';status.textContent='';input.removeAttribute('aria-invalid');all.disabled=true;buttons.forEach(b=>b.disabled=true);}
+function sync(){
+ const settings:Record<string,[string,string]>={
+  text:['For example: Hello','Enter text. Up to 4,096 bytes in the selected encoding.'],
+  binary:['01000001','Enter complete 8-bit bytes, contiguous or separated by ASCII whitespace. Match the selected encoding.'],
+  hex:['41 C3 A9','Enter two hex digits per byte, contiguous or separated by ASCII whitespace. No 0x prefixes.'],
+  codepoints:['U+0041 U+1F600','Enter U+ hexadecimal scalar values separated by spaces; surrogates are not accepted. Choose how to encode the resulting text.']
+ };
+ const setting=settings[mode.value];input.placeholder=setting[0];get('hint').textContent=setting[1];
+ input.classList.toggle('encoding-mono',mode.value!=='text');
+}
+input.addEventListener('input',reset);
+mode.addEventListener('change',()=>{reset();sync();});
+encoding.addEventListener('change',reset);
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  const r=convertCharacterEncoding({input:input.value,encoding:encoding.value,mode:mode.value});result=r;
+  for(const key of keys)get('result-'+key).textContent=r[key];
+  summary.textContent=r.encoding.toUpperCase()+' | '+r.bytes.toLocaleString('en-US')+' bytes | '+r.bits.toLocaleString('en-US')+' bits | '+r.pointCount.toLocaleString('en-US')+' Unicode code points. Some valid characters may be invisible.';
+  all.disabled=false;buttons.forEach(b=>b.disabled=false);
+ }catch(ex){error.textContent=ex instanceof Error?ex.message:'Enter valid text or character codes.';input.setAttribute('aria-invalid','true');input.focus();}
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();sync();input.focus();});
+async function copy(text:string){const v=version;try{await copyWithFeedback(text);if(v===version)status.textContent='Result copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select a result to copy manually.';}}
+buttons.forEach(button=>button.addEventListener('click',()=>{if(!result)return;const key=button.dataset.encodingCopy as typeof keys[number];void copy(result[key]);}));
+all.addEventListener('click',()=>{if(!result)return;void copy('Encoding: '+result.encoding.toUpperCase()+'\nText: '+result.text+'\nBinary: '+result.binary+'\nHex: '+result.hex+'\nUnicode: '+result.codepoints);});
+reset();sync();
+</script>
+<style>
+.encoding-tool{margin-top:20px;scroll-margin-top:90px}.encoding-options,.encoding-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.encoding-options{margin-bottom:14px}.encoding-tool label,.encoding-result-head span{display:block;color:var(--ink);font-weight:700;margin-bottom:7px}.encoding-tool select,.encoding-tool textarea,.encoding-result pre{box-sizing:border-box;width:100%;min-width:0;display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}.encoding-tool select{min-height:48px}.encoding-tool textarea{resize:vertical;min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere}.encoding-results{margin-top:15px}.encoding-result{min-width:0}.encoding-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.encoding-result-head span{margin:0}.encoding-result-head button{font-size:.86rem;padding:5px 10px;min-height:34px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:8px;cursor:pointer}.encoding-result-head button:disabled{opacity:.5;cursor:not-allowed}.encoding-result pre{margin:0;min-height:72px;max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.encoding-tool .encoding-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem}.encoding-tool textarea[aria-invalid=true]{border-color:#be123c}.encoding-tool :is(textarea,select,pre):focus-visible{outline:2px solid var(--accent);outline-offset:2px}.encoding-tool .note:empty,.encoding-tool .roman-error:empty{margin:0;min-height:0}.encoding-tool .note{margin:7px 0;line-height:1.45}@media(max-width:700px){.encoding-options,.encoding-results{grid-template-columns:1fr}.encoding-result pre{min-height:58px}.encoding-result-head button{min-height:40px}}
+</style>

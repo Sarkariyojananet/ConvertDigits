@@ -1,0 +1,13 @@
+---
+const {toolPath=''}=Astro.props;
+import {contactToolHref} from '../lib/contact-tool.mjs';
+const url=contactToolHref(toolPath);
+---
+<aside class="issue-notice" aria-label="Report a tool issue">
+  <div class="issue-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01" stroke-linecap="round"/></svg></div>
+  <div class="issue-notice-text"><strong>Having trouble using this tool?</strong><p>If something isn't working or a result looks incorrect, please let us know.</p></div>
+  <a class="issue-notice-link" href={url}>Report an issue <span aria-hidden="true">→</span></a>
+</aside>
+<style>
+.issue-notice{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface);padding:12px 15px;margin:-10px 0 28px;min-width:0}.issue-notice-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--accent)}.issue-notice-text{min-width:0;flex:1;color:var(--ink)}.issue-notice-text strong{font-size:.91rem;line-height:1.4}.issue-notice-text p{font-size:.84rem;color:var(--muted);margin:2px 0 0;line-height:1.45}.issue-notice-link{font-size:.88rem;font-weight:750;color:var(--accent);flex-shrink:0;text-decoration:none}.issue-notice-link:hover{text-decoration:underline}@media(max-width:600px){.issue-notice{flex-wrap:wrap;padding:11px 12px;margin:0 0 24px;gap:8px 10px}.issue-notice-text{flex-basis:calc(100% - 46px)}.issue-notice-link{margin-left:44px}}@media print{.issue-notice{display:none!important}}
+</style>

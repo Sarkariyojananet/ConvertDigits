@@ -13,7 +13,7 @@ const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/')
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{title}</title>
     <meta name="description" content={description}/>
-    <meta name="robots" content="noindex, follow"/>
+    <meta name="robots" content={canonical?"index, follow":"noindex, follow"}/>
     <script is:inline>
       (() => {
         let mode = 'system';
@@ -27,6 +27,7 @@ const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/')
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="ConvertDigits"/>
     {canonical && <meta property="og:url" content={canonicalUrl.href}/>}
     <meta name="theme-color" content="#284ac8"/>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
@@ -59,16 +60,17 @@ const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/')
         <nav class="desktop-menu" aria-label="Main navigation">
           <a class:list={['menu-link',path==='/'&&'active']} href="/" aria-current={path==='/'&&canonical?'page':undefined}><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9.5 10 3l7 6.5v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg> Home</a>
           {categories.map((c,i)=><a class:list={['menu-link',currentCategory?.id===c.id&&'active']} href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}>{shortLabels[i]}</a>)}
-        </nav>
+        <a class:list={["menu-link",path==="/contact/"&&"active"]} href="/contact/" aria-current={path==="/contact/"?"page":undefined}>Contact us</a>
+</nav>
         <button type="button" class="drawer-open" id="drawer-open" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Browse tools</span><span class="drawer-current">{currentCategory?.title||'All categories'}</span><svg class="drawer-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
-        <details class="mobile-menu"><summary><span class="mobile-bars" aria-hidden="true">☰</span><span>Browse tools</span><span class="menu-current">{currentCategory?.title||'All categories'}</span><span class="mobile-chevron" aria-hidden="true">⌄</span></summary><nav aria-label="Mobile navigation"><a href="/" aria-current={path==='/'&&canonical?'page':undefined}>Home</a>{categories.map((c,i)=><a href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}>{shortLabels[i]}</a>)}<a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a></nav></details>
+        <details class="mobile-menu"><summary><span class="mobile-bars" aria-hidden="true">☰</span><span>Browse tools</span><span class="menu-current">{currentCategory?.title||'All categories'}</span><span class="mobile-chevron" aria-hidden="true">⌄</span></summary><nav aria-label="Mobile navigation"><a href="/" aria-current={path==='/'&&canonical?'page':undefined}>Home</a>{categories.map((c,i)=><a href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}>{shortLabels[i]}</a>)}<a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a><a href="/contact/" aria-current={path==="/contact/"?"page":undefined}>Contact us</a></nav></details>
       </div></div>
     </header>
     <dialog id="mobile-drawer" class="mobile-drawer" aria-labelledby="drawer-title">
       <div class="drawer-heading"><div><span class="eyebrow">ConvertDigits</span><h2 id="drawer-title">Browse tools</h2></div><button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <nav class="drawer-nav" aria-label="Mobile navigation"><a href="/" aria-current={path==='/'&&canonical?'page':undefined}><span>Home</span><span aria-hidden="true">›</span></a>{categories.map((c,i)=><a href={'/tools/'+c.id+'/'} aria-current={path==='/tools/'+c.id+'/'?'page':undefined}><span>{shortLabels[i]}</span><span aria-hidden="true">›</span></a>)}</nav>
       <div class="drawer-feature"><span class="tag live-tag">Available now</span><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter <span aria-hidden="true">→</span></a></div>
-      <nav class="drawer-policies" aria-label="Site information"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+      <nav class="drawer-policies" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact us</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
     </dialog>
     <main id="content"><slot/></main>
     <footer class="site-footer footer-v2"><div class="wrap">
@@ -76,10 +78,16 @@ const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/')
         <div class="footer-about"><a class="brand" href="/"><span class="mark" aria-hidden="true">1↔I</span><span>ConvertDigits</span></a><p>Number and date conversions with visible rules, useful examples and honest limitations.</p><span class="footer-badge"><span aria-hidden="true">●</span> Browser-based tools</span></div>
         <div><h2>Explore categories</h2><ul>{categories.map(c=><li><a href={'/tools/'+c.id+'/'}>{c.title}</a></li>)}</ul></div>
         <div><h2>Quick access</h2><ul><li><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-calculator/">Roman numeral calculator</a></li><li><a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman numeral date converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-chart/">Roman numeral chart</a></li><li><a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Tattoo &amp; font preview</a></li><li><a href="/#categories">All categories</a></li><li><a href="/#content">Back to homepage</a></li></ul></div>
-        <div><h2>About &amp; policies</h2><ul><li><a href="/about/">About ConvertDigits</a></li><li><a href="/editorial-guidelines/">Editorial guidelines</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+        <div><h2>About &amp; policies</h2><ul><li><a href="/about/">About ConvertDigits</a></li><li><a href="/contact/">Contact us</a></li><li><a href="/editorial-guidelines/">Editorial guidelines</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
       </div>
-      <div class="footer-bottom"><p>ConvertDigits.com · Development preview</p><a href="#top" class="back-top">Back to top <span aria-hidden="true">↑</span></a></div>
+      <div class="footer-bottom"><p>&copy; {new Date().getUTCFullYear()} ConvertDigits.com. All rights reserved.</p></div>
     </div></footer>
+    <div id="copy-notice" class="copy-notice" hidden aria-hidden="true">
+      <svg class="copy-notice-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+      <svg class="copy-notice-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+      <span id="copy-notice-label"></span>
+    </div>
+    <div id="copy-notice-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <button type="button" class="floating-top" id="floating-top" aria-label="Back to top" title="Back to top" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button>
     <script>
       import { initializeTheme } from '../scripts/theme';

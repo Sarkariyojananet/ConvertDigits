@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+const path='/tools/date-time/time-duration-calculator/';
+const title='Time Duration Calculator | Hours, Minutes and Seconds';
+const description='Calculate the duration between two times or dates, including overnight periods. Subtract breaks, see exact days, hours, minutes and seconds, or convert hours to decimal and back.';
+const url=new URL(path,Astro.site).href;
+const faq=[
+ {q:'How do I calculate the time duration between two times?',a:'Enter the starting time and ending time. Select same day or next day, or choose the date and time mode for a longer interval. Click Calculate to see the elapsed time and the result after any break deduction.'},
+ {q:'How many hours are there from 9 AM to 5 PM?',a:'From 09:00 to 17:00 on the same day is eight hours. If there is a 30-minute break, the net duration is seven hours and 30 minutes, or 7.5 decimal hours.'},
+ {q:'How do I calculate time across midnight?',a:'For an overnight interval such as 22:30 to 06:15, select next day. The gross duration is seven hours and 45 minutes. Choosing same day would make the end time earlier than the start, so the calculator rejects it.'},
+ {q:'Can I subtract lunch or other breaks?',a:'Yes. Enter the combined break length in whole minutes. The calculator shows the original elapsed duration and the net duration separately. The break cannot be longer than the interval.'},
+ {q:'Does a date and time duration include daylight saving changes?',a:'No. This tool measures civil clock intervals assuming each stated calendar day has 24 hours. For actual elapsed time across a time zone or daylight saving change, first convert both endpoints to UTC and compare the two UTC date-times.'},
+ {q:'Is 7 hours and 30 minutes the same as 7.30 decimal hours?',a:'No. Thirty minutes is half an hour, so the decimal value is 7.5 hours. 7.30 decimal hours means seven hours and 18 minutes. Decimal hours and minutes are displayed rounded to four decimal places when necessary; total seconds are exact.'}
+];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#app'}},
+ {'@type':'WebApplication','@id':url+'#app',name:'Time Duration Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Time Duration Calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page duration-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Time Duration Calculator</span></nav>
+<header class="roman-intro"><span class="eyebrow">Hours, minutes and seconds</span><h1>Time Duration Calculator</h1><p class="lede">How much time passed between two clock readings? Whether you are tracking a study session, a night shift or a period spanning several days, enter its start and end to get the exact duration. Deduct a break if you want the time actually spent on the activity.</p></header>
+<section class="roman-tool" aria-labelledby="duration-heading">
+<div class="roman-tool-head"><div><h2 id="duration-heading">Calculate time between two times</h2><p>Choose times only, or include dates for a multi-day interval.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="duration-form" novalidate>
+<div class="duration-fields">
+ <div class="duration-field"><label for="duration-mode">Calculation mode</label><select id="duration-mode"><option value="clock">Times only</option><option value="dates">Dates and times</option></select></div>
+ <div class="duration-field" id="duration-offset-field"><label for="duration-offset">End time occurs on</label><select id="duration-offset"><option value="same">Same day</option><option value="next">Next day (overnight)</option></select></div>
+</div>
+<div class="duration-fields duration-dates" id="duration-dates" hidden>
+ <div class="duration-field"><label for="duration-start-date">Start date</label><input id="duration-start-date" type="date" min="0001-01-01" max="9999-12-31" disabled/></div>
+ <div class="duration-field"><label for="duration-end-date">End date</label><input id="duration-end-date" type="date" min="0001-01-01" max="9999-12-31" disabled/></div>
+</div>
+<div class="duration-fields">
+ <div class="duration-field"><label for="duration-start">Start time</label><input id="duration-start" type="time" step="1" required/></div>
+ <div class="duration-field"><label for="duration-end">End time</label><input id="duration-end" type="time" step="1" required/></div>
+ <div class="duration-field"><label for="duration-break">Break minutes (optional)</label><input id="duration-break" type="text" inputmode="numeric" maxlength="10" placeholder="0" aria-describedby="duration-note"/></div>
+</div>
+<p class="note"><a href="#hours-to-decimal">Already know the duration? Convert hours and minutes to decimal hours.</a></p><p id="duration-note" class="note">Times are compared on a 24-hour basis. Breaks are entered in whole minutes. Dates mode supports Gregorian years 0001–9999; time zone changes and daylight saving are not applied.</p>
+<p id="duration-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Calculate</button><button type="button" id="duration-clear" class="secondary">Clear</button><button type="button" id="duration-copy" class="secondary copy-button" disabled>Copy results</button></div>
+<div class="duration-results" id="duration-results" aria-live="polite">
+ <div class="duration-main"><span>Net duration (after breaks)</span><output id="duration-net"></output></div>
+ <div class="duration-result-grid">
+  <div><span>Total elapsed duration</span><output id="duration-gross"></output></div>
+  <div><span>Break deducted</span><output id="duration-break-result"></output></div>
+  <div><span>Decimal hours (net)</span><output id="duration-hours"></output></div>
+  <div><span>Total minutes (net)</span><output id="duration-minutes"></output></div>
+  <div><span>Total seconds (net)</span><output id="duration-seconds"></output></div>
+ </div><p id="duration-rounding" class="note"></p>
+</div><p id="duration-status" class="note" role="status"></p>
+</form><noscript><p>Enable JavaScript to calculate a duration. Worked examples are available below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Exact second arithmetic</span><span>✓ Overnight &amp; multi-day</span><span>✓ No upload</span></div>
+</section>
+<section class="roman-tool" id="hours-to-decimal" aria-labelledby="decimal-heading">
+ <div class="roman-tool-head"><div><h2 id="decimal-heading">Hours to Decimal Converter</h2><p>Convert a known duration into decimal hours, or reverse decimal hours into hours, minutes and seconds. No starting or ending time is needed.</p></div><span class="tag live-tag">Two-way conversion</span></div>
+ <form id="decimal-form" novalidate>
+  <div class="duration-field"><label for="decimal-mode">Conversion direction</label><select id="decimal-mode"><option value="to">Hours, minutes and seconds to decimal</option><option value="from">Decimal hours to duration</option></select></div>
+  <div class="decimal-inputs" id="decimal-parts"><div class="duration-field"><label for="decimal-hours">Hours</label><input id="decimal-hours" type="text" inputmode="numeric" maxlength="7" placeholder="7"/></div><div class="duration-field"><label for="decimal-minutes">Minutes</label><input id="decimal-minutes" type="text" inputmode="numeric" maxlength="2" value="0"/></div><div class="duration-field"><label for="decimal-seconds">Seconds</label><input id="decimal-seconds" type="text" inputmode="numeric" maxlength="2" value="0"/></div></div>
+  <div class="duration-field" id="decimal-number-field" hidden><label for="decimal-number">Decimal hours</label><input id="decimal-number" type="text" inputmode="decimal" maxlength="14" placeholder="7.5" disabled/></div>
+  <p class="note">Max 1,000,000 hours. Decimal hours support up to six fractional digits; reverse conversion rounds to the nearest whole second only when necessary.</p>
+  <p id="decimal-error" class="roman-error" role="alert"></p>
+  <div class="roman-actions"><button type="submit">Convert</button><button type="button" class="secondary" id="decimal-clear">Clear</button><button type="button" class="secondary copy-button" id="decimal-copy" disabled>Copy result</button></div>
+  <div class="duration-results" aria-live="polite"><div class="duration-main"><span id="decimal-label">Decimal hours</span><output id="decimal-result"></output></div><div class="duration-result-grid"><div><span>Total seconds</span><output id="decimal-total-seconds"></output></div><div><span>Duration</span><output id="decimal-clock"></output></div></div><p class="note" id="decimal-precision"></p></div>
+  <p class="note" id="decimal-status" role="status"></p>
+ </form>
+ <div class="roman-table-wrap"><table><caption>Minutes to decimal hours: quick reference</caption><thead><tr><th scope="col">Minutes</th><th scope="col">Decimal hours</th></tr></thead><tbody><tr><td>15</td><td>0.25</td></tr><tr><td>30</td><td>0.5</td></tr><tr><td>45</td><td>0.75</td></tr><tr><td>60</td><td>1</td></tr></tbody></table></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#use">How to calculate time duration</a><a href="#overnight">Overnight time difference</a><a href="#breaks">Time duration with breaks</a><a href="#hours-to-decimal">Hours to decimal converter</a><a href="#examples">Worked examples</a><a href="#dates">Date and time duration</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="use"><h2>How to calculate hours and minutes between two times</h2><p>A clock reading tells you when something happens; a duration tells you how long it lasts. If a class starts at 10:25 and finishes at 12:10, the duration is one hour and 45 minutes. You can calculate the interval without counting the minutes on a clock face.</p><ol class="roman-steps"><li>Select Times only for a same-day or overnight interval, or Dates and times for a longer period.</li><li>Enter the start and end clock readings. Choose next day if the ending time belongs to the following day.</li><li>Enter an optional break length in whole minutes and click Calculate. Read the gross and net durations separately.</li></ol><p>For an independent check, convert each clock reading to seconds since midnight, subtract the earlier value from the later, then divide by 60 for minutes or 3,600 for hours. The <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si" target="_blank" rel="noopener noreferrer">NIST guide to SI units</a> explains the relationship between seconds, minutes and hours.</p></section>
+<section id="overnight"><h2>Calculate time duration across midnight</h2><p>Suppose you start a task at 22:30 and finish at 06:15 the next morning. From 22:30 to midnight is one hour and 30 minutes; from midnight to 06:15 is six hours and 15 minutes. Together, that is seven hours and 45 minutes. Select next day to obtain this result instead of treating the end time as earlier on the same date.</p><p>The same start and end time can mean zero hours, or a complete 24-hour interval if the finish is the following day. The explicit day selection avoids assumptions about your schedule.</p></section>
+<section id="breaks"><h2>Time duration calculator with lunch and breaks</h2><p>A shift from 09:15 to 17:45 covers eight hours and 30 minutes. Subtract a 30-minute lunch break and the working duration is eight hours. If you take two 15-minute breaks instead, enter their combined length, 30 minutes.</p><p>Use this result as an arithmetic check for an individual shift or activity. It does not automatically apply overtime, holiday, payroll or employment rules. Do not deduct paid breaks unless that is what your calculation requires.</p><h3>Decimal hours versus hours and minutes</h3><p>Seven hours and 45 minutes is 7.75 decimal hours, because 45 divided by 60 equals 0.75. Writing 7.45 as decimal hours would mean seven hours and 27 minutes. The exact seconds remain available when a decimal result has been rounded.</p></section>
+<section id="examples"><h2>Time difference examples</h2><div class="roman-table-wrap"><table><caption>Gross duration and duration after breaks</caption><thead><tr><th scope="col">Start → End</th><th scope="col">Break</th><th scope="col">Net duration</th></tr></thead><tbody>
+<tr><td>09:00 → 17:00 (same day)</td><td>0 min</td><td>8h 0m</td></tr>
+<tr><td>09:15 → 17:45 (same day)</td><td>30 min</td><td>8h 0m</td></tr>
+<tr><td>22:30 → 06:15 (next day)</td><td>45 min</td><td>7h 0m</td></tr>
+<tr><td>10:00:00 → 10:01:30</td><td>0 min</td><td>1m 30s</td></tr>
+<tr><td>28 Feb 2024, 21:15 → 1 Mar 2024, 01:45</td><td>0 min</td><td>1d 4h 30m</td></tr>
+</tbody></table></div></section>
+<section id="dates"><h2>Date and time duration across several days</h2><p>For a longer interval, dates matter. From 28 February 2024 at 21:15 to 1 March at 01:45 is one day, four hours and 30 minutes because the leap-year date 29 February falls between them. The calculation uses Gregorian dates and treats each day as 24 hours.</p><p>For a calendar-day count that ignores the clock, use the <a href="/tools/date-time/date-difference-calculator/">Date Difference Calculator</a>. For actual elapsed time across daylight saving or different cities, use the <a href="/tools/date-time/time-zone-converter/">Time Zone Converter</a> to convert each endpoint to UTC first, then compare those UTC dates and times here. This preserves the real interval without guessing about a clock change.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {timeDuration,clockDurationToDecimal,decimalHoursToDuration} from '../../../lib/time-duration.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const el=<T extends HTMLElement=HTMLElement>(key:string)=>document.getElementById('duration-'+key) as T;
+const form=el<HTMLFormElement>('form'),mode=el<HTMLSelectElement>('mode'),offset=el<HTMLSelectElement>('offset'),startDate=el<HTMLInputElement>('start-date'),endDate=el<HTMLInputElement>('end-date'),start=el<HTMLInputElement>('start'),end=el<HTMLInputElement>('end'),breakInput=el<HTMLInputElement>('break'),copy=el<HTMLButtonElement>('copy');
+let result:ReturnType<typeof timeDuration>|null=null,version=0;
+const fmt=(n:number)=>n.toLocaleString('en-US',{maximumFractionDigits:4});
+function reset(){version++;result=null;for(const key of ['net','gross','break-result','hours','minutes','seconds','rounding','error','status'])el(key).textContent='';copy.disabled=true;}
+function toggle(){const dates=mode.value==='dates';el('dates').hidden=!dates;startDate.disabled=!dates;endDate.disabled=!dates;el('offset-field').hidden=dates;offset.disabled=dates;reset();}
+mode.addEventListener('change',toggle);for(const f of [offset,startDate,endDate,start,end,breakInput]){f.addEventListener('input',reset);f.addEventListener('change',reset);}
+form.addEventListener('submit',e=>{e.preventDefault();reset();try{const r=timeDuration({startTime:start.value,endTime:end.value,mode:mode.value,dayOffset:offset.value,startDate:startDate.value,endDate:endDate.value,breakMinutes:breakInput.value});result=r;el('net').textContent=r.netText;el('gross').textContent=r.grossText;el('break-result').textContent=r.breakText;el('hours').textContent=fmt(r.hours);el('minutes').textContent=fmt(r.minutes);el('seconds').textContent=fmt(r.net);el('rounding').textContent='Decimal hours and total minutes rounded to at most 4 decimal places. Total seconds are exact.';copy.disabled=false;}catch(e){el('error').textContent=e instanceof Error?e.message:'Enter valid times.';}});
+el('clear').addEventListener('click',()=>{form.reset();toggle();start.focus();});
+copy.addEventListener('click',async()=>{if(!result)return;const r=result,v=version;try{await copyWithFeedback('Elapsed duration: '+r.grossText+'\nBreak: '+r.breakText+'\nNet duration: '+r.netText+'\nDecimal hours: '+fmt(r.hours)+'\nTotal minutes: '+fmt(r.minutes)+'\nTotal seconds: '+fmt(r.net)+'\nCivil clock arithmetic; no time zone or daylight saving adjustments.');if(v===version)el('status').textContent='Results copied.';}catch{if(v===version)el('status').textContent='Clipboard unavailable. Select the result to copy manually.';}});
+toggle();
+const dec=<T extends HTMLElement=HTMLElement>(key:string)=>document.getElementById('decimal-'+key) as T;
+const dform=dec<HTMLFormElement>('form'),dmode=dec<HTMLSelectElement>('mode'),dh=dec<HTMLInputElement>('hours'),dm=dec<HTMLInputElement>('minutes'),ds=dec<HTMLInputElement>('seconds'),dn=dec<HTMLInputElement>('number'),dcopy=dec<HTMLButtonElement>('copy');
+let dresult:ReturnType<typeof clockDurationToDecimal>|null=null,dversion=0;
+function dreset(){dversion++;dresult=null;for(const k of ['result','total-seconds','clock','precision','error','status'])dec(k).textContent='';dcopy.disabled=true;}
+function dtoggle(){const reverse=dmode.value==='from';dec('parts').hidden=reverse;dec('number-field').hidden=!reverse;dh.disabled=dm.disabled=ds.disabled=reverse;dn.disabled=!reverse;dec('label').textContent=reverse?'Hours, minutes and seconds':'Decimal hours';dreset();}
+dmode.addEventListener('change',dtoggle);for(const f of [dh,dm,ds,dn])f.addEventListener('input',dreset);
+dform.addEventListener('submit',e=>{e.preventDefault();dreset();try{const r=dmode.value==='from'?decimalHoursToDuration(dn.value):clockDurationToDecimal({hours:dh.value,minutes:dm.value,seconds:ds.value});dresult=r;dec('result').textContent=dmode.value==='from'?r.clockText:r.decimal;dec('total-seconds').textContent=fmt(r.seconds);dec('clock').textContent=r.clockText;dec('precision').textContent=r.rounded?(dmode.value==='from'?'Rounded to the nearest second.':'Decimal hours rounded to six places; total seconds remain exact.'):'Exact conversion.';dcopy.disabled=false;}catch(e){dec('error').textContent=e instanceof Error?e.message:'Enter a valid duration.';}});
+dec('clear').addEventListener('click',()=>{dform.reset();dtoggle();dh.focus();});
+dcopy.addEventListener('click',async()=>{if(!dresult)return;const r=dresult,v=dversion;try{await copyWithFeedback('Decimal hours: '+r.decimal+'\nDuration: '+r.clockText+'\nTotal seconds: '+r.seconds+(r.rounded?'\nResult rounded as indicated.':''));if(v===dversion)dec('status').textContent='Result copied.';}catch{if(v===dversion)dec('status').textContent='Clipboard unavailable. Select and copy manually.';}});
+dtoggle();
+</script>
+<style>
+.duration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}.duration-field{min-width:0}.duration-field[hidden],.duration-dates[hidden]{display:none}.duration-field label{display:block;font-weight:700;margin:0 0 6px}.duration-field input,.duration-field select{box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}.duration-results{margin-top:18px;display:grid;gap:10px}.duration-main,.duration-result-grid>div{min-width:0;border:1px solid var(--line);background:var(--surface);padding:13px;border-radius:10px;display:grid;gap:5px}.duration-main{background:var(--soft);border-color:var(--accent)}.duration-results span{font-size:.84rem;font-weight:650;color:var(--muted)}.duration-results output{min-height:26px;font-size:1.18rem;font-weight:750;color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.duration-main output{font-size:clamp(1.4rem,4vw,2rem)}.duration-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duration-result-grid>div:last-child{grid-column:1/-1}.duration-page .roman-table-wrap table{table-layout:fixed}.duration-page .roman-table-wrap td,.duration-page .roman-table-wrap th{overflow-wrap:anywhere;vertical-align:top}.duration-page .note:empty{display:none}@media(max-width:620px){.duration-fields{grid-template-columns:1fr;gap:9px}.duration-result-grid{grid-template-columns:1fr}.duration-result-grid>div:last-child{grid-column:auto}.duration-page .roman-table-wrap td,.duration-page .roman-table-wrap th{padding:8px 5px;font-size:.8rem}}
+.decimal-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.decimal-inputs[hidden]{display:none}#decimal-number-field{margin-top:14px}#hours-to-decimal{scroll-margin-top:15px}@media(max-width:440px){.decimal-inputs{gap:6px}.decimal-inputs input{padding:8px 5px}}
+</style>
+</BaseLayout>

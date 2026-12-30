@@ -1,0 +1,19 @@
+---
+import {categories} from '../data/categories';
+const {currentPath}=Astro.props;
+const category=categories.find(c=>currentPath.startsWith('/tools/'+c.id+'/'));
+const isCalendar=category?.id==='calendars';const isWords=category?.id==='number-words';const isBases=category?.id==='number-systems';const isDateTime=category?.id==='date-time';
+const tools=category?.tools.filter(t=>'href' in t&&t.href!==currentPath)||[];
+const extras=isDateTime?[{name:'Date & calendar converters',href:'/tools/calendars/'},{name:'Roman numeral date converter',href:'/tools/roman-numerals/roman-numeral-date-converter/'}]:isBases?[{name:'Numbers in words',href:'/tools/number-words/'},{name:'Roman numerals',href:'/tools/roman-numerals/'}]:isCalendar?[{name:'Roman numeral date converter',href:'/tools/roman-numerals/roman-numeral-date-converter/'},{name:'Date & time tools',href:'/tools/date-time/'}]:[{name:'Date & calendar converters',href:'/tools/calendars/'},{name:'Number systems',href:'/tools/number-systems/'}];
+---
+<section class="roman-more">
+  <h2>{isCalendar?'Related calendar conversion tools':isWords?'Related number-to-words tools':isBases?'Related number system converters':isDateTime?'Related date and time tools':'Related Roman numeral tools'}</h2>
+  <div class="calendar-related-grid">
+    {tools.map(t=><a href={t.href}>{t.name}<span aria-hidden="true">→</span></a>)}
+    {category&&<a href={'/tools/'+category.id+'/'}>All {category.title.toLowerCase()}<span aria-hidden="true">→</span></a>}
+    {extras.map(t=><a href={t.href}>{t.name}<span aria-hidden="true">→</span></a>)}
+  </div>
+</section>
+<style>
+.calendar-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0 17px}.calendar-related-grid a{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface);color:var(--ink);line-height:1.4;font-size:.87rem;font-weight:650;text-decoration:none;min-width:0}.calendar-related-grid a:hover{border-color:var(--accent);color:var(--accent)}.calendar-related-grid a span{flex-shrink:0;color:var(--accent)}@media(max-width:600px){.calendar-related-grid{grid-template-columns:1fr}}
+</style>

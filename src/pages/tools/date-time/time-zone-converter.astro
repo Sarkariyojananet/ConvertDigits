@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {POPULAR_TIME_ZONES,TIME_ZONE_MIN_DATE,TIME_ZONE_MAX_DATE} from '../../../lib/time-zone-converter.mjs';
+const path='/tools/date-time/time-zone-converter/';
+const title='Time Zone Converter | Time Difference Between Cities';
+const description='Convert time zones by date and city. Compare UTC, IST, New York, London, Pacific and Eastern time with local date rollover and daylight saving checks.';
+const url=new URL(path,Astro.site).href;
+const faq=[
+ {q:'How do I convert time zones for a specific date?',a:'Enter the date and local time in the source city, then choose the target city. The converter uses the time zone rules in your browser to find the corresponding local date and time.'},
+ {q:'Why is the time difference between London and India different in summer?',a:'India uses UTC+05:30 throughout the year under current rules. London currently uses UTC in winter and UTC+01:00 during British Summer Time, so the difference can change by one hour.'},
+ {q:'How do I convert Pacific time to Eastern time?',a:'Select Los Angeles as the source and New York as the destination. For example, on 15 January 2027, 09:00 in Los Angeles corresponds to 12:00 in New York. Named city zones account for the applicable seasonal offset.'},
+ {q:'What if the local time occurs twice or does not exist?',a:'A spring clock change can skip local times, while an autumn change can repeat them. The converter rejects these ambiguous or nonexistent inputs. For a repeated time, choose the intended UTC instant listed in the error and convert from UTC.'},
+ {q:'Can a time zone converter predict future rule changes?',a:'No. Time zone results depend on the database installed in the browser. The source date range is 1970 through 2100, but future government changes may require a software update. Confirm critical schedules with an up-to-date official source.'}
+];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#app'}},
+ {'@type':'WebApplication','@id':url+'#app',name:'Time Zone Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript and Intl time zone support',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Time Zone Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page tz-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Time Zone Converter</span></nav>
+<header class="roman-intro"><span class="eyebrow">Worldwide local time</span><h1>Time Zone Converter</h1><p class="lede">A meeting at 9 in the morning in California might be a late-night call in India. Use this online time zone converter to compare cities on the actual date, see their UTC offsets and check whether the local calendar date changes.</p></header>
+<section class="roman-tool" aria-labelledby="tz-heading">
+<div class="roman-tool-head"><div><h2 id="tz-heading">Convert time between cities</h2><p>Enter the date and time in your starting location, then choose the destination.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="tz-form" novalidate>
+<div class="tz-form-grid">
+ <div class="roman-field"><label for="tz-date">Source date</label><input id="tz-date" type="date" min={TIME_ZONE_MIN_DATE} max={TIME_ZONE_MAX_DATE} required/></div>
+ <div class="roman-field"><label for="tz-time">Source local time</label><input id="tz-time" type="time" step="1" required/></div>
+ <div class="roman-field"><label for="tz-from">From time zone</label><select id="tz-from">{POPULAR_TIME_ZONES.map(([id,name])=><option value={id} selected={id==='UTC'}>{name}</option>)}</select></div>
+ <div class="roman-field"><label for="tz-to">To time zone</label><select id="tz-to">{POPULAR_TIME_ZONES.map(([id,name])=><option value={id} selected={id==='Asia/Kolkata'}>{name}</option>)}</select></div>
+</div>
+<button type="button" id="tz-swap" class="secondary">Swap time zones</button><p class="note">Popular city zones are listed first; additional zones appear if supported by your browser. Source dates: 1970–2100. Uses your browser's installed IANA time zone rules. Times are displayed in 24-hour format; skipped or repeated local times require a different input.</p>
+<p id="tz-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="tz-clear" class="secondary">Clear</button><button type="button" class="secondary copy-button" id="tz-copy" disabled>Copy results</button></div>
+<div class="tz-results" id="tz-results" aria-live="polite" hidden>
+ <div class="tz-result-main"><span>Target local date and time</span><output id="tz-result-target"></output><small id="tz-result-target-zone"></small></div>
+ <div class="tz-stats"><div><span>Source local date and time</span><output id="tz-result-source"></output><small id="tz-result-source-zone"></small></div><div><span>UTC instant</span><output id="tz-result-utc"></output></div><div><span>Target offset relative to source</span><output id="tz-result-difference"></output></div><div><span>Calendar date change</span><output id="tz-result-day"></output></div></div>
+</div>
+<p class="note" id="tz-copy-status" role="status"></p>
+</form><noscript><p>Enable JavaScript for live time zone conversions; the examples below are available without JavaScript.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Browser-local processing</span><span>✓ DST validation</span><span>✓ Date rollover</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#use">How to convert time zones</a><a href="#meeting">Meeting times</a><a href="#examples">Conversion examples</a><a href="#dst">Daylight saving time</a><a href="#rollover">Previous or next date</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="use"><h2>How to convert time zones on a specific date</h2><p>Decide where the original clock reading belongs. If a colleague says a call is scheduled for 3 PM in New York, it is New York time, not UTC or your device's local time. Enter the meeting date, select New York as the source and choose your destination.</p><ol class="roman-steps"><li>Choose the source calendar date and local clock time.</li><li>Choose the source city or timezone, then the destination.</li><li>Click Convert and read the target date as well as the time. The UTC instant is the same for both locations.</li></ol><p>For dates in the past or future, the named location is more informative than a label such as EST or PST. Those abbreviations denote standard-time offsets, while a city can move its clock during summer.</p></section>
+<section id="meeting"><h2>Find a meeting time across Pacific, Eastern and other time zones</h2><p>Use Los Angeles for US Pacific and New York for US Eastern time. A call at 09:00 in Los Angeles on 15 January 2027 corresponds to 12:00 in New York. Chicago is in US Central time; on that winter date, a 10:00 Chicago meeting starts at 11:00 New York time.</p><p>For an international team, compare each attendee's city with the same source date and time. Share the target time with its date and zone, not merely a bare clock reading. This avoids confusion when invitations cross midnight or daylight saving dates.</p></section>
+<section id="examples"><h2>Time zone conversion examples</h2><p>These examples use fixed January dates and the applicable rules in each location. They are illustrations, not permanent offsets for seasonal zones.</p><div class="roman-table-wrap"><table><caption>15 January 2027 examples</caption><thead><tr><th scope="col">Source</th><th scope="col">Destination</th><th scope="col">Local result</th></tr></thead><tbody><tr><td>UTC 12:00</td><td>India</td><td>17:30</td></tr><tr><td>UTC 12:00</td><td>Karachi</td><td>17:00</td></tr><tr><td>UTC 12:00</td><td>Dhaka</td><td>18:00</td></tr><tr><td>UTC 12:00</td><td>Kathmandu</td><td>17:45</td></tr><tr><td>Los Angeles 09:00</td><td>New York</td><td>12:00</td></tr><tr><td>New York 23:30</td><td>Dhaka</td><td>10:30, 16 January</td></tr></tbody></table></div></section>
+<section id="dst"><h2>What happens during daylight saving time?</h2><p>When clocks move forward, a local time may never occur. On 14 March 2027 in New York, 02:30 is skipped under the currently installed rules. Clocks moving back create the opposite issue: 01:30 on 7 November 2027 happens twice. Neither reading alone tells us which UTC instant was intended.</p><p>The converter refuses to guess. For repeated times, it lists the possible UTC instants in its error; you can use the appropriate UTC date and time as the source instead. This is particularly important for flight connections, shift schedules and event logs. The <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA Time Zone Database</a> explains why time zone information must be updated as rules change.</p></section>
+<section id="rollover"><h2>Why the destination date can be different</h2><p>Time zone conversion compares clock readings for a single instant. Add the destination's UTC offset and subtract the source's UTC offset, then account for midnight. For example, 23:30 in New York on a January evening is 10:30 the next morning in Dhaka, not 10:30 on the original date.</p><p>The displayed date change accounts for crossing the International Date Line as well. If you need to count calendar days rather than compare two local clocks, use the related date difference calculator below.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {convertTimeZone} from '../../../lib/time-zone-converter.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('tz-'+id) as T;
+const form=el<HTMLFormElement>('form'),date=el<HTMLInputElement>('date'),time=el<HTMLInputElement>('time'),from=el<HTMLSelectElement>('from'),to=el<HTMLSelectElement>('to'),copy=el<HTMLButtonElement>('copy'),panel=el('results'),err=el('error'),status=el('copy-status');
+let result:ReturnType<typeof convertTimeZone>|null=null,version=0;
+function reset(){version++;result=null;panel.hidden=true;copy.disabled=true;err.textContent='';status.textContent='';for(const id of ['result-target','result-target-zone','result-source','result-source-zone','result-utc','result-difference','result-day'])el(id).textContent='';}
+function addZones(){ if(typeof Intl.supportedValuesOf!=='function')return;try{const canonical=(z:string)=>new Intl.DateTimeFormat('en',{timeZone:z}).resolvedOptions().timeZone;const existing=new Set(Array.from(from.options).map(o=>{try{return canonical(o.value)}catch{return o.value}}));const zones=Intl.supportedValuesOf('timeZone').filter(z=>!existing.has(canonical(z)));for(const select of [from,to]){const group=document.createElement('optgroup');group.label='Other supported time zones';for(const zone of zones){const o=document.createElement('option');o.value=zone;o.textContent=zone.replaceAll('_',' ');group.appendChild(o);}if(group.children.length)select.appendChild(group);}}catch{}} addZones(); el('swap').addEventListener('click',()=>{[from.value,to.value]=[to.value,from.value];reset();}); for(const f of [date,time,from,to]){f.addEventListener('input',reset);f.addEventListener('change',reset);}
+form.addEventListener('submit',e=>{e.preventDefault();reset();try{const r=convertTimeZone({date:date.value,time:time.value,fromZone:from.value,toZone:to.value});result=r;el('result-target').textContent=r.target.local;el('result-target-zone').textContent=r.target.zone+' · '+r.target.offset;el('result-source').textContent=r.source.local;el('result-source-zone').textContent=r.source.zone+' · '+r.source.offset;el('result-utc').textContent=r.utc;el('result-difference').textContent=r.difference;el('result-day').textContent=r.dayLabel;panel.hidden=false;copy.disabled=false;}catch(e){err.textContent=e instanceof Error?e.message:'Enter a valid date, time and zone.';}});
+el('clear').addEventListener('click',()=>{date.value='';time.value='';from.value='UTC';to.value='Asia/Kolkata';reset();date.focus();});
+copy.addEventListener('click',async()=>{if(!result)return;const r=result,v=version;try{await copyWithFeedback('Source: '+r.source.local+' ('+r.source.zone+', '+r.source.offset+')\nTarget: '+r.target.local+' ('+r.target.zone+', '+r.target.offset+')\nUTC: '+r.utc+'\nDate change: '+r.dayLabel);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select and copy manually.';}});
+reset();
+</script>
+<style>
+.tz-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:14px 0}.tz-form-grid input,.tz-form-grid select{width:100%;min-height:52px;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}.tz-results[hidden]{display:none}.tz-results{display:grid;gap:12px;margin-top:17px}.tz-result-main,.tz-stats>div{border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:14px;min-width:0;display:grid;gap:6px}.tz-result-main{background:var(--soft);border-color:var(--accent)}.tz-results span,.tz-results small{font-size:.83rem;color:var(--muted)}.tz-results output{font-size:1.05rem;font-weight:750;color:var(--ink);overflow-wrap:anywhere}.tz-result-main output{font-size:clamp(1.25rem,3.5vw,1.8rem);color:var(--accent)}.tz-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tz-page #tz-copy-status{min-height:1em}.tz-page .roman-table-wrap{max-width:100%}.tz-page table td{overflow-wrap:anywhere}@media(max-width:600px){.tz-form-grid,.tz-stats{grid-template-columns:minmax(0,1fr)}.tz-page .roman-table-wrap td,.tz-page .roman-table-wrap th{padding:8px 6px;font-size:.8rem}}
+</style>
+</BaseLayout>

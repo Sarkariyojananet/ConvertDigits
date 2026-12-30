@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CharacterEncoding from '../../../components/CharacterEncoding.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {textToBinary} from '../../../lib/binary-translator.mjs';
+
+const path='/tools/number-systems/binary-translator/';
+const title='Binary Translator & Character Encoding Converter';
+const description='Translate text to binary and back. Convert ASCII, UTF-8 and UTF-16 bytes to text, compare hexadecimal and Unicode code points, and copy results locally.';
+const examples=['A','Hi','7',' ','é','न','😀'].map(text=>textToBinary(text));
+const faqs=[
+ {q:'What is a character encoding converter?',a:'It maps text to bytes using a selected encoding such as ASCII, UTF-8 or UTF-16. It can also decode valid binary or hexadecimal bytes. Unicode code points describe the characters independently of byte order.'},
+ {q:'What is the difference between UTF-16 LE and BE?',a:'They store the same 16-bit code units in a different byte order. Capital A is 41 00 in little-endian and 00 41 in big-endian. Choose the encoding used by the original data; the converter does not guess byte order.'},
+ {q:'Can I convert Unicode code points to text?',a:'Yes. In the Character Encoding Converter select Unicode code points and enter values such as U+0041 U+1F600 separated by whitespace. Choose UTF-8 or UTF-16 for characters outside ASCII. The tool returns text, binary bytes, hexadecimal bytes and code points.'},
+ {q:'How does a binary translator convert text to binary?',a:'It encodes the text into UTF-8 bytes and writes each byte as eight zero-or-one digits. For example, capital A becomes 01000001. Each byte is separated by a space in the result.'},
+ {q:'How can I translate binary code to text?',a:'Choose Binary to text, paste a continuous bit string or complete 8-bit byte groups separated by spaces, tabs or line breaks, and click Convert. The result appears only when all bytes form valid UTF-8 text.'},
+ {q:'Can binary code represent Hindi characters and emoji?',a:'Yes. UTF-8 represents characters beyond ASCII with two, three or four bytes per Unicode code point, and a single displayed symbol can contain multiple code points. The translator preserves the Unicode text rather than assuming that each character fits in one byte.'},
+ {q:'Why does my binary code fail to translate?',a:'Every byte must contain eight bits and use only 0 or 1. In addition, the bytes must form valid UTF-8. Incomplete byte groups, overlong UTF-8 encodings, invalid continuation bytes and data in another encoding will not be guessed or silently repaired.'},
+ {q:'What is the difference between a binary translator and binary to decimal converter?',a:'A binary translator interprets complete bytes as text, whereas a binary to decimal converter interprets bits as the digits of a number. For example, 01000001 is the character A in UTF-8, but the ordinary base-2 number has the decimal value 65.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Binary Translator',alternateName:['Text to Binary and Binary to Text Converter','Character Encoding Converter'],url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Number system converters',item:'https://convertdigits.com/tools/number-systems/'},{'@type':'ListItem',position:3,name:'Binary Translator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page translator-page">
+ <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/number-systems/">Number system converters</a> / <span aria-current="page">Binary Translator</span></nav>
+ <header class="roman-intro"><span class="eyebrow">Text encoding</span><h1>Binary Translator</h1><p class="lede">Convert text to binary code or translate binary to text using UTF-8. Type words, numbers, Hindi text or emoji, and see the complete eight-bit bytes that represent them. Need ASCII, UTF-16 or hexadecimal? Use the <a href="#character-encoding">character encoding converter</a> below.</p></header>
+ <section class="roman-tool" aria-labelledby="translator-heading">
+  <div class="roman-tool-head"><div><h2 id="translator-heading">Translate text and binary code</h2><p>Choose a direction, enter your input and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+  <form id="binary-translator-form" novalidate>
+   <div class="translator-mode"><label for="binary-translator-direction">Conversion direction</label><select id="binary-translator-direction"><option value="text-to-binary">Text to binary</option><option value="binary-to-text">Binary to text</option></select></div>
+   <div class="translator-columns">
+    <div class="translator-field"><label id="binary-translator-input-label" for="binary-translator-input">Text input</label><textarea id="binary-translator-input" rows="7" placeholder="Enter text, for example: Hello" spellcheck="false" autocomplete="off" aria-describedby="binary-translator-hint binary-translator-error" required></textarea><p class="note" id="binary-translator-hint">Text input limit: 4,096 UTF-8 bytes. Spaces and Unicode characters are preserved.</p></div>
+    <div class="translator-field"><span class="translator-output-label" id="binary-translator-output-label">Binary result</span><pre id="binary-translator-output" role="region" tabindex="0" aria-labelledby="binary-translator-output-label"></pre><p class="note" id="binary-translator-count" role="status"></p></div>
+   </div>
+   <p id="binary-translator-error" class="roman-error" role="alert"></p>
+   <div class="roman-actions"><button type="submit">Convert</button><button type="button" class="secondary" id="binary-translator-clear">Clear</button><button type="button" class="secondary copy-button" id="binary-translator-copy" disabled>Copy result</button></div>
+   <p class="note" id="binary-translator-copy-status" role="status"></p>
+  </form>
+  <noscript><p>Enable JavaScript to translate. The reference examples below remain available.</p></noscript>
+  <div class="roman-tool-foot"><span>✓ UTF-8 encoding</span><span>✓ Complete 8-bit bytes</span><span>✓ No upload</span></div>
+ </section>
+ <CharacterEncoding/><IssueNotice toolPath={path}/>
+ <div class="roman-guide">
+  <aside class="roman-contents"><h2>On this page</h2><a href="#text-to-binary">Text to binary</a><a href="#binary-to-text">Binary to text</a><a href="#examples">Conversion examples</a><a href="#unicode">Unicode and UTF-8</a><a href="#character-encoding">Character encoding converter</a><a href="#encoding-guide">ASCII and UTF-16 examples</a><a href="#limits">Limits and common mistakes</a><a href="#faq">FAQs</a></aside>
+  <article class="roman-article">
+   <section id="text-to-binary"><h2>How to convert text to binary code</h2><p>A binary translator works with the stored bytes of text rather than with the decimal value of a whole number. The two processes look similar because both use zeros and ones, but the meaning of the result differs.</p><ol class="roman-steps"><li>Select <strong>Text to binary</strong>.</li><li>Enter the exact text to encode, including any meaningful spaces or line breaks.</li><li>Click Convert. The tool separates each UTF-8 byte into a group of eight bits, with zeros added at the left if needed.</li></ol><p>Capital A, for instance, has byte value 65 in UTF-8. In eight-bit binary that is 01000001. The lowercase a has a different value (97), so it encodes to 01100001. Case is preserved.</p></section>
+   <section id="binary-to-text"><h2>How to translate binary to text</h2><p>Choose <strong>Binary to text</strong> and enter a continuous string of bits or complete byte groups separated by spaces, tabs or line breaks. Each group must contain a multiple of eight bits. The converter reads the bytes from left to right and decodes them as UTF-8.</p><p>For example, 01001000 01101001 decodes to Hi. Removing the separator gives 0100100001101001, which has the same two bytes and produces the same text. If you remove a single bit, the stream no longer contains complete bytes and will be rejected.</p><p>This is not the same as translating an ordinary base-2 number into decimal. If you need the numeric value of the bits, use the <a href="/tools/number-systems/binary-to-decimal-converter/">Binary to Decimal Converter</a>.</p></section>
+   <section id="examples"><h2>Binary code translator examples</h2><p>Here are common text strings and characters, including examples that use more than one byte in UTF-8.</p><div class="roman-table-wrap"><table><caption>Exact UTF-8 binary equivalents</caption><thead><tr><th scope="col">Text</th><th scope="col">Binary bytes</th><th scope="col">Bytes</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.text===' '?'Space':e.text}</td><td class="translator-bits">{e.binary}</td><td>{e.bytes}</td></tr>)}</tbody></table></div><p>Notice that the digit character 7 becomes 00110111 rather than 00000111. The first is the byte encoding of written text; the second is the numeric value seven represented in eight bits.</p></section>
+   <section id="unicode"><h2>Why Hindi, accented letters and emoji use more binary bytes</h2><p>ASCII characters occupy the first 128 positions in UTF-8 and need only one byte each. UTF-8 also describes characters and symbols that cannot fit there, using sequences of up to four bytes per Unicode code point. A Hindi word or accented letter may therefore produce several bytes, and an emoji made from several code points can use even more.</p><p>This converter follows the standard UTF-8 encoding rules using the browser's native TextEncoder and TextDecoder. The <a href="https://encoding.spec.whatwg.org/" target="_blank" rel="noopener noreferrer">WHATWG Encoding Standard</a> defines both interfaces and their error-handling conventions. It validates the bytes rather than assuming every eight-bit group maps to a separate character.</p><p>Some apparently identical words have different Unicode representations. For example, an accented letter can be a single code point or a base letter followed by a combining mark. The translator does not normalize these sequences, so their stored bytes are preserved.</p></section>
+   <section id="encoding-guide"><h2>Convert character encodings: ASCII, UTF-8 and UTF-16</h2><p>When a file or message contains unreadable text, its bytes may have been interpreted using the wrong encoding. The character encoding converter above lets you choose the encoding explicitly, enter text, binary bytes, hex bytes or Unicode code points, and inspect all four representations. Start with UTF-8 if you are encoding new text; use the original encoding when decoding existing bytes.</p><div class="roman-table-wrap"><table><caption>How the same text looks in different encodings (hex bytes)</caption><thead><tr><th scope="col">Encoding</th><th scope="col">A (U+0041)</th><th scope="col">Emoji U+1F600</th></tr></thead><tbody><tr><td>ASCII</td><td>41</td><td>Not supported</td></tr><tr><td>UTF-8</td><td>41</td><td>F0 9F 98 80</td></tr><tr><td>UTF-16 LE</td><td>41 00</td><td>3D D8 00 DE</td></tr><tr><td>UTF-16 BE</td><td>00 41</td><td>D8 3D DE 00</td></tr></tbody></table></div><p>ASCII represents only the first 128 code points, including control characters. UTF-8 matches ASCII for those values and uses additional bytes for other characters. UTF-16 stores two bytes per code unit; supplementary characters such as many emoji need a pair of code units. LE stores the low byte first, while BE stores the high byte first.</p><p>Try converting the hex bytes <strong>C3 A9</strong> with UTF-8 to see the letter &#233;. Or choose Unicode code points and enter <strong>U+0041 U+1F600</strong> to see an A and an emoji in the output. For plain numeric base conversion, rather than text encoding, use the <a href="/tools/number-systems/decimal-to-hexadecimal-converter/">Decimal and Hex Converter</a>.</p><p>The converter does not insert a byte order mark or remove an existing U+FEFF. It does not normalize Unicode, detect encodings, interpret escape sequences, or accept isolated UTF-16 surrogates. Some bytes can be valid in more than one encoding, so a successful decode does not prove that the encoding was the correct one. See the <a href="https://www.unicode.org/faq/utf_bom.html" target="_blank" rel="noopener noreferrer">Unicode FAQ on UTF encodings and byte order</a> for the underlying rules.</p></section>
+<section id="limits"><h2>Input limits, malformed bytes and invisible characters</h2><p>Both directions support up to 4,096 UTF-8 bytes. Binary input also has a 65,536-character limit including separators. Only zero, one and ordinary ASCII spaces, tabs or line breaks are accepted for binary input. Prefixes such as 0b, commas and numeric radix points are not part of the byte format.</p><p>An invalid UTF-8 sequence is rejected rather than replaced with a generic replacement character. A valid leading UTF-8 byte order mark (EF BB BF, or 11101111 10111011 10111111) is retained as U+FEFF instead of silently discarded. It may not be visible on screen, and other valid control characters may be invisible too; the Copy result action retains the decoded string. Browsers may normalize pasted CRLF line endings to LF in the text input field.</p><p>The converter does not guess an alternative encoding, decrypt data, or translate text into a different language. It keeps the input on your device and creates the result in your browser. For ASCII or UTF-16 bytes, use the Character Encoding Converter above; it enforces the selected encoding and the same 4,096-byte limit.</p></section>
+   <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+   <CalendarRelated currentPath={path}/>
+  </article>
+ </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { translateBinary } from '../../../lib/binary-translator.mjs';
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('binary-translator-'+id) as T;
+const form=get<HTMLFormElement>('form'),direction=get<HTMLSelectElement>('direction'),input=get<HTMLTextAreaElement>('input'),output=get<HTMLPreElement>('output'),copy=get<HTMLButtonElement>('copy'),status=get('copy-status'),error=get('error'),count=get('count');
+let result:ReturnType<typeof translateBinary>|null=null,version=0;
+function reset(){version++;result=null;output.textContent='';count.textContent='';error.textContent='';status.textContent='';copy.disabled=true;input.removeAttribute('aria-invalid');}
+function syncMode(){
+ const decode=direction.value==='binary-to-text';
+ get('input-label').textContent=decode?'Binary input':'Text input';
+ get('output-label').textContent=decode?'Text result':'Binary result';
+ input.placeholder=decode?'01001000 01101001':'Enter text, for example: Hello';
+ input.inputMode=decode?'numeric':'text';
+ input.classList.toggle('binary-mode',decode);
+ output.classList.toggle('binary-mode',!decode);
+ get('hint').textContent=decode?'Enter complete 8-bit bytes with or without separators (up to 4,096 bytes).':'Text input limit: 4,096 UTF-8 bytes. Spaces and Unicode characters are preserved.';
+}
+input.addEventListener('input',reset);
+direction.addEventListener('change',()=>{reset();syncMode();});
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  const r=translateBinary({direction:direction.value,input:input.value});result=r;
+  output.textContent=r.direction==='text-to-binary'?r.binary:r.text;
+  count.textContent=r.bytes.toLocaleString('en-US')+' UTF-8 '+(r.bytes===1?'byte':'bytes')+' · '+r.bits.toLocaleString('en-US')+' bits'+(r.direction==='binary-to-text'?' · Some valid characters may be invisible.':'');
+  copy.disabled=false;
+ }catch(ex){
+  error.textContent=ex instanceof Error?ex.message:'Enter valid text or binary bytes.';
+  input.setAttribute('aria-invalid','true');input.focus();
+ }
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();syncMode();input.focus();});
+copy.addEventListener('click',async()=>{
+ if(!result)return;
+ const r=result,v=version,text=r.direction==='text-to-binary'?r.binary:r.text;
+ try{await copyWithFeedback(text);if(v===version)status.textContent='Result copied.';}
+ catch{if(v===version)status.textContent='Clipboard unavailable. Select the result to copy manually.';}
+});
+reset();syncMode();
+</script>
+<style>
+.translator-mode{max-width:350px;margin-bottom:14px}.translator-mode label,.translator-field label,.translator-output-label{display:block;color:var(--ink);font-weight:700;margin-bottom:7px}.translator-mode select{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}.translator-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.translator-field{min-width:0}.translator-field textarea,.translator-field pre{box-sizing:border-box;display:block;width:100%;min-width:0;height:205px;margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}.translator-field textarea{resize:vertical;min-height:135px}.translator-field pre{background:var(--surface);border-color:var(--line);resize:vertical;min-height:135px}.translator-field .binary-mode,.translator-bits{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem}.translator-field textarea:focus-visible,.translator-field pre:focus-visible,.translator-mode select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.translator-field textarea[aria-invalid=true]{border-color:#be123c}.translator-field .note{margin:6px 0 0;line-height:1.4}.translator-page .roman-error:empty,.translator-page #binary-translator-copy-status:empty{min-height:0;margin:0}.translator-page .roman-table-wrap table{table-layout:fixed}.translator-page .roman-table-wrap td,.translator-page .roman-table-wrap th{overflow-wrap:anywhere;vertical-align:top}.translator-page .roman-table-wrap th:first-child{width:18%}.translator-page .roman-table-wrap th:last-child{width:16%}@media(max-width:700px){.translator-columns{grid-template-columns:1fr;gap:12px}.translator-field textarea,.translator-field pre{height:155px}.translator-page .roman-table-wrap td,.translator-page .roman-table-wrap th{font-size:.8rem;padding:8px 5px}}
+</style>
+</BaseLayout>

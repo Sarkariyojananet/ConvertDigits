@@ -1,0 +1,17 @@
+# Hindu lunar converter method and verification
+
+The Hindu calendar tool is an **astronomical estimate**, not the official Rashtriya Panchang or a ceremony schedule. It converts Gregorian dates from 1900–2100 inclusive at eight explicitly listed Indian reference locations (sea-level idealized sunrise or a specified IST time). It uses Chaitra-start Vikram Samvat, evaluated at the selected instant, and Amanta or North Indian Purnimanta month naming. It does not implement a reverse date conversion, festival-selection rules, Gujarat's Kartika-start Vikram year, or other regional solar systems. Tithis may skip or repeat at civil sunrise.
+
+The locally bundled Astronomy Engine 2.1.19 (MIT, zero runtime dependencies) calculates geocentric Moon/Sun phase angles, sunrise and new moon boundaries. There are thirty 12-degree tithi segments. The estimated increasing ayanamsa is anchored to the published 24°13′30″ value on 22 March 2026, using a linear mean precession of 50.29 arcseconds per year; this is a disclosed approximation and not a complete Lahiri or Indian Astronomical Ephemeris implementation. Month names are determined from the Sun's approximate sidereal sign at successive new moons. Intercalary lunations use the same sign for consecutive new moons; in Purnimanta the dark fortnight normally takes the next month name, except the Adhika lunation. Rare Kshaya intervals are flagged and regional naming may differ. Close tithi, solar sign and Chaitra year boundaries are flagged. Values may differ from other ephemerides or traditions. Near new year, festival dates can differ from the year at a sunrise instant.
+
+Government reference points (individual independently checked facts, not a copied calendar table):
+- [IMD Rashtriya Panchang explanation](https://packolkata.imd.gov.in/panchang/en/explanation): reference station, tithi angle, lunar month definitions.
+- [IMD Chaitra 2026 daily Panchang](https://packolkata.imd.gov.in/panchang/en/chaitra): 22 March 2026 central reference station, Chaitra Shukla Chaturthi, end 21:17 IST and sunrise 06:02; ayanamsa anchor.
+- [IMD regional calendars](https://packolkata.imd.gov.in/panchang/en/regional-calendars): 3 April 2026 has Vaishakha dark fortnight in North Indian Purnimanta, Chaitra dark in Amanta; 17 May and 1 June have Adhika Jyeshtha bright/dark, 1 July Ashadha dark Purnimanta.
+- [Maharashtra Housing and Area Development Authority](https://mhada.gov.in/en/node/22443): 29 December 2026 Margashirsha Krishna Shashthi in Amanta, Pausha Krishna Shashthi in North Indian Purnimanta; end reported 13:25 IST (model 13:26).
+- [PIB announcement on March 19, 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2242470&lang=1&reg=3): observed New Year Samvatsar 2083. At the central reference station astronomical model sunrise is still Amavasya/2082; noon is Chaitra Shukla Pratipada/2083. This demonstrates the difference between tithi at a clock instant and observance rules, not a contradiction.
+
+License: [Astronomy Engine](https://github.com/cosinekitty/astronomy), Don Cross, MIT, pinned npm 2.1.19. Copy of distributed license notice is in public/licenses/astronomy-engine.txt. No network calls, user location requests, upload or paid API.
+
+Run `node --test tests/hindu-calendar.test.mjs` for tests covering authoritative anchors, Adhika/Purnimanta/Amanta cases, local time, near-boundary year change, input validation and 1,005 deterministic samples across the range.
+

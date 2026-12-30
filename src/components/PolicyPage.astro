@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+export interface SectionLink {
+  id: string;
+  label: string;
+}
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  eyebrow: string;
+  heading: string;
+  lede: string;
+  statusNote?: string;
+  updated?: string;
+  pageType?: 'WebPage' | 'AboutPage';
+  sections: SectionLink[];
+}
+const {
+  title,
+  description,
+  path,
+  eyebrow,
+  heading,
+  lede,
+  statusNote = '',
+  updated = '31 December 2026',
+  pageType = 'WebPage',
+  sections
+} = Astro.props;
+const url = new URL(path, Astro.site).href;
+const siteLinks = [
+  { href: '/about/', label: 'About' },
+  { href: '/editorial-guidelines/', label: 'Editorial guidelines' },
+  { href: '/privacy/', label: 'Privacy policy' },
+  { href: '/terms/', label: 'Terms of use' },
+  { href: '/contact/', label: 'Contact us' }
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': pageType,
+      '@id': url + '#page',
+      url,
+      name: title,
+      description,
+      inLanguage: 'en',
+      breadcrumb: { '@id': url + '#breadcrumb' }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': url + '#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://convertdigits.com/' },
+        { '@type': 'ListItem', position: 2, name: heading, item: url }
+      ]
+    }
+  ]
+};
+---
+<BaseLayout title={title} description={description} path={path}>
+  <div class="wrap policy-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <span aria-current="page">{heading}</span>
+    </nav>
+    <header class="policy-intro">
+      <span class="eyebrow">{eyebrow}</span>
+      <h1>{heading}</h1>
+      <p class="lede">{lede}</p>
+      <div class="policy-meta">
+        {statusNote&&<span class="tag plan-tag">{statusNote}</span>}
+        <span>Updated {updated}</span>
+      </div>
+    </header>
+    <div class="policy-layout">
+      <aside class="policy-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <nav>
+          {sections.map(s => <a href={'#' + s.id}>{s.label}</a>)}
+        </nav>
+      </aside>
+      <article class="policy-article">
+        <slot />
+        <section class="policy-related" aria-label="Site information pages">
+          <h2>Site information</h2>
+          <div class="policy-related-links">
+            {siteLinks.filter(link => link.href !== path).map(link => (
+              <a href={link.href}>{link.label} <span aria-hidden="true">→</span></a>
+            ))}
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</BaseLayout>
+<style>
+  .policy-page { padding-top: 24px; padding-bottom: 48px; }
+  .policy-intro { padding: 6px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+  .policy-intro h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); margin: 8px 0 12px; }
+  .policy-intro .lede { max-width: 72ch; line-height: 1.7; margin-bottom: 14px; }
+  .policy-meta { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+  .policy-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .policy-toc { position: sticky; top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .policy-toc h2 { font-size: .96rem; margin: 0 0 10px; color: var(--ink); letter-spacing: -.01em; }
+  .policy-toc nav { display: grid; gap: 6px; }
+  .policy-toc a { text-decoration: none; color: var(--muted); font-size: .89rem; font-weight: 600; line-height: 1.4; padding: 3px 0; }
+  .policy-toc a:hover { color: var(--accent); text-decoration: underline; }
+  .policy-article { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px; }
+  .policy-article :global(section) { padding: 2px 0 22px; margin-bottom: 20px; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+  .policy-article :global(section:last-of-type) { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .policy-article :global(h2) { font-size: clamp(1.3rem, 2.5vw, 1.6rem); margin: 0 0 11px; color: var(--ink); }
+  .policy-article :global(h3) { font-size: 1.06rem; margin: 16px 0 8px; color: var(--ink); }
+  .policy-article :global(p),
+  .policy-article :global(li) { font-size: .97rem; line-height: 1.75; color: var(--muted); max-width: 74ch; }
+  .policy-article :global(ul),
+  .policy-article :global(ol) { padding-left: 1.35em; margin: 8px 0 14px; }
+  .policy-article :global(li) { margin: 5px 0; }
+  .policy-article :global(strong) { color: var(--ink); }
+  .policy-article :global(code) { font: 600 .9rem/1.4 ui-monospace, Consolas, monospace; background: var(--bg); color: var(--ink); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line); }
+  .policy-article :global(.policy-callout) { background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .policy-article :global(.policy-callout p:last-child) { margin-bottom: 0; }
+  .policy-article :global(.policy-grid) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 4px; }
+  .policy-article :global(.policy-card) { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 7px; }
+  .policy-article :global(.policy-card-head) { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .policy-article :global(.policy-card h3) { margin: 0; font-size: 1.02rem; }
+  .policy-article :global(.policy-card h3 a) { color: var(--ink); text-decoration: none; }
+  .policy-article :global(.policy-card h3 a:hover) { color: var(--accent); text-decoration: underline; }
+  .policy-article :global(.policy-card p) { font-size: .9rem; line-height: 1.55; margin: 0; }
+  .policy-article :global(.policy-card-link) { margin-top: auto; padding-top: 6px; font-size: .88rem; font-weight: 700; text-decoration: none; }
+  .policy-article :global(.policy-card-link:hover) { text-decoration: underline; }
+  .policy-article :global(.policy-table-wrap) { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 14px 0; background: var(--bg); }
+  .policy-article :global(table) { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+  .policy-article :global(caption) { text-align: left; font-weight: 700; color: var(--ink); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .policy-article :global(th),
+  .policy-article :global(td) { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .policy-article :global(thead th) { background: var(--soft); color: var(--ink); font-weight: 700; }
+  .policy-article :global(tbody tr:last-child > *) { border-bottom: 0; }
+  .policy-article :global(tbody td) { color: var(--muted); }
+  .policy-article :global(tbody th) { color: var(--ink); font-weight: 650; }
+  .policy-related { margin-top: 22px; padding-top: 20px !important; border-top: 1px solid var(--line); border-bottom: 0 !important; }
+  .policy-related h2 { font-size: 1.08rem !important; margin-bottom: 12px !important; }
+  .policy-related-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .policy-related-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-size: .9rem; font-weight: 650; text-decoration: none; }
+  .policy-related-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .policy-related-links span { color: var(--accent); }
+  @media (max-width: 860px) {
+    .policy-layout { grid-template-columns: 1fr; gap: 16px; }
+    .policy-toc { position: static; }
+    .policy-toc nav { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    .policy-toc a { font-size: .86rem; }
+  }
+  @media (max-width: 600px) {
+    .policy-page { padding-top: 18px; padding-bottom: 36px; }
+    .policy-article { padding: 18px 16px; border-radius: 14px; }
+    .policy-article :global(.policy-grid),
+    .policy-related-links { grid-template-columns: 1fr; }
+    .policy-article :global(th),
+    .policy-article :global(td) { padding: 8px 9px; font-size: .83rem; }
+  }
+</style>

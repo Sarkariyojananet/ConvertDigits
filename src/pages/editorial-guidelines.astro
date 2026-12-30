@@ -1,6 +1,96 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'principle', label: 'Core principle' },
+  { id: 'verification', label: 'How tools are verified' },
+  { id: 'content', label: 'Content and SEO standards' },
+  { id: 'sources', label: 'Reference sources' },
+  { id: 'review', label: 'Ongoing review' },
+  { id: 'corrections', label: 'Report a correction' }
+];
 ---
-<BaseLayout title="Editorial Guidelines | ConvertDigits" description="How ConvertDigits plans, tests and explains conversion tools and corrects documented limits in its development preview." path="/editorial-guidelines/">
-<div class="wrap page"><h1>Editorial guidelines</h1><p>Each tool must explain what the input represents, what the output represents and which limits apply. For example, the Roman numeral converter uses standard notation through 3,999 and a clearly stated overline convention through 1,000,000.</p><h2>Testing calculations</h2><p>The Roman numeral conversion functions are tested against fixed known values, invalid inputs and round trips for every integer from 1 to 3,999. New date and time tools must be checked against appropriate calendar definitions, verified reference data and edge cases.</p><h2>Content standards</h2><p>Examples are written for the jobs users need to complete. We avoid publishing separate thin pages for individual numbers or untested conversions, and do not claim that a date or monetary wording is accepted by a particular authority unless it has been verified.</p><h2>Review before publishing</h2><p>This is a development preview. The site owner will review the content, contact details and indexing settings before launch. Tools without tested implementations remain marked as planned.</p></div>
-</BaseLayout>
+<PolicyPage
+  title="Editorial Guidelines & Methodology | ConvertDigits"
+  description="How ConvertDigits specifies, tests and documents Roman numeral, calendar, number-word, number-system and date calculation tools, including known limits and corrections."
+  path="/editorial-guidelines/"
+  eyebrow="Methodology and standards"
+  heading="Editorial guidelines"
+  lede="Every ConvertDigits tool should explain what goes in, what comes out, which convention is used and where the calculation stops. This page describes how tools and explanations are checked before release."
+  sections={sections}
+>
+  <section id="principle">
+    <h2>Core principle: explicit rules, honest limits</h2>
+    <p>A conversion is only useful if the reader knows what convention produced it. When two valid traditions or formats disagree, a tool discloses its choice or lets the user select it. When an input is invalid or outside the documented range, the tool displays an error rather than silently rounding, guessing or rolling a date into another month.</p>
+    <p>Results are intended for general reference and education. Tools do not claim official approval from a bank, government office, court or religious authority unless a specific source documents that rule.</p>
+  </section>
+
+  <section id="verification">
+    <h2>How each tool category is verified</h2>
+    <div class="policy-table-wrap">
+      <table>
+        <caption>Verification checks by category</caption>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Verification and disclosed limits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Roman numerals</th>
+            <td>Tested against fixed known values, invalid symbol combinations (such as <code>IL</code> or <code>IIII</code>) and round trips for every integer from 1 to 3,999. Extended overline and underscore notation covers 1–1,000,000; date tools separately validate proleptic Gregorian dates for years 1–3,999.</td>
+          </tr>
+          <tr>
+            <th scope="row">Date &amp; calendar converters</th>
+            <td>Checked against published calendar definitions and spot-checked anchor dates. Limits are disclosed per calendar: Gregorian/Julian rules and Julian Day Numbers; fixed civil National Saka calendar; astronomical estimates for Chaitra-start Vikram Samvat Hindu dates (noting the linear ayanamsa approximation and selected Indian location); fixed Hebrew rules; tabular civil Hijri (distinct from local moon sighting); and the bounded Nepali BS 2000–2083 month-length dataset rather than unconfirmed projections.</td>
+          </tr>
+          <tr>
+            <th scope="row">Numbers in words</th>
+            <td>Checked for Indian (lakh/crore) and international (million/billion) digit grouping, decimals and reverse parsing. Currency wording uses defined minor units for supported currencies without exchange-rate conversion or silent rounding of extra decimals.</td>
+          </tr>
+          <tr>
+            <th scope="row">Number systems</th>
+            <td>Uses exact integer arithmetic across binary, octal, decimal, hexadecimal and configurable bases. Repeating fractional expansions retain an exact rational reference, and guides clarify fixed-width and signed bit-pattern caveats.</td>
+          </tr>
+          <tr>
+            <th scope="row">Date &amp; time calculations</th>
+            <td>Any published tool must state its counting convention (for example, elapsed vs inclusive days), leap-year rule, workweek assumptions, time-zone source or timestamp unit (seconds vs milliseconds) and boundary behavior.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Alongside automated unit tests, working pages are checked in a real browser across desktop and mobile viewports for valid inputs, error states, copy behavior and keyboard accessibility.</p>
+  </section>
+
+  <section id="content">
+    <h2>Content and search standards</h2>
+    <ul>
+      <li><strong>People-first explanations:</strong> Guides focus on the task a reader came to solve—worked examples, common mix-ups (such as <code>05/06</code> date order or lakh vs million) and practical checks before using a result.</li>
+      <li><strong>No thin duplicate pages:</strong> We do not generate separate low-value pages for individual numbers, dates or minor keyword permutations.</li>
+      <li><strong>Plain, accurate writing:</strong> Explanations avoid hype, filler, keyword stuffing and unverified claims. We do not fabricate personal anecdotes, expert profiles or user reviews.</li>
+      <li><strong>Honest tool status:</strong> Unbuilt features remain marked as planned in category guides and do not link to fake or empty converter routes.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>Primary reference sources</h2>
+    <p>Where algorithms or conventions rely on published standards, tool pages link to the primary references and open external websites in a new tab. Examples used across the site include:</p>
+    <ul>
+      <li><a href="https://aa.usno.navy.mil/faq/leap_years" target="_blank" rel="noopener noreferrer">US Naval Observatory: Leap Years</a> (Gregorian leap-year rule).</li>
+      <li><a href="https://packolkata.imd.gov.in/panchang/en/explanation" target="_blank" rel="noopener noreferrer">India Meteorological Department: Rashtriya Panchang explanation</a> (National Saka vs traditional lunar elements).</li>
+      <li><a href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank" rel="noopener noreferrer">ISO 4217 Currency Codes</a> (currency codes and minor-unit structure).</li>
+      <li><a href="https://www.cs.cornell.edu/courses/cs3410/2015fa/slides/03-numbers-and-arithmetic.pdf" target="_blank" rel="noopener noreferrer">Cornell CS 3410: Number representation notes</a> (binary, octal, hex and signed notation).</li>
+      <li><a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA Time Zone Database</a> (time-zone and daylight-saving rules reference).</li>
+    </ul>
+  </section>
+
+  <section id="review">
+    <h2>Ongoing review</h2>
+    <p>We review calculation accuracy, examples, tool limits and policy details when the site changes. New tools are linked only after their documented tests pass. We also maintain the site sitemap and disclose relevant third-party services.</p>
+  </section>
+
+  <section id="corrections">
+    <h2>Report a correction</h2>
+    <p>If a conversion result, example or limitation looks incorrect, use the <a href="/contact/">Contact us</a> page. Include the tool name, a non-sensitive sample input, the result you expected and the result shown. Corrections to documented conventions are updated together with regression tests.</p>
+  </section>
+</PolicyPage>

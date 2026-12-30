@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {GREGORIAN_MONTHS,HIJRI_MONTHS,convertHijriDate,MAX_HIJRI_DATE} from '../../../lib/hijri-calendar.mjs';
+const path='/tools/calendars/hijri-gregorian-date-converter/';
+const title='Hijri to Gregorian Date Converter | Islamic Calendar Converter';
+const description='Convert Hijri (Islamic) dates to Gregorian dates and back with the tabular civil Islamic calendar. Includes Hijri month names, weekday, leap years, Julian day number and PDF download.';
+const examples=[[622,7,19],[2026,12,30],[2027,2,8],[2027,3,10],[2027,6,6]].map(([year,month,day])=>convertHijriDate({source:'gregorian',year,month,day}));
+const faqs=[
+{q:'How do I convert a Hijri date to a Gregorian date?',a:'Select Hijri calendar, choose the Islamic month, enter the day and AH year, then press Convert. The tool shows the Gregorian date for the corresponding civil day with additional calendar details.'},
+{q:'Can I convert a Gregorian date to Hijri?',a:'Yes. Select Gregorian calendar, enter the day, month and CE year, and press Convert. The result uses the arithmetic tabular Islamic calendar, not a locally observed crescent calendar.'},
+{q:'Why may my result differ from an Islamic calendar on my phone?',a:'Your phone or local calendar may use Umm al-Qura, an astronomical method or an observed crescent. This converter uses the fixed tabular civil method, so a date label can differ from those alternatives.'},
+{q:'When does the Islamic date begin?',a:'Traditional Islamic dates begin at sunset on the previous civil evening. This converter maps calendar days rather than calculating sunset at a particular location.'},
+{q:'How many days are in an Islamic year?',a:'A common tabular Islamic year has 354 days; a leap year has 355. There are 11 leap years in each 30-year cycle, with the added day in Dhu al-Hijjah.'},
+{q:'Can I use the result to determine Ramadan, Eid or a religious observance?',a:'The result is only an arithmetic civil calendar conversion. For Ramadan, Eid and other observances, confirm the date with the appropriate local religious authority or current official announcement.'},
+{q:'What dates are supported?',a:'The supported range begins on 1 Muharram 1 AH (19 July 622 proleptic Gregorian, 16 July Julian) and ends on 2 Rabi al-Thani 9666 AH (31 December 9999 Gregorian). Earlier or later dates are rejected.'},
+{q:'Do I need to enter my location or time zone?',a:'No. The tabular civil converter uses fixed arithmetic and runs in your browser. It does not calculate local sunset or moon visibility. You can copy or download a PDF of the result without uploading your date.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+{'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+{'@type':'WebApplication','@id':url+'#tool',name:'Hijri to Gregorian Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Hijri to Gregorian Date Converter',item:url}]},
+{'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page hijri-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Hijri / Gregorian</span></nav>
+<header class="roman-intro"><span class="eyebrow">Islamic civil calendar</span><h1>Hijri to Gregorian date converter</h1><p class="lede">Convert a Gregorian date to its Islamic calendar equivalent or enter a Hijri date to find the corresponding Gregorian day. This tool uses the tabular civil Islamic calendar, with fixed lunar month lengths and a 30-year leap cycle.</p></header>
+<section class="roman-tool" aria-labelledby="hijri-heading">
+<div class="roman-tool-head"><div><h2 id="hijri-heading">Convert Hijri and Gregorian dates</h2><p>Choose the input calendar, enter a complete date and select Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="hijri-form" novalidate>
+<div class="hijri-source"><label for="hijri-source">Convert from</label><select id="hijri-source"><option value="gregorian">Gregorian calendar date</option><option value="hijri">Hijri calendar date (AH)</option></select></div>
+<div class="hijri-date-fields">
+<div class="roman-field"><label for="hijri-day">Day</label><input id="hijri-day" type="text" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="DD"/></div>
+<div class="roman-field"><label for="hijri-month">Month</label><select id="hijri-month"><option value="">Select month</option>{GREGORIAN_MONTHS.map((name,i)=><option value={i+1}>{name}</option>)}</select></div>
+<div class="roman-field"><label for="hijri-year" id="hijri-year-label">Year (CE)</label><input id="hijri-year" type="text" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="YYYY"/></div>
+</div>
+<p id="hijri-range" class="note">Enter a Gregorian date from 19 July 622 through 31 December 9999.</p>
+<p class="note hijri-scope"><strong>Calculation method:</strong> Tabular civil Islamic calendar (Friday epoch, type II leap cycle). Results can differ from Umm al-Qura or local moon-sighting dates. This is not a religious observance forecast.</p>
+<p id="hijri-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="hijri-clear" class="secondary">Clear</button><button type="button" id="hijri-copy" class="secondary copy-button" disabled>Copy results</button><button type="button" id="hijri-pdf" class="secondary" disabled>Download PDF</button></div>
+<div class="hijri-results" aria-live="polite">
+<div class="hijri-head"><h3>Equivalent dates</h3><span class="note">Same civil day</span></div>
+<div class="hijri-result-grid">
+<div class="hijri-result-card"><span>Gregorian calendar</span><output id="hijri-gregorian"></output><small id="hijri-gregorian-number"></small></div>
+<div class="hijri-result-card"><span>Tabular Hijri calendar</span><output id="hijri-date"></output><small id="hijri-date-number"></small></div>
+<div class="hijri-result-card"><span>Day of the week</span><output id="hijri-weekday"></output></div>
+<div class="hijri-result-card"><span>Day within Hijri year</span><output id="hijri-year-day"></output></div>
+<div class="hijri-result-card"><span>Hijri year type</span><output id="hijri-year-type"></output></div>
+<div class="hijri-result-card"><span>Days in Hijri month</span><output id="hijri-month-days"></output></div>
+<div class="hijri-result-card"><span>Julian day number (JDN)</span><output id="hijri-jdn"></output></div>
+</div><p id="hijri-status" role="status" class="note"></p></div>
+</form><noscript><p>Enable JavaScript to convert dates. The examples and calendar rules remain available below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Both directions</span><span>✓ Fixed civil calendar method</span><span>✓ PDF and copy results</span><span>✓ No upload</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#examples">Conversion examples</a><a href="#months">Hijri months</a><a href="#method">Calculation method</a><a href="#differences">Why dates differ</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert Islamic dates to Gregorian dates</h2><ol class="roman-steps"><li>Identify the calendar of the original date. An AH year refers to the Hijri era; a modern civil date usually uses the Gregorian calendar.</li><li>Choose the matching calendar, type the day and year, and select the month by name. This avoids ambiguity between DD/MM and MM/DD formats.</li><li>Press <strong>Convert</strong> to see both dates, weekday and month and year details. Select <strong>Copy results</strong> or <strong>Download PDF</strong> to keep the result and its calculation method together.</li></ol><p>For example, typing 1 Ramadan 1448 AH returns 8 February 2027 CE under this converter's method. To reverse that conversion, choose Gregorian and enter 8 February 2027. The same calculated day appears in both directions.</p></section>
+<section id="examples"><h2>Hijri and Gregorian date conversion examples</h2><div class="roman-table-wrap"><table><caption>Equivalent dates under the tabular civil method</caption><thead><tr><th scope="col">Gregorian date</th><th scope="col">Hijri date</th><th scope="col">Weekday</th></tr></thead><tbody>{examples.map(r=><tr><td>{r.gregorian.label}</td><td>{r.hijri.label}</td><td>{r.weekday}</td></tr>)}</tbody></table></div><p>The first date is the mathematical civil calendar epoch; the 2027 examples match the <a href="https://aa.usno.navy.mil/calculated/observances/islamic?year=2027" target="_blank" rel="noopener noreferrer">US Naval Observatory calculated tabular dates for 2027</a>. These are conversion examples, not religious announcements.</p></section>
+<section id="months"><h2>The twelve Hijri months and their lengths</h2><p>The Islamic calendar is lunar. With no leap month to align it with the seasons, its dates move earlier in the Gregorian calendar over time. The tabular method models this by alternating the lengths of months in a fixed sequence.</p>
+<div class="roman-table-wrap"><table><caption>Month lengths in the civil Hijri calendar</caption><thead><tr><th scope="col">Month number</th><th scope="col">Hijri month</th><th scope="col">Days</th></tr></thead><tbody>{HIJRI_MONTHS.map((name,i)=><tr><td>{i+1}</td><td>{name}</td><td>{i===11?'29 or 30 in leap years':i%2===0?'30':'29'}</td></tr>)}</tbody></table></div><p>Knowing the month length helps avoid impossible entries. For example, 30 Safar is invalid in this tabular convention. Day 30 of Dhu al-Hijjah is available only in a leap year.</p></section>
+<section id="method"><h2>Which Hijri calendar calculation does this tool use?</h2><p>The converter uses the Friday-epoch tabular civil Islamic calendar. In its 30-year cycle, leap years fall in positions 2, 5, 7, 10, 13, 16, 18, 21, 24, 26 and 29. The remaining years have 354 days. The leap years have 355.</p><p>The epoch maps 1 Muharram 1 AH to Friday, 16 July 622 in the Julian calendar. Under the Gregorian rules extended backward before their historical adoption, that day is 19 July 622 (Julian day number 1948440). The conversion uses this shared day number rather than a fixed year offset. You can read the underlying arithmetic calendar rules in the <a href="https://aa.usno.navy.mil/faq/islamic" target="_blank" rel="noopener noreferrer">US Naval Observatory Islamic calendar explanation</a> and chapter 15 of its <a href="https://aa.usno.navy.mil/downloads/c15_usb_online.pdf#page=23" target="_blank" rel="noopener noreferrer">Explanatory Supplement to the Astronomical Almanac</a>.</p><p>The page uses Gregorian rules consistently for the entire range. To compare an old record written in the Julian calendar, first use the <a href="/tools/calendars/gregorian-julian-date-converter/">Gregorian / Julian calendar converter</a>. The supported range is 19 July 622 to 31 December 9999 Gregorian, or 1 Muharram 1 AH through 2 Rabi al-Thani 9666 AH.</p></section>
+<section id="differences"><h2>Why may different Islamic calendars show different dates?</h2><p>A tabular calendar follows a numerical pattern, whereas an observed calendar can start a month when a lunar crescent is seen. Saudi Arabia's Umm al-Qura calendar has its own method and rules. A local calendar may also follow an official regional announcement. Even two places observing the Moon need not produce identical month starts.</p><p>Traditional Hijri days begin at sunset on the preceding civil evening. A date-only arithmetic result cannot determine the Hijri date for a specific clock time or location near sunset. For religious events and observances, consult your local authority or its actual published calendar. This converter is suitable for examining the stated civil method, not for deciding a festival date.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {GREGORIAN_MONTHS,HIJRI_MONTHS,MAX_HIJRI_DATE,convertHijriDate} from '../../../lib/hijri-calendar.mjs';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('hijri-'+id) as T;
+const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLSelectElement>('month'),year=get<HTMLInputElement>('year'),error=get('error'),range=get('range'),copy=get<HTMLButtonElement>('copy'),pdf=get<HTMLButtonElement>('pdf'),status=get('status');
+const ids=['gregorian','gregorian-number','date','date-number','weekday','year-day','year-type','month-days','jdn'];
+const notes=['Method: Tabular civil Islamic calendar (Friday epoch, type II leap cycle).','Gregorian dates are proleptic. Traditional Islamic days begin at sunset; observed, Umm al-Qura and local religious dates may differ. Confirm observances locally.'];
+let rows:[string,string][]=[];let version=0;
+function reset(){version++;ids.forEach(id=>get(id).textContent='');error.textContent='';status.textContent='';rows=[];copy.disabled=true;pdf.disabled=true;}
+function updateSource(){const hijri=source.value==='hijri';month.replaceChildren(new Option('Select month',''),...(hijri?HIJRI_MONTHS:GREGORIAN_MONTHS).map((name,i)=>new Option(name,String(i+1))));day.value='';year.value='';get('year-label').textContent=hijri?'Year (AH)':'Year (CE)';range.textContent=hijri?'Enter a Hijri date from 1 Muharram 1 AH through '+MAX_HIJRI_DATE.day+' '+HIJRI_MONTHS[MAX_HIJRI_DATE.month-1]+' '+MAX_HIJRI_DATE.year+' AH.':'Enter a Gregorian date from 19 July 622 through 31 December 9999.';}
+form.addEventListener('input',reset);form.addEventListener('change',reset);source.addEventListener('change',updateSource);
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=convertHijriDate({source:source.value,year:year.value,month:month.value,day:day.value});
+ const values=[r.gregorian.label,r.gregorian.iso,r.hijri.label,r.hijri.numeric+' (Hijri Y-M-D)',r.weekday,String(r.hijri.dayOfYear),r.hijri.isLeap?'Leap year (355 days)':'Common year (354 days)',String(r.hijri.daysInMonth),String(r.jdn)];
+ ids.forEach((id,i)=>get(id).textContent=values[i]);
+ rows=[['Gregorian',values[0]+' ('+values[1]+')'],['Hijri',values[2]+' ('+values[3]+')'],['Weekday',values[4]],['Day within Hijri year',values[5]],['Hijri year type',values[6]],['Days in Hijri month',values[7]],['Julian day number',values[8]]];
+ copy.disabled=false;pdf.disabled=false;
+}catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateSource();reset();day.focus();});
+copy.addEventListener('click',async()=>{if(!rows.length)return;const v=version;try{await copyWithFeedback([...rows.map(([label,value])=>label+': '+value),...notes].join('\n'));if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result text to copy manually.';}});
+pdf.addEventListener('click',async()=>{if(!rows.length)return;const v=version,snapshot=rows.map(([label,value])=>[label,value] as [string,string]);pdf.disabled=true;status.textContent='Preparing PDF…';try{await downloadCalendarPdf({title:'Hijri and Gregorian date conversion',filename:'hijri-gregorian-result.pdf',rows:snapshot,notes});if(v===version)status.textContent='PDF downloaded.';}catch{if(v===version)status.textContent='Unable to create the PDF. Please try again.';}finally{if(v===version)pdf.disabled=false;}});
+updateSource();reset();
+</script>
+<style>
+.hijri-source{display:grid;gap:6px;margin-bottom:16px}.hijri-source label{font-weight:700}.hijri-source select,.hijri-date-fields select{width:100%;max-width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hijri-date-fields{display:grid;grid-template-columns:1fr 1.8fr 1.3fr;gap:12px}.hijri-date-fields input,.hijri-date-fields select{min-height:60px;max-width:100%;font-size:1.1rem}.hijri-date-fields input::placeholder{font-size:.95rem}
+.hijri-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.hijri-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hijri-head h3{margin:0;font-size:1.1rem}.hijri-head span{margin:0}.hijri-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hijri-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.hijri-result-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.hijri-result-card output{display:block;min-height:34px;margin-top:8px;font-weight:750;font-size:clamp(1rem,2vw,1.25rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.hijri-result-card small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}.hijri-result-card small:empty,.hijri-results p:empty{display:none}.hijri-results .note{margin:10px 0 0}.hijri-scope{border-left:3px solid var(--accent);padding:10px 12px;margin:14px 0 0;background:var(--bg);border-radius:0 8px 8px 0}.hijri-page .roman-table-wrap td,.hijri-page .roman-table-wrap th{overflow-wrap:anywhere}
+@media(max-width:700px){.hijri-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hijri-date-fields{gap:8px;grid-template-columns:.7fr 1.4fr 1fr}.hijri-date-fields input,.hijri-date-fields select{padding:9px 6px;min-height:54px;font-size:.92rem}.hijri-results{padding:10px}.hijri-result-card{padding:10px}}
+@media(max-width:360px){.hijri-date-fields{grid-template-columns:1fr 1fr}.hijri-date-fields .roman-field:nth-child(2){grid-column:2;grid-row:1}.hijri-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

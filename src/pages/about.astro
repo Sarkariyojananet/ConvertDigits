@@ -1,6 +1,76 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PolicyPage from '../components/PolicyPage.astro';
+import { categories } from '../data/categories';
+const sections = [
+  { id: 'overview', label: 'What ConvertDigits is' },
+  { id: 'tools', label: 'Tools by category' },
+  { id: 'approach', label: 'How conversions work' },
+  { id: 'privacy-licensing', label: 'Privacy and licensing' },
+  { id: 'feedback', label: 'Feedback and corrections' }
+];
+const categoryStats = categories.map(c => {
+  const live = c.tools.filter(t => 'href' in t).length;
+  const planned = c.tools.length - live;
+  return { ...c, live, planned };
+});
+const totalLive = categoryStats.reduce((sum, c) => sum + c.live, 0);
 ---
-<BaseLayout title="About ConvertDigits | Number and Date Conversion Tools" description="Learn what ConvertDigits is building, what its current tool supports and how conversion results are checked." path="/about/">
-<div class="wrap page"><h1>About ConvertDigits</h1><p class="lede">ConvertDigits is a small, independent project for converting numbers, notation and dates.</p><h2>What the site does today</h2><p>The available <a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a> reads standard and overlined numerals and converts positive whole numbers up to 1,000,000. The <a href="/tools/roman-numerals/roman-numeral-calculator/">Roman numeral calculator</a> supports four arithmetic operations, with Roman results for supported integers. The date converter, Roman numeral chart and tattoo/font preview are also available. Other planned tools are not available yet.</p><h2>How we approach a conversion</h2><p>We separate formatting from numeric value, explain the conventions that affect a result, and check the output against known examples. Where there is more than one convention, such as a regional calendar or the order of day and month, the tool should make that choice visible.</p><h2>Privacy and editorial standards</h2><p>The Roman numeral tools process entries locally in the browser. Read our <a href="/privacy/">privacy information</a> and <a href="/editorial-guidelines/">editorial guidelines</a> for the development preview.</p></div>
-</BaseLayout>
+<PolicyPage
+  title="About ConvertDigits | Number and Date Conversion Tools"
+  description="Learn what ConvertDigits provides, which browser-based number and calendar conversion tools are available, how conventions are checked and how privacy is handled."
+  path="/about/"
+  eyebrow="About the project"
+  heading="About ConvertDigits"
+  lede="ConvertDigits is an independent web utility for converting numbers, notation systems, calendars and dates—with the rules, conventions and limits shown alongside each result."
+  pageType="AboutPage"
+  sections={sections}
+>
+  <section id="overview">
+    <h2>What ConvertDigits is</h2>
+    <p>Many conversion websites print an answer without saying which calendar variant, counting system or rounding rule produced it. ConvertDigits focuses on making those assumptions explicit so you can tell whether a result fits your form, document, calculation or reference task.</p>
+    <p>There are <strong>{totalLive} working tools</strong> available on ConvertDigits, and every active converter runs directly in your browser. You do not need an account, and tool inputs are not sent to a conversion API.</p>
+    <div class="policy-callout">
+      <p><strong>Feedback welcome:</strong> If a conversion result or explanation looks incorrect, visit our <a href="/contact/">Contact us</a> page and describe the issue with a non-sensitive example.</p>
+    </div>
+  </section>
+
+  <section id="tools">
+    <h2>Tools available by category</h2>
+    <p>Each category page groups working converters with worked examples, reference tables and limits. Items still in development stay marked as planned until their logic and tests are complete.</p>
+    <div class="policy-grid">
+      {categoryStats.map(c => (
+        <article class="policy-card">
+          <div class="policy-card-head">
+            <h3><a href={'/tools/' + c.id + '/'}>{c.title}</a></h3>
+            <span class:list={['tag', c.live > 0 ? 'live-tag' : 'plan-tag']}>
+              {c.live > 0 ? `${c.live} live${c.planned > 0 ? `, ${c.planned} planned` : ''}` : 'Guide · planned'}
+            </span>
+          </div>
+          <p>{c.summary}</p>
+          <a class="policy-card-link" href={'/tools/' + c.id + '/'}>Browse {c.title.toLowerCase()} <span aria-hidden="true">→</span></a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="approach">
+    <h2>How we approach a conversion</h2>
+    <ul>
+      <li><strong>Value vs notation:</strong> Converting changes how a number or date is written, not the underlying quantity. For example, <code>100,000</code> and <code>one lakh</code> describe the same number; hexadecimal <code>2A</code> and decimal <code>42</code> represent the same value.</li>
+      <li><strong>Explicit conventions:</strong> Where multiple rules exist—such as day/month order, Indian vs international grouping, Purnimanta vs Amanta lunar months, or tabular Hijri vs observed moon sighting—the tool states which convention it uses.</li>
+      <li><strong>Clear boundaries:</strong> Unsupported ranges, malformed Roman numerals, invalid calendar dates and extra currency decimals are rejected instead of silently rolled over or rounded.</li>
+      <li><strong>Reference material alongside tools:</strong> Each working page includes worked examples, edge cases and FAQs explaining when a calculated answer should be cross-checked against an official source.</li>
+    </ul>
+  </section>
+
+  <section id="privacy-licensing">
+    <h2>Privacy, independence and open-source notices</h2>
+    <p>All active tools run locally on your device, including file-based features such as loading a font file in the Roman Numeral Tattoo &amp; Font Preview, exporting chart CSVs and generating calendar result PDFs. ConvertDigits does not run advertising, analytics or user tracking.</p>
+    <p>Where client-side tools rely on open-source data or libraries, license notices are preserved—including the <a href="/licenses/astronomy-engine.txt">Astronomy Engine license notice</a> and the <a href="/licenses/nepali-date-converter.txt">Nepali BS dataset license notice</a>, plus PDF library notices bundled with the PDF scripts.</p>
+  </section>
+
+  <section id="feedback">
+    <h2>Feedback and corrections</h2>
+    <p>Read our <a href="/editorial-guidelines/">editorial guidelines</a> to see how calculations and content are verified, our <a href="/privacy/">privacy policy</a> for browser storage details, and our <a href="/terms/">terms of use</a> for limits on relying on results. To report a bug or unexpected output, visit <a href="/contact/">Contact us</a>.</p>
+  </section>
+</PolicyPage>

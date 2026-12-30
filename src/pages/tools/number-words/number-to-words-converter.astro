@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {numberToWords} from '../../../lib/number-to-words.mjs';
+const path='/tools/number-words/number-to-words-converter/';
+const title='Number to Words Converter | Indian & International English';
+const description='Convert numbers to words in English using Indian lakh/crore or international million/billion notation. Spell whole numbers and decimals exactly, change case and copy the result.';
+const exampleValues=['42','1001','150000','1000000','12345678','1000000000','1000000000000','-12.05'];
+const examples=exampleValues.map(number=>({number,international:numberToWords({number,system:'international'}).words,indian:numberToWords({number,system:'indian'}).words}));
+const faq=[
+ {q:'How do I convert numbers to words in English?',a:'Enter a whole or decimal number, select Indian or international counting, choose your wording style and click Convert. The result is the number written in English words.'},
+ {q:'How do I write 1,00,000 in words?',a:'1,00,000 is one lakh in the Indian numbering system and one hundred thousand in the international system.'},
+ {q:'What is 1,000,000 in words?',a:'In international English, 1,000,000 is one million. In the Indian system, 10,00,000 is ten lakh. They are the same value.'},
+ {q:'Can I convert lakh and crore numbers?',a:'Yes. Choose Indian numbering to use thousand, lakh and crore. For very large values, the tool counts crores using familiar expressions such as one hundred crore or one lakh crore.'},
+ {q:'Can this tool spell decimals and negative numbers?',a:'Yes. It reads up to eight fractional digits separately and preserves trailing zeros. For example, -12.05 becomes minus twelve point zero five.'},
+ {q:'Why do I sometimes see “and” in number words?',a:'American-style writing often omits and within the whole number, while British-style writing commonly includes it. Choose either wording option in the tool.'},
+ {q:'What is the largest number this tool accepts?',a:'International wording supports up to 18 integer digits; Indian crore-based wording supports up to 14 integer digits. Both modes accept up to eight decimal digits without rounding.'},
+ {q:'Can I use this converter for cheque amounts?',a:'You can copy the plain number in words, but this tool does not add currency names or minor units. Check your bank’s preferred wording rather than treating a decimal number as a cheque-ready amount.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Number to Words Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Numbers in words',item:'https://convertdigits.com/tools/number-words/'},{'@type':'ListItem',position:3,name:'Number to Words Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page number-words-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/number-words/">Numbers in words</a> / <span aria-current="page">Number to words</span></nav>
+<header class="roman-intro"><span class="eyebrow">Number spelling tool</span><h1>Number to words converter</h1><p class="lede">Spell a number in English words, in Indian lakh and crore notation or international million and billion notation. Convert signed whole numbers and decimals, choose the letter case and copy the result without rounding.</p></header>
+<section class="roman-tool" aria-labelledby="words-heading">
+<div class="roman-tool-head"><div><h2 id="words-heading">Convert numbers into words</h2><p>Enter a number, choose your wording and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="words-form" novalidate>
+<div class="roman-field"><label for="words-number">Enter number</label><input id="words-number" type="text" inputmode="decimal" maxlength="36" autocomplete="off" spellcheck="false" placeholder="e.g. 12,34,567.05" aria-describedby="words-range words-error"/><p id="words-range" class="note">International: up to 18 integer digits and 8 decimal digits. Commas are optional; values are not rounded.</p></div>
+<div class="word-settings">
+ <div><label for="words-system">Counting system</label><select id="words-system"><option value="international">International (million / billion)</option><option value="indian">Indian (lakh / crore)</option></select></div>
+ <div><label for="words-style">Wording style</label><select id="words-style"><option value="plain">Without “and” (American)</option><option value="and">With “and” (British)</option></select></div>
+ <div><label for="words-case">Letter case</label><select id="words-case"><option value="sentence">Sentence case</option><option value="title">Title Case</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option></select></div>
+</div>
+<p id="words-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button id="words-clear" type="button" class="secondary">Clear</button><button id="words-copy" type="button" class="secondary copy-button" disabled>Copy result</button></div>
+<div class="word-result" aria-live="polite">
+ <div class="word-result-heading"><h3>Number in words</h3><span id="words-selected-system" class="note"></span></div>
+ <output id="words-result" for="words-number"></output>
+ <p id="words-grouped" class="note"></p>
+ <div class="word-comparison" id="words-other-panel" hidden><div><span id="words-other-heading" class="word-other-title"></span><output id="words-other-result" for="words-number"></output><p id="words-other-grouped" class="note"></p></div><button id="words-other-copy" type="button" class="secondary" disabled>Copy alternative</button></div>
+ <p id="words-status" class="note" role="status"></p>
+</div>
+</form><noscript><p>Enable JavaScript to convert numbers. The reference examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Exact digit conversion</span><span>✓ Indian and international wording</span><span>✓ No account required</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#systems">Indian vs international</a><a href="#examples">Examples</a><a href="#decimals">Decimals and negatives</a><a href="#writing">Writing numbers on forms</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert a number to words</h2><p>You might have a figure from a report, a school exercise or a form and need to spell it out correctly. Rather than counting the digits yourself, use the converter to break the number into meaningful groups.</p><ol class="roman-steps"><li>Enter the number using digits. You can write 1234567, 1,234,567 or 12,34,567.</li><li>Choose the Indian or international counting system. Decide whether you want wording with “and” and select a letter case.</li><li>Click <strong>Convert</strong> to see the spelled-out number and its comma grouping. When the value fits both systems, compare the alternative wording and copy whichever version you need.</li></ol><p>Use a decimal point for the fractional part. The tool processes the digit string exactly; it does not convert to floating-point arithmetic or round a number to a shorter value.</p></section>
+<section id="systems"><h2>Number to words in the Indian and international systems</h2><p>The Indian system groups the final three digits, followed by groups of two moving left. This makes one lakh 1,00,000 and one crore 1,00,00,000. International grouping uses three digits in each group, so the same values are 100,000 and 10,000,000.</p><p>For a number such as 1,234,567, international wording uses one million, while the Indian wording starts with twelve lakh. Neither spelling changes the value. For large numbers in Indian English, this tool counts above crore in crores rather than using less familiar scale names. For example, 1,000,000,000,000 is one lakh crore.</p><div class="roman-table-wrap"><table><caption>Number-scale comparisons</caption><thead><tr><th scope="col">Number</th><th scope="col">Indian name</th><th scope="col">International name</th></tr></thead><tbody><tr><td>100,000</td><td>One lakh</td><td>One hundred thousand</td></tr><tr><td>1,000,000</td><td>Ten lakh</td><td>One million</td></tr><tr><td>10,000,000</td><td>One crore</td><td>Ten million</td></tr><tr><td>1,000,000,000</td><td>One hundred crore</td><td>One billion</td></tr></tbody></table></div></section>
+<section id="examples"><h2>Examples of numbers in English words</h2><p>These examples show the converter's plain wording in both counting systems. For compound numbers from 21 through 99, the standard hyphen is used when the value is not a multiple of ten, such as seventy-five.</p><div class="roman-table-wrap"><table class="word-example-table"><caption>Number spelling reference</caption><thead><tr><th scope="col">Number</th><th scope="col">International</th><th scope="col">Indian</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.number}</td><td>{e.international}</td><td>{e.indian}</td></tr>)}</tbody></table></div><p>Notice the difference between one hundred five and one hundred and five. Both express 105; choosing the style is a matter of the English convention you need for your document.</p></section>
+<section id="decimals"><h2>Convert decimal numbers to words without rounding</h2><p>For an ordinary decimal, say each digit after the point separately. Thus 12.05 is twelve point zero five, not twelve point five. A negative sign is read as minus. If the decimal ends in a zero, the written result retains that zero: 6.50 becomes six point five zero.</p><p>Comma separators must be valid Indian or international groupings. The tool accepts at most 18 integer digits with international wording, up to quadrillion, and 14 integer digits in Indian crore-based wording. It accepts up to eight fractional digits. Scientific notation such as 1e6 is not interpreted; enter the full digits instead.</p></section>
+<section id="writing"><h2>Writing a number in words on forms and reports</h2><p>Plain number spelling can be used for a report or an amount field that asks only for words. If a cheque, invoice or official form requires a particular currency and its minor units, the amount needs its currency name and the appropriate decimal wording. Entering 100.50 as a general number does not tell the converter to call the fraction cents or paise.</p><p>Always read the numeric grouping and the written output together before copying them into a document. A digit omitted while typing a number can change an amount even when the words are spelled correctly. The <a href="/tools/number-words/">Numbers in words category</a> explains the difference between number spelling and currency wording.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {numberToWords,MAX_INTEGER_DIGITS} from '../../../lib/number-to-words.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('words-'+id) as T;
+const form=get<HTMLFormElement>('form'),input=get<HTMLInputElement>('number'),system=get<HTMLSelectElement>('system'),style=get<HTMLSelectElement>('style'),letterCase=get<HTMLSelectElement>('case'),copy=get<HTMLButtonElement>('copy'),otherCopy=get<HTMLButtonElement>('other-copy'),status=get('status');
+let resultText='',otherText='',version=0;
+function reset(){version++;for(const id of ['result','grouped','selected-system','other-heading','other-result','other-grouped','error','status'])get(id).textContent='';get('other-panel').hidden=true;resultText='';otherText='';copy.disabled=true;otherCopy.disabled=true;input.removeAttribute('aria-invalid');}
+function updateRange(){get('range').textContent=(system.value==='indian'?'Indian: up to 14':'International: up to 18')+' integer digits and 8 decimal digits. Commas are optional; values are not rounded.';}
+form.addEventListener('input',reset);form.addEventListener('change',()=>{reset();updateRange();});
+form.addEventListener('submit',e=>{e.preventDefault();reset();try {
+ const values={number:input.value,system:system.value,style:style.value,letterCase:letterCase.value};const r=numberToWords(values);get('result').textContent=r.words;get('grouped').textContent='Number: '+r.grouped;get('selected-system').textContent=r.system;copy.disabled=false;resultText=r.words;
+ const alternative=system.value==='international'?'indian':'international';if(r.digits.length<=MAX_INTEGER_DIGITS[alternative]){const o=numberToWords({...values,system:alternative});get('other-heading').textContent='Compare: '+o.system;get('other-result').textContent=o.words;get('other-grouped').textContent='Number: '+o.grouped;get('other-panel').hidden=false;otherCopy.disabled=false;otherText=o.words;}
+ }catch(ex){get('error').textContent=ex instanceof Error?ex.message:'Enter a valid number.';input.setAttribute('aria-invalid','true');}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateRange();reset();input.focus();});
+for(const [button,which] of [[copy,'main'],[otherCopy,'other']] as const)button.addEventListener('click',async()=>{const text=which==='main'?resultText:otherText,v=version;if(!text||button.disabled)return;try{await copyWithFeedback(text);if(v===version)status.textContent='Result copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the output text to copy manually.';}});
+updateRange();reset();
+</script>
+<style>
+.number-words-page [hidden]{display:none!important}.word-settings{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:12px;margin:18px 0 0}.word-settings>div{min-width:0}.word-settings label{display:block;font-size:.91rem;font-weight:700;color:var(--ink);margin-bottom:6px}.word-settings select{width:100%;min-width:0;min-height:49px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;border-radius:10px;font-size:.92rem}.word-result{margin-top:20px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:17px}.word-result-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.word-result-heading h3{font-size:1.1rem;margin:0}.word-result-heading span{margin:0}.word-result output{display:block;min-height:68px;background:var(--soft);border:1px solid var(--accent);border-radius:10px;padding:15px;font-weight:750;font-size:clamp(1.15rem,2.5vw,1.65rem);line-height:1.5;color:var(--accent);overflow-wrap:anywhere;user-select:text}.word-result .note{margin-top:9px}.word-result .note:empty{display:none}.word-comparison{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:15px;align-items:start;padding-top:13px;border-top:1px solid var(--line)}.word-other-title{display:block;font-size:.87rem;font-weight:700;color:var(--ink);margin:0 0 7px}.word-comparison output{background:var(--surface);border-color:var(--line);color:var(--ink);min-height:0;font-size:1rem;padding:11px}.word-comparison button{margin-top:24px}.word-example-table{table-layout:fixed}.word-example-table th:first-child{width:24%}.word-example-table td,.word-example-table th{overflow-wrap:anywhere;vertical-align:top}.number-words-page .roman-error:empty{min-height:0;margin:8px 0}@media(max-width:700px){.word-settings{grid-template-columns:1fr;gap:10px}.word-result{padding:12px}.word-comparison{grid-template-columns:1fr}.word-comparison button{margin-top:0;justify-self:start}.word-example-table td,.word-example-table th{padding:8px 6px;font-size:.79rem}}
+</style>
+</BaseLayout>

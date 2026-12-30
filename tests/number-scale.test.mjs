@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {convertScale} from '../src/lib/number-scale.mjs';
+const val=(value,from,to)=>convertScale({value,from}).results.find(x=>x.key===to).value;
+test('million to lakh/crore and billion/trillion factors',()=>{assert.equal(val('1','million','lakh'),'10');assert.equal(val('1','million','crore'),'0.1');assert.equal(val('2.5','million','lakh'),'25');assert.equal(val('1','billion','crore'),'100');assert.equal(val('1','trillion','crore'),'100000');assert.equal(val('5','crore','million'),'50');assert.equal(val('25','lakh','million'),'2.5');});
+test('exact decimal shift and both grouping formats',()=>{const r=convertScale({value:'12.345',from:'million'});assert.equal(r.raw,'12345000');assert.equal(r.international,'12,345,000');assert.equal(r.indian,'1,23,45,000');assert.equal(val('0.00000001','number','trillion'),'0.00000000000000000001');assert.equal(val('999999999999999999.12345678','trillion','number'),'999999999999999999123456780000');});
+test('negative zero, input validation and no scientific rounding',()=>{assert.equal(val('-2.5','million','lakh'),'-25');assert.equal(val('-0.000','million','crore'),'0');for(const x of ['1e6','1,23','abc','1.123456789'])assert.throws(()=>convertScale({value:x}));assert.throws(()=>convertScale({value:'1',from:'usd'}));});
+

@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {DAY_NAMES, calculateShift, formatMinutes, decimalHours} from '../../../lib/time-card.mjs';
+const path='/tools/date-time/time-card-calculator/';
+const title='Time Card Calculator | Weekly & Biweekly Timesheet with Breaks';
+const description='Calculate weekly or two-week work hours with lunch breaks and overnight shifts. See daily and total hours, break deductions and decimal hours in a free browser tool.';
+const url=new URL(path,Astro.site).href;
+const examples=[
+ {start:'09:00',end:'17:30',breakMinutes:'30',overnight:false},
+ {start:'08:15',end:'16:45',breakMinutes:'45',overnight:false},
+ {start:'22:00',end:'06:00',breakMinutes:'30',overnight:true},
+ {start:'10:00',end:'14:00',breakMinutes:'0',overnight:false}
+].map(e=>({...e,result:calculateShift(e)!}));
+const faq=[
+ {q:'How do I calculate a weekly time card?',a:'Choose one week, enter the start and end times for every shift you worked, specify any break minutes to deduct and click Calculate. Blank days are skipped. The total adds the actual minutes for all entered days.'},
+ {q:'How do I use a time card calculator with lunch breaks?',a:'Enter the total whole minutes of breaks you need to deduct in the break box. A shift from 9:00 to 17:30 lasts 8 hours 30 minutes; deducting a 30-minute lunch gives 8 hours net. Leave the break box empty when no time should be deducted.'},
+ {q:'Can this timesheet calculator handle overnight shifts?',a:'Yes. For a 22:00 to 06:00 shift, mark the next-day checkbox on the start day. This gives 8 hours before breaks. End times earlier than start times are rejected unless next day is selected. Each shift can be no longer than 24 hours.'},
+ {q:'What does 7.75 decimal hours mean?',a:'It means 7 hours and 45 minutes, not 7 hours and 75 minutes. The fractional portion of an hour is multiplied by sixty to find its minutes. This tool calculates in whole minutes and rounds decimal displays to two places, after adding the minutes.'},
+ {q:'Does this time card calculate overtime pay or decide which breaks are unpaid?',a:'No. It calculates elapsed and net time based on the breaks you enter. It does not determine payroll, overtime, statutory break deductions or employer policies. Consult the applicable rules before submitting an official timesheet.'}
+];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',url,name:'Time Card Calculator',description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Time Card Calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page timecard-page">
+<nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Time Card Calculator</span></nav>
+<header class="roman-intro"><span class="eyebrow">Weekly work hours and breaks</span><h1>Time Card Calculator</h1><p class="lede">Add up work hours for one or two weeks. Enter daily clock-in and clock-out times, deduct lunch or other breaks when needed, and see the daily and combined net hours.</p></header>
+<section class="roman-tool" aria-labelledby="tc-heading">
+<div class="roman-tool-head"><div><h2 id="tc-heading">Calculate your timesheet</h2><p>Leave days without a shift entirely blank. Check Next day for shifts ending after midnight.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="tc-form" novalidate aria-describedby="tc-error">
+ <div class="tc-period"><label for="tc-weeks">Timesheet period</label><select id="tc-weeks"><option value="1">Weekly (7 days)</option><option value="2">Biweekly (14 days)</option></select></div>
+ <p class="note">Enter one shift per day, up to 24 hours each. Use whole break minutes to subtract; an empty break means zero. Each overnight shift counts towards the day it starts.</p>
+ {[0,1].map(w=><section id={'tc-week-'+(w+1)} class="tc-week" hidden={w===1} aria-labelledby={'tc-week-heading-'+(w+1)}>
+ <h3 id={'tc-week-heading-'+(w+1)}>Week {w+1}</h3>
+ <div class="tc-grid">
+ {DAY_NAMES.map((day,d)=>{const i=w*7+d;return <fieldset class="tc-row" data-tc-row={i}><legend>{day}</legend>
+ <div class="tc-fields"><div class="tc-field"><label for={'tc-start-'+i}>Start</label><input id={'tc-start-'+i} type="time" step="60" aria-label={day+', week '+(w+1)+', start time'}/></div>
+ <div class="tc-field"><label for={'tc-end-'+i}>End</label><input id={'tc-end-'+i} type="time" step="60" aria-label={day+', week '+(w+1)+', end time'}/></div>
+ <div class="tc-field"><label for={'tc-break-'+i}>Break (min)</label><input id={'tc-break-'+i} type="text" inputmode="numeric" maxlength="4" placeholder="0" aria-label={day+', week '+(w+1)+', break minutes'}/></div>
+ <label class="tc-next"><input id={'tc-next-'+i} type="checkbox" aria-label={day+', week '+(w+1)+', end next day'}/> Next day</label></div>
+ <p class="tc-row-result" id={'tc-row-result-'+i} hidden></p></fieldset>})}
+ </div></section>)}
+ <p class="note">Use ordinary clock times, not decimal hours. Switching to one week leaves week 2 entries out of the total; switching back restores their inputs. All entries stay in this page and are cleared by Clear or reloading.</p>
+ <p class="roman-error" role="alert" id="tc-error"></p>
+ <div class="roman-actions"><button type="submit" id="tc-calculate">Calculate</button><button type="button" class="secondary" id="tc-clear">Clear</button><button type="button" class="secondary copy-button" id="tc-copy" disabled>Copy timesheet</button></div>
+ <div id="tc-results" class="tc-results" aria-live="polite" hidden>
+  <div class="tc-main"><span>Net work time</span><output id="tc-result-net"></output><p class="note">Decimal hours: <strong id="tc-result-decimal"></strong></p></div>
+  <div class="tc-total-grid">
+   <div><span>Gross shift time</span><output id="tc-result-gross"></output></div>
+   <div><span>Breaks deducted</span><output id="tc-result-breaks"></output></div>
+   <div><span>Shifts entered</span><output id="tc-result-days"></output></div>
+  </div>
+  <div class="tc-week-results"><div><span>Week 1 net</span><output id="tc-result-week-1"></output><small id="tc-decimal-week-1"></small></div><div id="tc-week-2-total" hidden><span>Week 2 net</span><output id="tc-result-week-2"></output><small id="tc-decimal-week-2"></small></div></div>
+  <p class="note">Decimal hours are rounded to two places for display. All totals are calculated before rounding from exact whole minutes.</p>
+ </div>
+ <p id="tc-status" role="status" class="note"></p>
+</form>
+<noscript><p>Enable JavaScript to calculate a time card; the reference examples remain available below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Weekly or biweekly</span><span>✓ Explicit overnight shifts</span><span>✓ Local calculation</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#use">How to use the time card</a><a href="#breaks">Lunch and other breaks</a><a href="#overnight">Night shifts</a><a href="#decimal">Decimal hours</a><a href="#examples">Worked examples</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="use"><h2>How to use a weekly or biweekly time card calculator</h2><p>Calculating work hours by hand takes more effort when each day has a slightly different start time, end time or lunch break. This timesheet calculator keeps the week together and adds the completed shifts in minutes, avoiding mistakes caused by mixing decimal hours with clock times.</p><ol class="roman-steps"><li>Choose a standard seven-day week or a two-week period.</li><li>Enter each day's actual clock-in and clock-out times.</li><li>Add the number of break minutes to deduct and mark overnight shifts explicitly.</li><li>Click <strong>Calculate</strong>, review the daily figures and copy the weekly totals when they match your records.</li></ol><p>Days you did not work can remain blank. A row with only one time, a break without a shift or a selected overnight option without times is incomplete and must be corrected before a total appears.</p></section>
+<section id="breaks"><h2>Time card calculator with lunch breaks</h2><p>Gross shift time measures the interval between the clock-in and clock-out times. Net time subtracts only the breaks you choose to deduct. For example, starting at 8:15 and leaving at 16:45 is 8 hours and 30 minutes. With 45 minutes deducted, the result becomes 7 hours and 45 minutes.</p><p>If two separate eligible breaks total 35 minutes, type 35 rather than entering a clock time such as 0:35. The calculator accepts whole minutes only. A break cannot be longer than the recorded shift, and a blank break field is treated as zero.</p><p>Not all breaks should necessarily be deducted. The distinction between paid and unpaid time depends on the applicable workplace rules; the <a href="https://www.dol.gov/general/topic/workhours/breaks" target="_blank" rel="noopener noreferrer">U.S. Department of Labor guidance on meal and rest periods</a>, for example, distinguishes types of breaks in its own jurisdiction. This calculator applies no legal presumption or automatic lunch deduction. Verify the applicable policy and enter just the deduction that is appropriate for the timesheet.</p></section>
+<section id="overnight"><h2>Calculating work hours for overnight shifts</h2><p>A shift starts at 22:00 and ends at 06:00 the following morning. Subtracting the end from the start as if both times were on the same date gives the wrong result. Selecting Next day adds one complete clock day before calculating the difference, giving a gross interval of 8 hours. A 30-minute break leaves 7 hours 30 minutes of net time.</p><p>Enter the entire overnight shift on the day it starts, even if the clock-out falls in the next week. This is a start-day reporting convention, not a rule for allocating payroll hours. The tool allows at most 24 hours per shift; identical start and end times mean zero hours unless Next day is checked, in which case they mean 24 hours.</p><p>The inputs are time-of-day labels without dates or time zones. They do not adjust for daylight-saving clock changes, and adjacent daily rows are counted independently. Check overlaps or shifts crossing a clock change manually. For split shifts, calculate separate intervals rather than count the full gap as worked time; alternatively deduct the total time between intervals if this accurately represents your record.</p></section>
+<section id="decimal"><h2>Convert timesheet minutes to decimal hours</h2><p>An hour contains sixty minutes, as documented in the <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si" target="_blank" rel="noopener noreferrer">NIST units reference</a>, so 15 minutes equals 0.25 hours, 30 minutes equals 0.50 and 45 minutes equals 0.75. To write 8 hours and 25 minutes as a decimal, divide 25 by 60 and add eight. Rounded to two decimal places, the answer is 8.42 hours.</p><p>Decimal displays are rounded for readability only. Three shifts of one minute each represent three minutes, or 0.05 hours. Rounding each shift first to 0.02 hours and summing would give 0.06 hours, which is too high. This calculator adds exact minutes first and rounds the final decimal representation afterwards.</p><p>Gross shift time, deducted breaks and net hours are provided separately. No overtime, wages, tax or jurisdiction-specific payroll rounding is calculated. The result is a time summary to compare with your attendance records.</p></section>
+<section id="examples"><h2>Worked examples for daily work hours</h2>
+<div class="roman-table-wrap"><table><caption>Shift duration and break deductions</caption><thead><tr><th scope="col">Start and end</th><th scope="col">Break</th><th scope="col">Net</th><th scope="col">Decimal hours</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.start}–{e.end}{e.overnight?' (next day)':''}</td><td>{e.breakMinutes} min</td><td>{formatMinutes(e.result.net)}</td><td>{decimalHours(e.result.net)}</td></tr>)}</tbody></table></div>
+<p>Consider a five-day timesheet with 8 hours net on Monday, 7 hours 45 minutes on Tuesday, 8 hours on Wednesday, 7 hours 30 minutes on Thursday and 8 hours 15 minutes on Friday. Adding those five daily figures gives 39 hours 30 minutes, or 39.50 decimal hours. Saturday and Sunday remain blank if no work was recorded. For a two-week time card, the same approach is applied to each week and then combined, without assuming that both weeks have identical hours.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+import {DAY_NAMES,calculateTimeCard,formatMinutes,decimalHours} from '../../../lib/time-card.mjs';
+const get=<T extends HTMLElement=HTMLElement>(suffix:string)=>document.getElementById('tc-'+suffix) as T;
+const form=get<HTMLFormElement>('form'), period=get<HTMLSelectElement>('weeks'), copy=get<HTMLButtonElement>('copy'), resultPanel=get('results');
+let version=0,copyText='';
+function reset(){
+ version++;copyText='';copy.disabled=true;resultPanel.hidden=true;
+ for(let i=0;i<14;i++){const r=get('row-result-'+i);r.hidden=true;r.textContent='';}
+ for(const s of ['result-net','result-decimal','result-gross','result-breaks','result-days','result-week-1','result-week-2','decimal-week-1','decimal-week-2','status','error'])get(s).textContent='';
+}
+function showPeriod(){get('week-2').hidden=period.value!=='2';}
+form.addEventListener('input',reset);form.addEventListener('change',reset);
+period.addEventListener('change',showPeriod);
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  const weeks=Number(period.value);
+  const rows=Array.from({length:weeks*7},(_,i)=>({start:get<HTMLInputElement>('start-'+i).value,end:get<HTMLInputElement>('end-'+i).value,breakMinutes:get<HTMLInputElement>('break-'+i).value,overnight:get<HTMLInputElement>('next-'+i).checked}));
+  const result=calculateTimeCard(rows,weeks);
+  get('result-net').textContent=formatMinutes(result.net);
+  get('result-decimal').textContent=decimalHours(result.net);
+  get('result-gross').textContent=formatMinutes(result.gross);
+  get('result-breaks').textContent=formatMinutes(result.breaks);
+  get('result-days').textContent=String(result.days);
+  get('week-2-total').hidden=weeks!==2;
+  result.weeks.forEach((w,i)=>{get('result-week-'+(i+1)).textContent=formatMinutes(w.net);get('decimal-week-'+(i+1)).textContent=decimalHours(w.net)+' decimal hours';});
+  const daily:string[]=[];
+  result.rows.forEach((r,i)=>{if(!r)return;const description='Gross '+formatMinutes(r.gross)+' · Break '+formatMinutes(r.breaks)+' · Net '+formatMinutes(r.net)+' ('+decimalHours(r.net)+' decimal h)';const p=get('row-result-'+i);p.textContent=description;p.hidden=false;daily.push('Week '+(Math.floor(i/7)+1)+' '+DAY_NAMES[i%7]+': '+rows[i].start+' to '+rows[i].end+(rows[i].overnight?' (next day)':'')+' · '+description);});
+  copyText=[weeks===1?'Weekly time card':'Biweekly time card',...daily,...result.weeks.map((w,i)=>'Week '+(i+1)+' net: '+formatMinutes(w.net)+' ('+decimalHours(w.net)+' decimal hours)'),'Total gross: '+formatMinutes(result.gross),'Breaks deducted: '+formatMinutes(result.breaks),'Total net: '+formatMinutes(result.net)+' ('+decimalHours(result.net)+' decimal hours)'].join('\n');
+  resultPanel.hidden=false;copy.disabled=false;
+ }catch(error){get('error').textContent=error instanceof Error?error.message:'Check your time card.';}
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();showPeriod();reset();get<HTMLInputElement>('start-0').focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)get('status').textContent='Timesheet copied.';}catch{if(v===version)get('status').textContent='Clipboard unavailable. Select the result to copy manually.';}});
+showPeriod();reset();
+</script>
+<style>
+.tc-period{display:grid;gap:6px;max-width:320px;margin:8px 0 15px}.tc-period label,.tc-field label{font-weight:700;display:block;font-size:.85rem;margin-bottom:4px}.tc-period select,.tc-field input{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:44px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;color-scheme:light dark}
+.tc-week{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;margin:13px 0}.tc-week[hidden]{display:none}.tc-week h3{margin:3px 0 12px;font-size:1.15rem}
+.tc-grid{display:grid;gap:10px}.tc-row{border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:8px 12px 11px;margin:0;min-width:0}.tc-row legend{font-size:.88rem;font-weight:750;padding:0 5px}
+.tc-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr) minmax(0,.8fr);gap:10px;align-items:end}.tc-field{min-width:0}
+.tc-next{display:flex;align-items:center;gap:7px;min-height:44px;font-size:.86rem;overflow-wrap:anywhere}.tc-next input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.tc-row-result{margin:9px 0 0;font-size:.87rem;color:var(--accent);font-weight:650;overflow-wrap:anywhere}.tc-row-result[hidden]{display:none}.timecard-page .roman-error:empty,.timecard-page #tc-status:empty{display:none}
+.tc-results{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:16px;margin:16px 0 8px}.tc-results[hidden]{display:none}.tc-main{border-bottom:1px solid var(--line);padding:0 0 10px;min-width:0}
+.tc-main span,.tc-total-grid span,.tc-week-results span{display:block;font-weight:700;color:var(--muted);font-size:.85rem}.tc-main output{display:block;font-weight:800;font-size:clamp(1.9rem,5vw,2.8rem);color:var(--accent);overflow-wrap:anywhere}.tc-main .note{margin:5px 0 0}.tc-total-grid,.tc-week-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tc-week-results{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-total-grid>div,.tc-week-results>div{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px;min-width:0}.tc-total-grid output,.tc-week-results output{display:block;font-weight:750;margin-top:4px;font-size:1.15rem;overflow-wrap:anywhere;color:var(--ink)}.tc-week-results small{display:block;margin:4px 0 0;color:var(--muted)}.tc-week-results>div[hidden]{display:none}
+.timecard-page .roman-table-wrap table{table-layout:fixed}.timecard-page .roman-table-wrap td,.timecard-page .roman-table-wrap th{vertical-align:top;overflow-wrap:anywhere}
+@media(max-width:650px){.tc-week{padding:8px}.tc-row{padding:8px 10px 9px}.tc-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tc-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-results{padding:11px}.timecard-page .roman-table-wrap th,.timecard-page .roman-table-wrap td{font-size:.76rem;padding:8px 5px}}
+@media(max-width:340px){.tc-total-grid,.tc-week-results{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

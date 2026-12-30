@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {GREGORIAN_MONTHS,HEBREW_MONTH_LABELS,MIN_GREGORIAN_YEAR,MAX_GREGORIAN_YEAR,MIN_HEBREW_YEAR,MAX_HEBREW_YEAR,convertHebrewDate,hebrewMonths} from '../../../lib/hebrew-calendar.mjs';
+const path='/tools/calendars/hebrew-date-converter/';
+const title='Hebrew Date Converter | Gregorian to Jewish Calendar';
+const description='Convert Gregorian dates to Hebrew (Jewish) calendar dates and back. Find the correct leap-year month, weekday and Hebrew year length, and download results as PDF.';
+const samples=[[2023,9,16],[2024,2,15],[2024,3,15],[2024,4,23],[2025,9,23],[2026,12,30]].map(([year,month,day])=>convertHebrewDate({source:'gregorian',year,month,day}));
+const faqs=[
+ {q:'How do I convert a Gregorian date to a Hebrew date?',a:'Select Gregorian calendar, enter the day, month and year, then click Convert. The result identifies the Jewish calendar day, named Hebrew month, Anno Mundi year and weekday.'},
+ {q:'Can I convert a Hebrew date back to Gregorian?',a:'Yes. Select Hebrew calendar, enter the Hebrew year first, choose the corresponding named month, enter its day and click Convert. The month selector changes for leap years.'},
+ {q:'Why are there two months called Adar?',a:'A Hebrew leap year contains 13 months rather than 12. Adar I is inserted before Adar II. This converter uses specific month names and will not treat a plain Adar as interchangeable with the two leap-year months.'},
+ {q:'What is Tishrei and why does the Hebrew year change in autumn?',a:'In the fixed Jewish calendar the year number advances on 1 Tishrei, the first day of Rosh Hashanah. It normally falls in September or October in the Gregorian calendar. Nisan is also traditionally counted as the first month in religious month numbering; this converter orders named months from Tishrei for civil-year continuity.'},
+ {q:'Why can Cheshvan or Kislev have different lengths?',a:'The calculated Hebrew year can be deficient, regular or complete according to Rosh Hashanah rules. Cheshvan may have 29 or 30 days, and Kislev may have 29 or 30 days. The converter checks the actual calculated length for the entered year.'},
+ {q:'Does the Hebrew date begin at midnight or sunset?',a:'A traditional Jewish day begins at sunset. This tool returns the Hebrew date corresponding to the daylight portion of a Gregorian civil date, not a calculation of sunset. For a birth or religious event after sunset, verify the next civil date and consult the relevant local convention.'},
+ {q:'Which years can I convert?',a:'The supported dates run from 1 January 360 CE through 31 December 9999 CE, equivalent to 25 Tevet 4120 AM through 28 Cheshvan 13760 AM. Earlier historical observations and dates outside that range are not supported.'},
+ {q:'Does this use a religious calendar service or send my date anywhere?',a:'No. The converter evaluates the fixed Hebrew calendar rules locally. PDF results are generated in the browser. It is not an official religious ruling, astronomical sunset calculator or local holiday schedule.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Hebrew Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Hebrew Date Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page hebrew-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Hebrew date converter</span></nav>
+<header class="roman-intro"><span class="eyebrow">Fixed Jewish calendar</span><h1>Hebrew date converter</h1><p class="lede">Convert a Gregorian date to the Hebrew calendar or find the Gregorian day corresponding to a Jewish calendar date. Named months and leap-year checks make it easier to avoid confusing Adar, Adar I and Adar II.</p></header>
+<section class="roman-tool" aria-labelledby="hebrew-heading">
+<div class="roman-tool-head"><div><h2 id="hebrew-heading">Convert Gregorian and Hebrew dates</h2><p>Choose your source calendar, enter a date, then select Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="hebrew-form" novalidate>
+<div class="hebrew-source"><label for="hebrew-source">Convert from</label><select id="hebrew-source"><option value="gregorian">Gregorian calendar date</option><option value="hebrew">Hebrew (Jewish) calendar date</option></select></div>
+<div class="hebrew-date-fields">
+<div class="roman-field"><label for="hebrew-day">Day</label><input id="hebrew-day" type="text" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="DD"/></div>
+<div class="roman-field"><label for="hebrew-month">Month</label><select id="hebrew-month"><option value="">Select month</option>{GREGORIAN_MONTHS.map((name,i)=><option value={i+1}>{name}</option>)}</select></div>
+<div class="roman-field"><label for="hebrew-year" id="hebrew-year-label">Year (CE)</label><input id="hebrew-year" type="text" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="YYYY"/></div>
+</div>
+<p id="hebrew-range" class="note">Enter a Gregorian date from 1 January 360 through 31 December 9999.</p>
+<p id="hebrew-month-hint" class="note" role="status"></p>
+<p id="hebrew-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="hebrew-clear" class="secondary">Clear</button><button type="button" id="hebrew-copy" class="secondary copy-button" disabled>Copy results</button><button type="button" id="hebrew-pdf" class="secondary" disabled>Download PDF</button></div>
+<div class="hebrew-results" aria-live="polite">
+<div class="hebrew-result-head"><h3>Equivalent dates</h3><span class="note">Daylight date labels</span></div>
+<div class="hebrew-result-grid">
+<div class="hebrew-result-card"><span>Gregorian calendar</span><output id="hebrew-gregorian"></output><small id="hebrew-gregorian-iso"></small></div>
+<div class="hebrew-result-card"><span>Hebrew calendar</span><output id="hebrew-date"></output></div>
+<div class="hebrew-result-card"><span>Weekday</span><output id="hebrew-weekday"></output></div>
+<div class="hebrew-result-card"><span>Day of Hebrew year</span><output id="hebrew-year-day"></output></div>
+<div class="hebrew-result-card"><span>Hebrew year type</span><output id="hebrew-year-type"></output></div>
+<div class="hebrew-result-card"><span>Julian day number (JDN)</span><output id="hebrew-jdn"></output></div>
+</div><p id="hebrew-copy-status" class="note" role="status"></p>
+</div>
+<p class="note hebrew-scope"><strong>Day boundary:</strong> Jewish dates begin at sunset. This conversion returns the Hebrew date in the daylight portion of the selected Gregorian civil day. For a time after local sunset, check the next civil date. The tool does not determine sunset, Shabbat times or religious observances.</p>
+</form><noscript><p>Enable JavaScript to convert dates. The calendar examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Both directions</span><span>✓ Leap-month validation</span><span>✓ Local PDF download</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#calendar-rules">Hebrew calendar rules</a><a href="#months">Hebrew month lengths</a><a href="#examples">Worked examples</a><a href="#sunset">Sunset and dates</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert a Gregorian date to a Hebrew date</h2><ol class="roman-steps"><li>Pick the calendar in which your original date is written.</li><li>For Gregorian dates, enter the day, select the month and enter the CE year. For Hebrew input, enter the AM year first so that the correct choice of Adar can be displayed.</li><li>Click <strong>Convert</strong> to check the equivalent dates and weekday. Copy the results as text or download the conversion as a PDF.</li></ol><p>A Gregorian year around September or October can overlap two Hebrew years: the new Hebrew year starts at Tishrei rather than January. For record keeping, use the month name rather than only a month number, since month numbering can differ between religious and chronological contexts.</p></section>
+<section id="calendar-rules"><h2>How the Hebrew calendar works</h2><p>The fixed Jewish calendar is lunisolar: it follows lunar months while keeping the year aligned with the seasons. A cycle of 19 years has 12 ordinary years and seven leap years. Leap years are the third, sixth, eighth, eleventh, fourteenth, seventeenth and nineteenth years in the cycle. Unlike the Gregorian calendar, the leap correction is a full extra month, not a single day.</p><p>The calendar uses an arithmetic mean new moon and four postponement rules to set 1 Tishrei. Common years contain 353, 354 or 355 days; leap years have 383, 384 or 385. The resulting year length decides which of Cheshvan and Kislev has an extra or missing day. Modern fixed rules can be read in the <a href="https://aa.usno.navy.mil/faq/jewish" target="_blank" rel="noopener noreferrer">US Naval Observatory guide to the Jewish calendar</a> and the accompanying <a href="https://aa.usno.navy.mil/downloads/c15_usb_online.pdf" target="_blank" rel="noopener noreferrer">Explanatory Supplement calendar chapter</a>.</p><p>The converter computes this fixed system in the browser. It does not estimate individual historical lunar sightings, and it deliberately rejects nonexistent day and month combinations. Its Gregorian side is proleptic, meaning modern Gregorian leap-year rules apply throughout the supported date range rather than a historical October 1582 switch.</p></section>
+<section id="months"><h2>Hebrew months and how many days they contain</h2><p>The following table lists months in their order from Tishrei. Adar I appears only in leap years, when the ordinary Adar is replaced by Adar I and Adar II. Nisan is sometimes written Nissan; Cheshvan may also appear as Heshvan or Marcheshvan.</p><div class="roman-table-wrap"><table><caption>Hebrew calendar month reference</caption><thead><tr><th scope="col">Month</th><th scope="col">Ordinary year days</th><th scope="col">Leap year days</th></tr></thead><tbody>
+<tr><td>Tishrei</td><td>30</td><td>30</td></tr><tr><td>Cheshvan</td><td>29 or 30</td><td>29 or 30</td></tr><tr><td>Kislev</td><td>29 or 30</td><td>29 or 30</td></tr><tr><td>Tevet</td><td>29</td><td>29</td></tr><tr><td>Shevat</td><td>30</td><td>30</td></tr><tr><td>Adar</td><td>29</td><td>Not used</td></tr><tr><td>Adar I</td><td>Not used</td><td>30</td></tr><tr><td>Adar II</td><td>Not used</td><td>29</td></tr><tr><td>Nisan</td><td>30</td><td>30</td></tr><tr><td>Iyar</td><td>29</td><td>29</td></tr><tr><td>Sivan</td><td>30</td><td>30</td></tr><tr><td>Tammuz</td><td>29</td><td>29</td></tr><tr><td>Av</td><td>30</td><td>30</td></tr><tr><td>Elul</td><td>29</td><td>29</td></tr>
+</tbody></table></div><p>To see a practical consequence, try 30 Adar II 5784: the converter rejects it because Adar II has 29 days. The corresponding 30 Adar I 5784 is valid. The <a href="https://www.chabad.org/library/article_cdo/aid/2100146/jewish/The-Jewish-Month.htm" target="_blank" rel="noopener noreferrer">Jewish month reference</a> explains the fixed month lengths and year types.</p></section>
+<section id="examples"><h2>Gregorian and Hebrew date conversion examples</h2><div class="roman-table-wrap"><table><caption>Fixed Hebrew calendar date examples</caption><thead><tr><th scope="col">Gregorian date</th><th scope="col">Hebrew date</th><th scope="col">Weekday</th></tr></thead><tbody>{samples.map(r=><tr><td>{r.gregorian.label}</td><td>{r.hebrew.label}</td><td>{r.weekday}</td></tr>)}</tbody></table></div><p>1 Tishrei 5784 corresponds to 16 September 2023; 15 Nisan 5784 corresponds to 23 April 2024, the civil daylight date at the start of Passover. These dates agree with the USNO observance tables and the <a href="https://www.hebcal.com/hebcal?v=1&amp;year=5784&amp;yt=H&amp;i=on&amp;maj=on" target="_blank" rel="noopener noreferrer">Hebcal 5784 calendar</a>. None of the conversions require a fixed year offset or an online lookup.</p></section>
+<section id="sunset"><h2>Using a Hebrew date for a birthday or historical record</h2><p>A date-only conversion has an important limit: a Jewish day begins at local sunset, while a Gregorian civil date runs from midnight to midnight. The Hebrew date shown here corresponds to the daytime of the Gregorian date. If an event occurred after sunset, the Hebrew date is the following one; sunset and twilight times are location-specific, so verify them for any birthday, anniversary or religious observance that depends on the time of day.</p><p>The supported range starts in 360 CE, shortly after the historical fixed-calendar tradition described by the US Naval Observatory, and extends through 9999 CE. For historical documents written in a Julian calendar rather than the modern Gregorian calendar, first use the <a href="/tools/calendars/gregorian-julian-date-converter/">Gregorian / Julian converter</a> to avoid misreading the original calendar date. For calendrical observances, refer to qualified local authorities rather than using this as a religious ruling.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {convertHebrewDate,hebrewMonths,GREGORIAN_MONTHS,MIN_HEBREW_YEAR,MAX_HEBREW_YEAR} from '../../../lib/hebrew-calendar.mjs';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('hebrew-'+id) as T;
+const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLSelectElement>('month'),year=get<HTMLInputElement>('year'),error=get('error'),range=get('range'),hint=get('month-hint'),copy=get<HTMLButtonElement>('copy'),pdf=get<HTMLButtonElement>('pdf'),status=get('copy-status');
+const ids=['gregorian','gregorian-iso','date','weekday','year-day','year-type','jdn'];
+const notes=['Fixed computable Hebrew calendar; Gregorian dates are proleptic.','Jewish dates begin at local sunset. The result is for the daylight portion of the Gregorian civil date, not an astronomical sunset calculation.'];
+let copyText='',pdfRows:[string,string][]=[],version=0;
+function reset(){version++;for(const id of ids)get(id).textContent='';error.textContent='';copyText='';pdfRows=[];status.textContent='';copy.disabled=true;pdf.disabled=true;}
+function monthOptions(keep=true){
+ const previous=keep?month.value:'';
+ if(source.value==='gregorian'){
+  month.disabled=false;month.replaceChildren(new Option('Select month',''),...GREGORIAN_MONTHS.map((label,i)=>new Option(label,String(i+1))));hint.textContent='';
+ }else{
+  const y=Number(year.value.trim());let months=[];
+  if(/^\d{1,5}$/.test(year.value.trim())&&y>=MIN_HEBREW_YEAR&&y<=MAX_HEBREW_YEAR)months=hebrewMonths(y);
+  month.disabled=months.length===0;
+  month.replaceChildren(new Option(months.length?'Select month':'Enter Hebrew year first',''),...months.map(m=>new Option(m.label+' ('+m.days+' days)',m.key)));
+  hint.textContent=months.length?months.length===13?'Leap year: choose Adar I or Adar II as appropriate.':'Common year: choose Adar.':'Enter the Hebrew year first to see valid month names.';
+ }
+ if(previous&&Array.from(month.options).some(o=>o.value===previous))month.value=previous;
+}
+function updateSource(){const hebrew=source.value==='hebrew';day.value='';year.value='';get('year-label').textContent=hebrew?'Year (AM)':'Year (CE)';year.placeholder=hebrew?'e.g. 5784':'YYYY';range.textContent=hebrew?'Enter a Hebrew date from 25 Tevet 4120 through 28 Cheshvan 13760 AM.':'Enter a Gregorian date from 1 January 360 through 31 December 9999.';monthOptions(false);}
+form.addEventListener('input',reset);form.addEventListener('change',reset);
+source.addEventListener('change',updateSource);
+year.addEventListener('input',()=>{if(source.value==='hebrew')monthOptions();});
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=convertHebrewDate({source:source.value,day:day.value,month:month.value,year:year.value});
+ const values=[r.gregorian.label,r.gregorian.iso,r.hebrew.label,r.weekday,String(r.hebrew.yearDay),r.yearType,String(r.jdn)];
+ ids.forEach((id,i)=>get(id).textContent=values[i]);
+ pdfRows=[['Gregorian date',values[0]+' ('+values[1]+')'],['Hebrew date',values[2]],['Weekday',values[3]],['Day of Hebrew year',values[4]],['Hebrew year type',values[5]],['Julian day number',values[6]]];
+ copyText=pdfRows.map(([label,value])=>label+': '+value).join('\n')+'\n'+notes[1];copy.disabled=false;pdf.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateSource();reset();day.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result text to copy manually.';}});
+pdf.addEventListener('click',async()=>{if(!pdfRows.length)return;const v=version,rows=pdfRows.map(([label,value])=>[label,value] as [string,string]);pdf.disabled=true;try{await downloadCalendarPdf({title:'Hebrew Date Converter',filename:'hebrew-date-conversion.pdf',rows,notes});if(v===version)status.textContent='PDF downloaded.';}catch{if(v===version)status.textContent='PDF generation failed. Please try again.';}finally{if(v===version)pdf.disabled=false;}});
+updateSource();reset();
+</script>
+<style>
+.hebrew-source{display:grid;gap:6px;margin-bottom:16px}.hebrew-source label{font-weight:700}.hebrew-source select,.hebrew-date-fields select{width:100%;max-width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hebrew-date-fields{display:grid;grid-template-columns:1fr 1.7fr 1.4fr;gap:12px}.hebrew-date-fields input,.hebrew-date-fields select{min-height:56px;max-width:100%;font-size:1.1rem}.hebrew-date-fields input::placeholder{font-size:.95rem}.hebrew-page #hebrew-month-hint:empty{display:none}
+.hebrew-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.hebrew-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hebrew-result-head h3{margin:0;font-size:1.1rem}.hebrew-result-head span{margin:0}.hebrew-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hebrew-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.hebrew-result-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.hebrew-result-card output{display:block;min-height:34px;margin-top:8px;font-weight:750;font-size:clamp(1rem,2vw,1.25rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.hebrew-result-card small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}.hebrew-result-card small:empty,.hebrew-results p:empty{display:none}.hebrew-results .note{margin:10px 0 0}.hebrew-scope{border-left:3px solid var(--accent);padding:10px 12px;margin:14px 0 0;background:var(--bg);border-radius:0 8px 8px 0}.hebrew-page .roman-table-wrap td,.hebrew-page .roman-table-wrap th{overflow-wrap:anywhere}
+@media(max-width:700px){.hebrew-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hebrew-date-fields{gap:8px;grid-template-columns:.7fr 1.4fr 1fr}.hebrew-date-fields input,.hebrew-date-fields select{padding:9px 6px;min-height:54px;font-size:.92rem}.hebrew-results{padding:10px}.hebrew-result-card{padding:10px}}
+@media(max-width:360px){.hebrew-date-fields{grid-template-columns:1fr 1fr}.hebrew-date-fields .roman-field:nth-child(2){grid-column:2;grid-row:1}.hebrew-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

@@ -1,9 +1,14 @@
 {
   "name": "convertdigits",
   "compatibility_date": "2026-12-30",
+  "main": "src/worker/contact.mjs",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/contact", "/api/contact/"]
+  },
+  "send_email": [{ "name": "CONTACT_EMAIL", "allowed_sender_addresses": ["contact@convertdigits.com"] }],
+  "ratelimits": [{ "name": "CONTACT_LIMIT", "namespace_id": "29760401", "simple": { "limit": 5, "period": 60 } }]
 }

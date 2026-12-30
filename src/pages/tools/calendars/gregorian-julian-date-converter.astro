@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {MIN_JDN,MAX_JDN} from '../../../lib/calendar-converter.mjs';
+const path='/tools/calendars/gregorian-julian-date-converter/';
+const title='Gregorian to Julian Date Converter | Julian Calendar & Day Number';
+const description='Convert Gregorian and Julian calendar dates in either direction, or enter a Julian day number. Check the equivalent date, weekday, JD at midnight and modified Julian date.';
+const faqs=[
+{q:'Can I save the converted dates as a PDF?',a:'Yes. After a valid conversion, Download PDF creates a local result sheet with both calendar dates, the weekday, JDN and astronomical date values, plus the calendar conventions used.'},
+{q:'How do I convert a Gregorian date to a Julian date?',a:'Choose Gregorian calendar, enter the day, month and year, then click Convert. The result gives the equivalent Julian calendar date, Julian day number and weekday. The Julian calendar has different leap-year rules.'},
+{q:'Can I convert Julian to Gregorian dates?',a:'Yes. Choose Julian calendar as the source. The Gregorian date will describe the same day, even if the month, day or year label is different.'},
+{q:'What is a Julian day number (JDN)?',a:'A Julian day number is an integer used to label a day in a continuous astronomical day count. It is not a date written in the Julian calendar or a day-of-year number. JD at Greenwich midnight is 0.5 less than that day’s JDN.'},
+{q:'Is the difference between Gregorian and Julian dates always 13 days?',a:'No. The offset changes over the centuries because Julian leap years include century years such as 1900 and 2100, whereas Gregorian leap years do not unless divisible by 400. In much of the 20th and 21st centuries the difference is 13 days.'},
+{q:'What about the missing dates in October 1582?',a:'The converter treats each calendar independently throughout the supported years. It does not automatically apply a historical changeover or skip dates. The Gregorian reform was adopted at different times in different places.'},
+{q:'Does the tool support leap days?',a:'Yes. The Julian calendar treats every fourth year as a leap year. Gregorian century years are leap years only if divisible by 400. The tool rejects dates that do not exist in the selected calendar.'},
+{q:'What date range is supported?',a:'Enter years 1 through 9,999 CE in either calendar, or a whole Julian day number within the displayed bounds. If the equivalent year is outside that CE range, its date is marked unavailable.'},
+{q:'Does the converter use my local time zone?',a:'No. It compares calendar dates without clocks or a time zone. The astronomical JD values are explicitly for Greenwich midnight and noon; use a dedicated timestamp or time-zone tool for an exact local instant.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Gregorian and Julian Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Gregorian / Julian Date Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page calendar-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Gregorian / Julian</span></nav>
+<header class="roman-intro"><span class="eyebrow">Two-way calendar conversion</span><h1>Gregorian / Julian date converter</h1><p class="lede">Find the equivalent date in the Gregorian and Julian calendars, or convert an integer Julian day number back to calendar dates. Check the date, weekday and astronomical day count without changing time zones.</p></header>
+<section class="roman-tool" aria-labelledby="calendar-heading">
+<div class="roman-tool-head"><div><h2 id="calendar-heading">Convert a calendar date</h2><p>Choose the source, enter a value and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="calendar-form" novalidate>
+<div class="calendar-source"><label for="calendar-source">Convert from</label><select id="calendar-source"><option value="gregorian">Gregorian calendar date</option><option value="julian">Julian calendar date</option><option value="jdn">Julian day number (JDN)</option></select></div>
+<div id="calendar-date-inputs" class="calendar-date-fields">
+ <div class="roman-field"><label for="calendar-day">Day</label><input id="calendar-day" type="text" inputmode="numeric" maxlength="2" placeholder="DD" autocomplete="off"/></div>
+ <div class="roman-field"><label for="calendar-month">Month</label><input id="calendar-month" type="text" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="off"/></div>
+ <div class="roman-field"><label for="calendar-year">Year (CE)</label><input id="calendar-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY" autocomplete="off"/></div>
+</div>
+<div id="calendar-jdn-inputs" hidden><div class="roman-field"><label for="calendar-jdn">Julian day number (integer)</label><input id="calendar-jdn" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="e.g. 2451545"/></div></div>
+<p id="calendar-range" class="note">Enter a date in the Gregorian calendar, years 1–9,999 CE. Both calendars are treated independently; no historical switch is assumed.</p>
+<p id="calendar-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="calendar-clear" class="secondary">Clear</button><button type="button" id="calendar-copy" class="secondary copy-button" disabled>Copy results</button><button type="button" id="calendar-pdf" class="secondary" disabled>Download PDF</button></div>
+<div class="calendar-results" aria-live="polite">
+ <div class="calendar-result-head"><h3>Equivalent dates</h3><span class="note">Same calendar day</span></div>
+ <div class="calendar-result-grid">
+  <div class="calendar-result-card"><span>Gregorian calendar</span><output id="calendar-gregorian"></output></div>
+  <div class="calendar-result-card"><span>Julian calendar</span><output id="calendar-julian"></output></div>
+  <div class="calendar-result-card"><span>Day of the week</span><output id="calendar-weekday"></output></div>
+  <div class="calendar-result-card"><span>Julian day number (JDN)</span><output id="calendar-day-number"></output></div>
+  <div class="calendar-result-card"><span>Julian date (JD) at 00:00 UT1</span><output id="calendar-jd"></output></div>
+  <div class="calendar-result-card"><span>Modified Julian date (MJD) at 00:00 UT1</span><output id="calendar-mjd"></output></div>
+ </div>
+ <p class="note">The integer JDN is the Julian date at Greenwich noon. JD begins at noon, so midnight is JDN − 0.5. MJD = JD − 2,400,000.5.</p><p id="calendar-copy-status" class="note" role="status"></p>
+</div>
+</form><noscript><p>Enable JavaScript to convert. The reference examples remain available below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Gregorian and Julian calendars</span><span>✓ Date validation</span><span>✓ No time-zone conversion or upload</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#difference">Gregorian vs Julian</a><a href="#examples">Worked examples</a><a href="#astronomy">Julian day numbers</a><a href="#history">Historical dates</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to use the Gregorian to Julian date converter</h2><ol class="roman-steps"><li>Choose the calendar you are starting with: Gregorian or Julian. Choose Julian day number if your source is a whole day count.</li><li>Enter the day, month and year separately, or type the integer JDN. Separate fields avoid confusing 3 February with 2 March.</li><li>Click <strong>Convert</strong> to compare the two dates. Read the full month name and weekday before copying the results.</li></ol><p>Two equivalent calendar dates describe the same day, not two events a certain number of days apart. The converter uses arithmetic based on the continuous Julian day count and validates the date according to the selected calendar.</p></section>
+<section id="difference"><h2>What is the difference between the Gregorian and Julian calendars?</h2><p>Both calendars have the same twelve month names and ordinary month lengths, but their leap-year rules differ. A Julian leap year occurs whenever the year divides evenly by four. The Gregorian calendar ignores century years unless they also divide evenly by 400.</p>
+<div class="roman-table-wrap"><table><caption>Leap year comparison</caption><thead><tr><th scope="col">Year</th><th scope="col">Gregorian</th><th scope="col">Julian</th></tr></thead><tbody><tr><td>1900</td><td>No</td><td>Yes</td></tr><tr><td>2000</td><td>Yes</td><td>Yes</td></tr><tr><td>2024</td><td>Yes</td><td>Yes</td></tr><tr><td>2100</td><td>No</td><td>Yes</td></tr></tbody></table></div><p>This explains why a fixed 13-day subtraction is not a reliable calendar conversion for all centuries. A date at the start of a month can also map into the preceding month or year.</p></section>
+<section id="examples"><h2>Gregorian and Julian date conversion examples</h2><div class="roman-table-wrap"><table><caption>Same day, two calendar labels</caption><thead><tr><th scope="col">Gregorian date</th><th scope="col">Julian date</th><th scope="col">JDN</th></tr></thead><tbody><tr><td>15 October 1582</td><td>5 October 1582</td><td>2,299,161</td></tr><tr><td>13 March 1900</td><td>29 February 1900</td><td>2,415,092</td></tr><tr><td>1 January 2000</td><td>19 December 1999</td><td>2,451,545</td></tr></tbody></table></div><p>For example, 1 January 2000 in the Gregorian calendar and 19 December 1999 in the Julian calendar are both Saturday and have the same day number. Use full years rather than a shortened year such as 00.</p></section>
+<section id="astronomy"><h2>Julian calendar date vs Julian day number</h2><p>Although both names include “Julian,” they refer to different things. The Julian calendar is a year-month-day calendar. A Julian day number labels a day in a continuous count used in astronomy. The Julian date (JD) counts days and fractions from a noon epoch.</p><p>For 1 January 2000 Gregorian, the integer Julian day number is 2451545. At 00:00 UT1 the JD is 2451544.5; at 12:00 UT1 it is 2451545.0. Modified Julian date subtracts 2400000.5 from JD, making midnight on that date MJD 51544. The U.S. Naval Observatory explains these conventions in its <a href="https://aa.usno.navy.mil/data/JulianDate" target="_blank" rel="noopener noreferrer">Julian Date Converter notes</a>.</p><p>The ordinal day of a year, such as day 001 for 1 January, is another convention sometimes described as a Julian date in packaging or software. This tool does not interpret an ordinal date as a JDN.</p></section>
+<section id="history"><h2>Historical dates and calendar changes</h2><p>The 1582 Gregorian reform skipped ten date labels in the countries that adopted it at that time. Other countries changed later. This converter uses each calendar’s rules consistently before and after reform, rather than guessing a place-specific changeover. Consequently dates such as 10 October 1582 are allowed when explicitly entered as proleptic Gregorian dates.</p><p>When reading a historical letter, birth record or parish register, check the country, calendar and any local year-start conventions. The tool covers CE years 1 to 9,999 only. It does not implement BCE dates, historical regional calendar transitions, religious observance rules or exact time-of-day calculations. For the difference in leap-year rules, see the <a href="https://aa.usno.navy.mil/faq/leap_years" target="_blank" rel="noopener noreferrer">USNO leap year guide</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+import {convertCalendarDate,MIN_JDN,MAX_JDN} from '../../../lib/calendar-converter.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('calendar-'+id) as T;
+const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLInputElement>('month'),year=get<HTMLInputElement>('year'),jdn=get<HTMLInputElement>('jdn'),error=get('error'),range=get('range'),copy=get<HTMLButtonElement>('copy'),status=get('copy-status');
+const ids=['gregorian','julian','weekday','day-number','jd','mjd'];
+const pdf=get<HTMLButtonElement>('pdf');
+let pdfRows:[string,string][]=[],pdfNotes:string[]=[];
+let copyText='',version=0;
+function reset(){version++;for(const id of ids)get(id).textContent='';error.textContent='';copyText='';status.textContent='';copy.disabled=true;pdf.disabled=true;pdfRows=[];pdfNotes=[];}
+function updateSource(){const isJdn=source.value==='jdn';get('date-inputs').hidden=isJdn;get('jdn-inputs').hidden=!isJdn;for(const field of [day,month,year])field.disabled=isJdn;jdn.disabled=!isJdn;range.textContent=isJdn?'Enter a whole Julian day number from '+MIN_JDN.toLocaleString('en-US')+' to '+MAX_JDN.toLocaleString('en-US')+'.':'Enter a date in the '+(source.value==='julian'?'Julian':'Gregorian')+' calendar, years 1–9,999 CE. Both calendars are treated independently; no historical switch is assumed.';}
+form.addEventListener('input',reset);source.addEventListener('change',()=>{reset();updateSource();});
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=convertCalendarDate({source:source.value,day:day.value,month:month.value,year:year.value,jdn:jdn.value});
+ const values=[r.gregorian?.label||'Outside supported CE range',r.julian?.label||'Outside supported CE range',r.weekday,String(r.jdn),r.jdMidnight.toFixed(1),r.mjd.toFixed(1)];
+ ids.forEach((id,i)=>get(id).textContent=values[i]);copyText=['Gregorian: ','Julian: ','Weekday: ','JDN: ','JD at 00:00 UT1: ','MJD at 00:00 UT1: '].map((label,i)=>label+values[i]).join('\n');copy.disabled=false;pdfRows=[['Gregorian calendar',values[0]],['Julian calendar',values[1]],['Day of the week',values[2]],['Julian day number (JDN)',values[3]],['JD at 00:00 UT1',values[4]],['MJD at 00:00 UT1',values[5]]];pdfNotes=["Both calendars use independent proleptic rules, CE 1–9999. Local historical changeovers are not applied.","JD and MJD use Greenwich midnight (00:00 UT1). No local time-zone conversion."];pdf.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date or day number.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateSource();reset();day.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the results to copy them manually.';}});
+pdf.addEventListener('click',async()=>{if(!pdfRows.length||pdf.disabled)return;const token=version,rows=pdfRows,notes=pdfNotes;pdf.disabled=true;try{await downloadCalendarPdf({title:'Gregorian / Julian Date Converter',filename:'gregorian-julian-result.pdf',rows,notes});if(token===version)status.textContent='PDF download started.';}catch(e){if(token===version)status.textContent=e instanceof Error?e.message:'Unable to create PDF.';}finally{if(token===version)pdf.disabled=false;}});
+updateSource();reset();
+</script>
+<style>
+.calendar-page [hidden]{display:none!important}.calendar-source{display:grid;gap:6px;margin-bottom:16px;max-width:100%}.calendar-source label{font-weight:700}.calendar-source select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.calendar-date-fields{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}.calendar-date-fields input,#calendar-jdn{min-height:60px;max-width:100%;font-size:1.2rem}.calendar-date-fields input::placeholder{font-size:.95rem}.calendar-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.calendar-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.calendar-result-head h3{margin:0;font-size:1.1rem}.calendar-result-head span{margin:0}.calendar-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.calendar-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.calendar-result-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.calendar-result-card output{display:block;min-height:34px;margin-top:8px;font-weight:750;font-size:clamp(1.03rem,2.25vw,1.3rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.calendar-results .note{margin:10px 0 0}.calendar-results .note:empty{display:none}.calendar-error:empty{min-height:0}.calendar-page .roman-table-wrap td,.calendar-page .roman-table-wrap th{overflow-wrap:anywhere}@media(max-width:700px){.calendar-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-date-fields{gap:8px}.calendar-date-fields input{padding:9px;min-height:54px}.calendar-results{padding:10px}.calendar-result-card{padding:10px}}@media(max-width:340px){.calendar-result-grid{grid-template-columns:1fr}.calendar-date-fields{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+const path='/tools/date-time/unix-timestamp-converter/';
+const title='Unix Timestamp Converter | Epoch Time to Date & UTC';
+const description='Convert Unix epoch timestamps in seconds or milliseconds to UTC dates and times, or convert a date back to epoch time. Exact millisecond precision.';
+const faqs=[
+ {q:'What is Unix epoch time?',a:'Unix epoch time measures an instant relative to 1 January 1970 at 00:00:00 UTC. A positive timestamp is after that instant, a negative timestamp is before it. Unix time does not assign a separate timestamp to a UTC leap second.'},
+ {q:'How do I know whether my timestamp is in seconds or milliseconds?',a:'Check the API, file or database documentation. Recent values often have ten digits in seconds and thirteen in milliseconds, but that is not true for every date. Select the actual unit rather than relying on digit count.'},
+ {q:'How do I convert a UTC date to a Unix timestamp?',a:'Choose UTC date to timestamp, enter the date in YYYY-MM-DD format and the 24-hour UTC time, then click Convert. Both the seconds and milliseconds values are displayed.'},
+ {q:'Can the epoch converter handle negative and fractional timestamps?',a:'Yes. Negative values represent instants before the epoch, and the seconds input accepts up to three digits after the decimal point. For example, -0.001 seconds represents 1969-12-31 at 23:59:59.999 UTC.'},
+ {q:'Why does my local date differ from the UTC result?',a:'The timestamp denotes the same instant in both cases. The device-local clock applies the time zone and historical offset of the device, which can also change the calendar date. The date-to-timestamp input on this page always uses UTC.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Unix Timestamp Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Unix Timestamp Converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page unix-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Unix timestamp converter</span></nav>
+<header class="roman-intro"><span class="eyebrow">Epoch time converter</span><h1>Unix timestamp converter</h1><p class="lede">Turn a timestamp from an application log, API or database into a readable UTC date. Convert a UTC date back into epoch seconds and milliseconds, without guessing the timestamp unit.</p></header>
+<section class="roman-tool" aria-labelledby="unix-heading">
+<div class="roman-tool-head"><div><h2 id="unix-heading">Convert Unix epoch time</h2><p>Select the conversion direction, enter your value and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="unix-form" novalidate>
+<div class="roman-direction" aria-label="Conversion direction">
+ <label class="direction-option"><input type="radio" name="unix-direction" id="unix-mode-timestamp" value="timestamp" checked/><span class="direction-icon" aria-hidden="true">123 → UTC</span><span>Timestamp to UTC date</span></label>
+ <label class="direction-option"><input type="radio" name="unix-direction" id="unix-mode-date" value="date"/><span class="direction-icon" aria-hidden="true">UTC → 123</span><span>UTC date to timestamp</span></label>
+</div>
+<div id="unix-timestamp-fields" class="unix-input-grid">
+ <div class="roman-field"><label for="unix-timestamp">Unix timestamp</label><input id="unix-timestamp" type="text" autocomplete="off" maxlength="24" spellcheck="false" placeholder="e.g. 1700000000" aria-describedby="unix-range unix-error"/></div>
+ <div class="unix-field"><label for="unix-unit">Timestamp unit</label><select id="unix-unit"><option value="seconds">Seconds (s)</option><option value="milliseconds">Milliseconds (ms)</option></select></div>
+</div>
+<div id="unix-date-fields" class="unix-input-grid" hidden>
+ <div class="roman-field"><label for="unix-date">Date (UTC)</label><input id="unix-date" type="text" autocomplete="off" spellcheck="false" maxlength="10" placeholder="YYYY-MM-DD" aria-describedby="unix-range unix-error" disabled/></div>
+ <div class="roman-field"><label for="unix-time">Time (24-hour UTC)</label><input id="unix-time" type="text" autocomplete="off" spellcheck="false" maxlength="12" placeholder="HH:MM:SS.sss" aria-describedby="unix-range unix-error" disabled/></div>
+</div>
+<label class="unix-local-option"><input type="checkbox" id="unix-local-option"/> Also display device-local date and time</label>
+<p class="note" id="unix-range">Years 0001–9999 UTC. Use seconds with up to three decimal places, or whole milliseconds. Confirm the unit before converting.</p>
+<p class="roman-error" id="unix-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="unix-clear" class="secondary">Clear</button><button type="button" id="unix-copy" class="secondary copy-button" disabled>Copy results</button></div>
+<div class="unix-results" aria-live="polite">
+ <div class="unix-result-head"><h3>Conversion results</h3><span class="note">One instant, multiple formats</span></div>
+ <div class="unix-result-grid">
+  <div class="unix-result-card unix-wide"><span>Date and time (UTC)</span><output id="unix-utc"></output></div>
+  <div class="unix-result-card unix-wide"><span>ISO 8601 (UTC)</span><output id="unix-iso"></output><button type="button" class="secondary" id="unix-copy-iso" disabled>Copy ISO</button></div>
+  <div class="unix-result-card"><span>Epoch seconds</span><output id="unix-seconds"></output><button type="button" class="secondary" id="unix-copy-seconds" disabled>Copy seconds</button></div>
+  <div class="unix-result-card"><span>Epoch milliseconds</span><output id="unix-milliseconds"></output><button type="button" class="secondary" id="unix-copy-milliseconds" disabled>Copy milliseconds</button></div>
+  <div class="unix-result-card unix-wide" id="unix-local-card" hidden><span>Device-local time (not UTC)</span><output id="unix-local"></output></div>
+ </div>
+ <p class="note" id="unix-status" role="status"></p>
+</div>
+</form>
+<noscript><p>Enable JavaScript to use the converter. The reference table below remains available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Explicit seconds or milliseconds</span><span>✓ Millisecond-precise</span><span>✓ No data upload</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#epoch">What is epoch time?</a><a href="#examples">Reference timestamps</a><a href="#units">Seconds or milliseconds?</a><a href="#utc">UTC and local time</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert a Unix timestamp to a date</h2><ol class="roman-steps"><li>Select Timestamp to UTC date and enter the number from your source.</li><li>Choose whether it is measured in seconds or milliseconds. For example, an API may provide seconds while a browser log records milliseconds.</li><li>Click Convert. Read the UTC time and ISO 8601 value, or copy the numeric equivalent in the other unit.</li></ol><p>To go the other way, select UTC date to timestamp and enter the date and time in the formats shown. For example, 2000-01-01 at 00:00 UTC corresponds to 946684800 seconds. The result stays empty until you submit valid input, and it clears if you edit that input.</p></section>
+<section id="epoch"><h2>What is epoch time?</h2><p>The Unix epoch is the reference instant at the start of 1 January 1970 in UTC. Storing an instant as one numeric value can be convenient: the same timestamp can be compared across machine logs even when those machines display different local time zones.</p><p>Each ordinary Unix-time day accounts for 86,400 seconds. The converter uses the proleptic Gregorian calendar, applying its leap-year rules throughout the supported years. It follows the <a href="https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-time-values-and-time-range" target="_blank" rel="noopener noreferrer">ECMAScript time definition</a>, which does not represent leap seconds separately. Timestamp zero is the epoch; a negative number represents a time before that reference.</p></section>
+<section id="examples"><h2>Unix epoch to date conversion examples</h2><div class="roman-table-wrap"><table><caption>Reference values in UTC</caption><thead><tr><th scope="col">Seconds</th><th scope="col">Milliseconds</th><th scope="col">UTC date and time</th></tr></thead><tbody>
+<tr><td>-1</td><td>-1000</td><td>1969-12-31 23:59:59</td></tr>
+<tr><td>-0.001</td><td>-1</td><td>1969-12-31 23:59:59.999</td></tr>
+<tr><td>0</td><td>0</td><td>1970-01-01 00:00:00</td></tr>
+<tr><td>946684800</td><td>946684800000</td><td>2000-01-01 00:00:00</td></tr>
+<tr><td>1700000000</td><td>1700000000000</td><td>2023-11-14 22:13:20</td></tr>
+<tr><td>2147483647</td><td>2147483647000</td><td>2038-01-19 03:14:07</td></tr>
+</tbody></table></div><p>The final example is the highest positive value of a signed 32-bit integer. Older systems using that storage format may overflow one second later. The converter does not have that 32-bit limitation; it supports UTC years 0001 to 9999. Check the receiving application's numeric range before copying timestamps to it.</p></section>
+<section id="units"><h2>Unix seconds vs milliseconds</h2><p>One second equals 1,000 milliseconds. Multiply a timestamp in seconds by 1,000 to express the same instant in milliseconds. Divide milliseconds by 1,000 to obtain seconds. For instance, 1.125 seconds is 1125 milliseconds.</p><div class="roman-table-wrap"><table><caption>Why choosing the correct unit matters</caption><thead><tr><th scope="col">Number</th><th scope="col">Interpreted as seconds</th><th scope="col">Interpreted as milliseconds</th></tr></thead><tbody><tr><td>1000</td><td>00:16:40 UTC on 1970-01-01</td><td>00:00:01 UTC on 1970-01-01</td></tr></tbody></table></div><p>The number 1000 is valid in either unit, so automatic detection could silently produce the wrong date. JavaScript's <code>Date.now()</code> returns milliseconds; see the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now" target="_blank" rel="noopener noreferrer">Date.now() reference</a>. Your source may instead use seconds. This tool requires an explicit choice, accepts millisecond precision only, and rejects scientific notation or extra fractional places rather than rounding them away.</p></section>
+<section id="utc"><h2>UTC timestamps and your local time zone</h2><p>A timestamp has no local time zone by itself. At the instant represented by epoch zero, the clock in modern UTC displays midnight, while a clock five hours ahead would show 05:00. The same numeric timestamp still describes the same event.</p><p>The optional device-local result applies the browser's time zone data for that instant. Historical offsets and daylight saving transitions can cause different wall-clock results across devices and dates. Local formatting is a display convenience, not a way to supply a local date as input. If the source date is written in a local time zone, establish its UTC equivalent before entering it here.</p><p>Use the ISO output ending in Z to keep an explicit UTC designation when sharing a result. Years 0001–9999 use the Gregorian calendar; the tool does not support leap-second notation (23:59:60), microseconds or nanoseconds.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+import {timestampToDate,utcDateToTimestamp} from '../../../lib/unix-timestamp.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('unix-'+id) as T;
+const form=get<HTMLFormElement>('form'),timestamp=get<HTMLInputElement>('timestamp'),unit=get<HTMLSelectElement>('unit'),date=get<HTMLInputElement>('date'),time=get<HTMLInputElement>('time'),local=get<HTMLInputElement>('local-option'),error=get('error'),status=get('status'),range=get('range');
+const resultIds=['utc','iso','seconds','milliseconds','local'];
+const copyButtons=['copy','copy-iso','copy-seconds','copy-milliseconds'].map(id=>get<HTMLButtonElement>(id));
+let data:Record<string,string>={},copyText='',version=0;
+function reset(){version++;data={};copyText='';resultIds.forEach(id=>get(id).textContent='');error.textContent='';status.textContent='';copyButtons.forEach(b=>b.disabled=true);get('local-card').hidden=!local.checked;}
+function direction(){return get<HTMLInputElement>('mode-date').checked?'date':'timestamp';}
+function updateMode(){const isDate=direction()==='date';get('timestamp-fields').hidden=isDate;get('date-fields').hidden=!isDate;timestamp.disabled=unit.disabled=isDate;date.disabled=time.disabled=!isDate;range.textContent=isDate?'Enter a UTC Gregorian date in years 0001–9999 and 24-hour time as HH:MM, HH:MM:SS or HH:MM:SS.sss.':'Years 0001–9999 UTC. Use seconds with up to three decimal places, or whole milliseconds. Confirm the unit before converting.';timestamp.placeholder=unit.value==='milliseconds'?'e.g. 1700000000000':'e.g. 1700000000';get('local-card').hidden=!local.checked;}
+form.addEventListener('input',()=>{reset();updateMode();});form.addEventListener('change',()=>{reset();updateMode();});
+form.addEventListener('submit',event=>{
+ event.preventDefault();reset();try {
+  const r=direction()==='date'?utcDateToTimestamp(date.value,time.value):timestampToDate(timestamp.value,unit.value);
+  data={utc:r.utc,iso:r.iso,seconds:r.seconds,milliseconds:r.milliseconds};
+  if(local.checked){const d=new Date(Number(r.milliseconds));try{const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;const formatted=new Intl.DateTimeFormat('en-GB',{calendar:'gregory',year:'numeric',month:'2-digit',day:'2-digit',era:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3,hourCycle:'h23',timeZoneName:'longOffset'}).format(d);data.local=formatted+(zone?' ('+zone+')':'');}catch{data.local=d.toString()+'; milliseconds within second: '+d.getMilliseconds();}}
+  for(const id of resultIds)get(id).textContent=data[id]||'';
+  copyText=['UTC: '+data.utc,'ISO 8601: '+data.iso,'Epoch seconds: '+data.seconds,'Epoch milliseconds: '+data.milliseconds,...(data.local?['Device-local time: '+data.local]:[])].join('\n');copyButtons.forEach(b=>b.disabled=false);
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date or timestamp.';}
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();updateMode();timestamp.focus();});
+copyButtons.forEach((b,i)=>b.addEventListener('click',async()=>{const v=version;const text=i===0?copyText:data[['','iso','seconds','milliseconds'][i]];if(!text)return;try{await copyWithFeedback(text);if(v===version)status.textContent=i===0?'Results copied.':'Value copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the text to copy manually.';}}));
+reset();updateMode();
+</script>
+<style>
+.unix-page [hidden]{display:none!important}.unix-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.unix-input-grid input{max-width:100%;min-height:62px;font-size:1.28rem}.unix-input-grid input::placeholder{font-size:1rem}.unix-field{display:grid;align-content:start;gap:6px;min-width:0}.unix-field label{font-weight:700}.unix-field select{width:100%;min-height:62px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem}.unix-local-option{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:16px;font-weight:600;font-size:.9rem}.unix-local-option input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}.unix-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.unix-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.unix-result-head h3{margin:0;font-size:1.1rem}.unix-result-head span{margin:0}.unix-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.unix-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.unix-wide{grid-column:1/-1}.unix-result-card>span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.unix-result-card output{display:block;min-height:30px;margin-top:8px;font-weight:750;font-size:clamp(1.03rem,2.25vw,1.3rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.unix-result-card button{margin-top:7px;min-height:36px;padding:7px 10px;font-size:.82rem}.unix-result-card button:disabled{opacity:.55;cursor:not-allowed}.unix-results .note{margin:10px 0 0}.unix-results .note:empty{display:none}.unix-page .roman-table-wrap td,.unix-page .roman-table-wrap th{overflow-wrap:anywhere}.unix-page .roman-table-wrap table{table-layout:fixed}@media(max-width:600px){.unix-input-grid{grid-template-columns:1fr;gap:10px}.unix-input-grid input,.unix-field select{min-height:54px}.unix-results{padding:10px}.unix-result-card{padding:10px}}@media(max-width:400px){.unix-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

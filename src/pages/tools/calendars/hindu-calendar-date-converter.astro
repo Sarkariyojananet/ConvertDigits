@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import { HINDU_LOCATIONS } from '../../../lib/hindu-calendar.mjs';
+const path='/tools/calendars/hindu-calendar-date-converter/';
+const title='Hindu Calendar Date Converter | Vikram Samvat, Tithi & Paksha';
+const description='Find the estimated Hindu lunar date, Vikram Samvat, tithi, paksha and month from a Gregorian date and Indian sunrise or IST time. Purnimanta and Amanta supported.';
+const faqs=[
+{q:'Can I save the estimated Hindu date as a PDF?',a:'Yes. Download PDF saves the date, selected location and calendar convention, estimated tithi, month, Vikram Samvat and timing information. It includes calculation notes and warnings where relevant, and is not a muhurat certificate.'},
+{q:'How do I convert a Gregorian date to a Hindu calendar date?',a:'Enter a Gregorian date, select an Indian city or the IMD Central Station, choose Purnimanta or Amanta, and click Convert. The default calculation checks the estimated tithi and Hindu lunar month at local sunrise. You can also specify an IST clock time.'},
+{q:'Why can the Hindu date change during a civil day?',a:'Each tithi covers twelve degrees of angular separation between the Sun and Moon. Its boundary may occur at any time, so it can change between sunrise and midnight. A tithi may be absent at sunrise on one day or occur at sunrise on two successive days.'},
+{q:'How does the Purnimanta calendar differ from Amanta?',a:'Amanta months begin after the new moon; Purnimanta months begin after the full moon. The bright fortnight usually has the same month name in both, but the dark fortnight often carries the next month name in Purnimanta.'},
+{q:'Can I use this tool for Vikram Samvat years?',a:'Yes, as an astronomical estimate using the Chaitra-start convention for North India. The year number changes at the estimated opening new moon of Chaitra. Other conventions, such as a Kartika-based New Year in Gujarat, are not implemented.'},
+{q:'What does Adhika mean?',a:'Adhika is an added lunar month. This model identifies it when the Sun stays in the same sidereal zodiac sign between consecutive new moons. Rare skipped-month intervals and borderline cases require checking a regional Panchang.'},
+{q:'Is this the same as India’s national Saka calendar?',a:'No. The national Saka calendar is a fixed civil solar calendar, while this tool uses lunar phases and sidereal month naming. A separate Saka converter is available in this site’s calendar section.'},
+{q:'Can I convert a Hindu tithi back to a Gregorian date?',a:'Not with this page. A tithi label can correspond to more than one civil date or be skipped at sunrise, and an intercalary month requires an additional qualifier. The supported direction is Gregorian date to a Hindu lunar estimate.'},
+{q:'Can I rely on this for festivals or a muhurat?',a:'Use it as a date and astronomy reference, not a ritual timetable. Exact observance depends on place, tradition and rules beyond the tithi at a selected instant. Verify a religious or festival date with a published local Panchang.'}
+];
+const url=new URL(path,Astro.site).href;
+const graph={'@context':'https://schema.org','@graph':[
+{'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+{'@type':'WebApplication','@id':url+'#tool',name:'Hindu Calendar Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Hindu calendar date converter',item:url}]},
+{'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page hindu-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Hindu calendar</span></nav>
+<header class="roman-intro"><span class="eyebrow">Hindu lunar calendar</span><h1>Hindu calendar date converter</h1><p class="lede">Estimate the Vikram Samvat year, Hindu lunar month, tithi and paksha from a Gregorian date. Compare North Indian Purnimanta and Amanta month naming at sunrise or a chosen time in India.</p></header>
+<section class="roman-tool" aria-labelledby="hindu-heading">
+<div class="roman-tool-head"><div><h2 id="hindu-heading">Convert Gregorian date to Hindu lunar date</h2><p>Choose the date, location and convention; click Convert.</p></div><span class="tag live-tag">Free · on-device calculation</span></div>
+<form id="hindu-form" novalidate>
+<div class="hindu-settings"><div class="roman-field"><label for="hindu-date">Gregorian date (1900–2100)</label><input id="hindu-date" type="date" min="1900-01-01" max="2100-12-31" autocomplete="off"/></div>
+<div class="roman-field"><label for="hindu-location">Location in India</label><select id="hindu-location">{Object.entries(HINDU_LOCATIONS).map(([key,loc])=><option value={key}>{loc.name}</option>)}</select></div>
+<div class="roman-field"><label for="hindu-convention">Lunar month convention</label><select id="hindu-convention"><option value="purnimanta">Purnimanta (North Indian)</option><option value="amanta">Amanta (new-moon ending)</option></select></div>
+<div class="roman-field"><label for="hindu-reference">Time reference</label><select id="hindu-reference"><option value="sunrise">Local sunrise</option><option value="clock">Specific time (IST)</option></select></div>
+<div class="roman-field" id="hindu-time-wrap" hidden><label for="hindu-time">Enter time in IST (24-hour)</label><input id="hindu-time" type="time" disabled/></div></div>
+<p class="note">Vikram year follows Chaitra-start convention at the selected instant. Times are IST (UTC+05:30). This tool converts Gregorian to Hindu lunar dates only. Astronomical estimates may differ from local observance rules; not for festival scheduling or muhurat.</p>
+<p id="hindu-error" class="roman-error" role="alert"></p><div class="roman-actions"><button type="submit">Convert</button><button type="button" id="hindu-clear" class="secondary">Clear</button><button type="button" id="hindu-copy" class="secondary copy-button" disabled>Copy results</button><button type="button" id="hindu-pdf" class="secondary" disabled>Download PDF</button></div>
+<div class="hindu-results" aria-live="polite"><div class="hindu-result-head"><h3>Estimated Hindu lunar date</h3><span class="note">Chaitra-start Vikram Samvat</span></div>
+<div class="hindu-result-grid">
+<div class="hindu-card"><span>Vikram Samvat year</span><output id="hindu-vikram"></output></div>
+<div class="hindu-card"><span>Hindu lunar month</span><output id="hindu-month"></output></div>
+<div class="hindu-card"><span>Tithi</span><output id="hindu-tithi"></output></div>
+<div class="hindu-card"><span>Paksha (fortnight)</span><output id="hindu-paksha"></output></div>
+<div class="hindu-card"><span>Weekday</span><output id="hindu-weekday"></output></div>
+<div class="hindu-card"><span>Local sunrise (estimated)</span><output id="hindu-sunrise"></output></div>
+<div class="hindu-card"><span>Calculated at</span><output id="hindu-observed"></output></div>
+<div class="hindu-card"><span>Current tithi ends (estimated)</span><output id="hindu-tithi-end"></output></div>
+<div class="hindu-card"><span>Amanta month reference</span><output id="hindu-amanta"></output></div></div>
+<p id="hindu-context" class="note"></p><p id="hindu-warning" class="hindu-warning" role="status"></p><p id="hindu-copy-status" class="note" role="status"></p>
+</div>
+</form><noscript><p>Enable JavaScript to estimate Hindu dates. The examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Gregorian years 1900–2100</span><span>✓ India sunrise and IST time</span><span>✓ Local calculations, no external API</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#month">Month conventions</a><a href="#examples">Worked examples</a><a href="#method">Calculation method</a><a href="#limits">Limits and observances</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to use the Hindu calendar date converter</h2><ol class="roman-steps"><li>Select the Gregorian date you want to look up.</li><li>Choose the Indian location whose sunrise should be used. Use the IMD reference station to compare with the national astronomical Panchang.</li><li>Choose Purnimanta for the common North Indian month convention, or Amanta for the new-moon-ending convention.</li><li>Keep local sunrise selected for the tithi at the day's beginning, or set a particular time in IST. Click <strong>Convert</strong> to see all the estimated lunar labels.</li></ol><p>For a birth date, the exact birth time is useful because the Moon–Sun angle can cross a tithi boundary during the same civil day. The month system affects the label even when the sky calculation stays the same.</p></section>
+<section id="month"><h2>Purnimanta vs Amanta: why the month name can differ</h2><p>These two Hindu lunar calendar systems use the same sequence of Moon phases. In Amanta, the month opens after the new moon and ends with the next new moon. In Purnimanta, the month normally ends at the full moon. A dark fortnight such as Amanta Chaitra Krishna may therefore be called Vaishakha Krishna in Purnimanta.</p><p>The calendar also needs occasional intercalation to stay aligned with the solar seasons. If a whole lunation has no sidereal solar sign transition, an extra month is identified as <em>Adhika</em>. Its naming differs from the ordinary fortnight shift, so the converter handles this extra lunation separately.</p></section>
+<section id="examples"><h2>Examples of Hindu lunar date conversion</h2><p>These reference examples are estimates for the IMD Central Station at 82°30′ E, 23°11′ N, at local sunrise. They were checked against the 2026–27 Rashtriya Panchang.</p>
+<div class="roman-table-wrap"><table><caption>Same tithi, two lunar month conventions</caption><thead><tr><th scope="col">Gregorian date</th><th scope="col">Purnimanta month</th><th scope="col">Amanta month</th><th scope="col">Tithi</th></tr></thead><tbody><tr><td>22 March 2026</td><td>Chaitra</td><td>Chaitra</td><td>Shukla Chaturthi</td></tr><tr><td>3 April 2026</td><td>Vaishakha</td><td>Chaitra</td><td>Krishna Pratipada</td></tr><tr><td>17 May 2026</td><td>Adhika Jyeshtha</td><td>Adhika Jyeshtha</td><td>Shukla Pratipada</td></tr><tr><td>29 December 2026</td><td>Pausha</td><td>Margashirsha</td><td>Krishna Shashthi</td></tr></tbody></table></div>
+<p>The first line's tithi boundary is about 21:17 IST. This is why it is more useful to know both the lunar label and its approximate end time than to rely on the Gregorian date alone.</p></section>
+<section id="method"><h2>How the Hindu calendar estimate is calculated</h2><p>A tithi divides the geocentric difference in lunar and solar ecliptic longitude into 30 segments, each 12 degrees wide. The first fifteen form Shukla Paksha, the waxing fortnight ending in Purnima; the next fifteen form Krishna Paksha, ending in Amavasya. Sunrise is calculated for the selected coordinates using an idealized horizon at sea level.</p><p>The calculator finds successive astronomical new moons and estimates their sidereal solar sign using an increasing ayanamsa anchored to the IMD's 2026 Panchang (24°13′30″ on 22 March) with mean precession. The lunar month name comes from the solar sign occupied at the opening new moon. This is an approximation, not the full Indian Astronomical Ephemeris. The Chaitra-start Vikram year is evaluated at the selected instant; it is not automatically the year on every festival date.</p><p>Positions, rise times and lunar boundaries are generated locally with the MIT-licensed Astronomy Engine. Primary reference: <a href="https://packolkata.imd.gov.in/panchang/en/explanation" target="_blank" rel="noopener noreferrer">IMD Rashtriya Panchang explanation</a>, <a href="https://packolkata.imd.gov.in/panchang/en/regional-calendars" target="_blank" rel="noopener noreferrer">IMD regional month tables</a> and <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a> (<a href="/licenses/astronomy-engine.txt">MIT license</a>).</p></section>
+<section id="limits"><h2>Why a Panchang date is not always a festival date</h2><p>The first new moon of Chaitra may fall after sunrise. As an example, on 19 March 2026 the astronomical model at the central reference station gives Amavasya at sunrise but Chaitra Shukla Pratipada at noon. The official <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2242470&amp;lang=1&amp;reg=3" target="_blank" rel="noopener noreferrer">PIB announcement</a> recognizes 19 March as the beginning of Samvatsar 2083. A festival day may follow rules that differ from a sunrise snapshot.</p><p>Some places or publications use different year starts, dawn definitions, ayanamsa or special observance rules. Borderline tithi and rare omitted or near-transition months may differ from the calculator's estimate. Check a local published Panchang for vrat, marriage muhurat, religious ceremonies or precise historical records. The tool does not calculate a complete Panchang: Nakshatra, Yoga and Karana are not supplied. It does not support a direct reverse conversion, because a requested tithi may be repeated or absent at sunrise.</p><p>India's official national calendar is a different solar system. See the <a href="/tools/calendars/saka-calendar-date-converter/">Saka calendar converter</a> for those fixed civil date rules.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(graph)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+import {convertHinduDate} from '../../../lib/hindu-calendar.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('hindu-'+id) as T;
+const form=get<HTMLFormElement>('form'),date=get<HTMLInputElement>('date'),location=get<HTMLSelectElement>('location'),convention=get<HTMLSelectElement>('convention'),reference=get<HTMLSelectElement>('reference'),time=get<HTMLInputElement>('time'),error=get('error'),copy=get<HTMLButtonElement>('copy'),copyStatus=get('copy-status'),warning=get('warning'),context=get('context');
+const fields=['vikram','month','tithi','paksha','weekday','sunrise','observed','tithi-end','amanta'];
+const pdf=get<HTMLButtonElement>('pdf');
+let pdfRows:[string,string][]=[],pdfNotes:string[]=[];
+let copyText='',version=0;
+function reset(){version++;fields.forEach(id=>get(id).textContent='');error.textContent='';warning.textContent='';context.textContent='';copyStatus.textContent='';copyText='';copy.disabled=true;pdf.disabled=true;pdfRows=[];pdfNotes=[];}
+function updateReference(){const clock=reference.value==='clock';get('time-wrap').hidden=!clock;time.disabled=!clock;}
+form.addEventListener('input',reset);form.addEventListener('change',()=>{reset();updateReference();});
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date.value))throw Error('Enter a Gregorian date between 1900 and 2100.');
+ if(reference.value==='clock'&&!time.value)throw Error('Enter a valid IST time.');
+ const [year,month,day]=date.value.split('-');const result=convertHinduDate({year,month,day,location:location.value,convention:convention.value,time:reference.value==='clock'?time.value:''});
+ const values=[String(result.vikramYear),result.month,result.tithi+' ('+result.tithiNumber+')',result.paksha,result.weekday,result.sunrise,result.observedAt+' · '+result.reference,result.tithiEnd,result.amantaMonth];
+ fields.forEach((id,i)=>get(id).textContent=values[i]);
+ context.textContent=result.date+' · '+result.location+' · '+(result.convention==='purnimanta'?'Purnimanta':'Amanta')+' · astronomical estimate';
+ warning.textContent=result.warnings.join(' ');
+ copyText=['Estimated Hindu lunar date: '+context.textContent,...['Vikram Samvat: ','Month: ','Tithi: ','Paksha: ','Weekday: ','Sunrise: ','Reference: ','Tithi end (estimated): ','Amanta month: '].map((l,i)=>l+values[i]),...result.warnings].join('\n');copy.disabled=false;pdfRows=[['Gregorian date',result.date],['Location',result.location],['Convention',result.convention==='purnimanta'?'Purnimanta':'Amanta'],['Vikram Samvat year',values[0]],['Hindu lunar month',values[1]],['Tithi',values[2]],['Paksha',values[3]],['Weekday',values[4]],['Sunrise (estimated)',values[5]],['Reference time',values[6]],['Tithi end (estimated)',values[7]],['Amanta month',values[8]]];pdfNotes=['Astronomical estimate only. Chaitra-start Vikram Samvat. Not for festival scheduling or muhurat. Confirm with local Panchang.',...result.warnings];pdf.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Unable to calculate the selected date.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateReference();reset();date.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const token=version;try{await copyWithFeedback(copyText);if(token===version)copyStatus.textContent='Results copied.';}catch{if(token===version)copyStatus.textContent='Clipboard unavailable. Select the output text to copy manually.';}});
+pdf.addEventListener('click',async()=>{if(!pdfRows.length||pdf.disabled)return;const token=version,rows=pdfRows,notes=pdfNotes;pdf.disabled=true;try{await downloadCalendarPdf({title:'Hindu Calendar Date Converter',filename:'hindu-calendar-result.pdf',rows,notes});if(token===version)copyStatus.textContent='PDF download started.';}catch(e){if(token===version)copyStatus.textContent=e instanceof Error?e.message:'Unable to create PDF.';}finally{if(token===version)pdf.disabled=false;}});
+updateReference();reset();
+</script>
+<style>
+.hindu-page [hidden]{display:none!important}.hindu-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.hindu-settings .roman-field{min-width:0}.hindu-settings select,.hindu-settings input{width:100%;min-width:0;min-height:48px;max-width:100%;padding:9px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:1rem}.hindu-results{margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--bg);border-radius:14px}.hindu-result-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.hindu-result-head h3{margin:0;font-size:1.1rem}.hindu-result-head .note{margin:0}.hindu-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hindu-card{min-width:0;padding:12px;border:1px solid var(--line);background:var(--surface);border-radius:10px}.hindu-card span{display:block;color:var(--muted);font-weight:650;font-size:.82rem;line-height:1.35}.hindu-card output{display:block;margin-top:8px;min-height:32px;font-size:clamp(.97rem,2.2vw,1.25rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.hindu-results .note:empty,.hindu-warning:empty{display:none}.hindu-warning{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem;color:var(--ink);line-height:1.45}.hindu-page .roman-table-wrap td,.hindu-page .roman-table-wrap th{overflow-wrap:anywhere}@media(max-width:700px){.hindu-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hindu-card{padding:10px}.hindu-results{padding:10px}}@media(max-width:520px){.hindu-settings{grid-template-columns:1fr;gap:10px}}@media(max-width:340px){.hindu-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

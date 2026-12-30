@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {formatTime} from '../../../lib/military-time.mjs';
+const path='/tools/date-time/military-time-converter/';
+const title='Military Time Converter | 12-Hour to 24-Hour Clock';
+const description='Convert 12-hour AM/PM time to 24-hour or military HHMM format and back. Includes a complete hour chart, noon and midnight rules, and worked examples.';
+const chart=Array.from({length:12},(_,h)=>[formatTime(h,0),formatTime(h+12,0)]);
+const faqs=[
+ {q:'How do I convert military time to regular time?',a:'Enter four digits or a 24-hour time with a colon. Hours 01 to 11 are AM; hour 00 becomes 12 AM; hour 12 stays 12 PM; for hours 13 to 23, subtract 12 and select PM. Minutes do not change.'},
+ {q:'What is 12 AM in military time?',a:'The clock convention maps 12:00 AM to 0000 (00:00), the beginning of a day. For dates or schedules, write midnight with the date to make the boundary unambiguous.'},
+ {q:'What is 12 PM in military time?',a:'12:00 PM is noon: 1200 in military time and 12:00 on a 24-hour clock.'},
+ {q:'Are 2400 and 0000 the same time?',a:'They refer to midnight at opposite ends of a dated day. This date-free converter uses 0000 for the start of a day and rejects 2400 or 24:00 rather than silently moving a date forward.'},
+ {q:'Does converting to military time change my time zone?',a:'No. This converter rewrites the same clock time. It neither changes time zones nor assumes that a military-format time is UTC. It works at minute precision without receiving your location.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Military Time Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Military time converter',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page military-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Military time converter</span></nav>
+<header class="roman-intro"><span class="eyebrow">12-hour &amp; 24-hour clock</span><h1>Military time converter</h1><p class="lede">Convert an AM or PM time to the 24-hour clock and four-digit military time, or read a time such as 1745 in regular twelve-hour notation.</p></header>
+<section class="roman-tool" aria-labelledby="military-heading">
+<div class="roman-tool-head"><div><h2 id="military-heading">Convert time formats</h2><p>Choose a format, enter a time, then click Convert.</p></div><span class="tag live-tag">Free / browser-based</span></div>
+<form id="military-form" novalidate>
+<div class="military-field"><label for="military-mode">Convert from</label><select id="military-mode"><option value="12">12-hour clock (AM/PM)</option><option value="24">24-hour clock or military time</option></select></div>
+<div class="military-input-grid" id="military-12-fields">
+<div class="military-field"><label for="military-time12">Time (H:MM)</label><input id="military-time12" type="text" maxlength="5" autocomplete="off" placeholder="e.g. 8:30" aria-describedby="military-hint"/></div>
+<div class="military-field"><label for="military-period">AM or PM</label><select id="military-period"><option value="">Select AM or PM</option><option value="AM">AM</option><option value="PM">PM</option></select></div>
+</div>
+<div class="military-field" id="military-24-fields" hidden><label for="military-time24">24-hour or military time</label><input id="military-time24" type="text" maxlength="5" autocomplete="off" placeholder="e.g. 17:45 or 1745" aria-describedby="military-hint"/></div>
+<p class="note" id="military-hint">Enter hours 1 to 12, minutes 00 to 59, and choose AM or PM.</p>
+<p class="roman-error" id="military-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" class="secondary" id="military-clear">Clear</button><button type="button" class="secondary copy-button" id="military-copy" disabled>Copy results</button></div>
+<div class="military-results" aria-live="polite"><h3>Equivalent clock times</h3><div class="military-result-grid">
+<div class="military-card"><span>12-hour time</span><output id="military-result-12"></output></div>
+<div class="military-card"><span>24-hour clock</span><output id="military-result-24"></output></div>
+<div class="military-card"><span>Military time (HHMM)</span><output id="military-result-military"></output></div>
+</div></div>
+<p class="note"><strong>Scope:</strong> Minute precision, same time of day. 00:00 is the start of a day; 24:00 and 2400 are not accepted. No time-zone or date conversion.</p>
+</form><noscript><p>Enable JavaScript to convert times. The reference chart below remains available.</p></noscript>
+<div class="roman-tool-foot"><span>Both directions</span><span>No location required</span><span>Minute precision</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#chart">Military time chart</a><a href="#noon-midnight">Noon and midnight</a><a href="#schedules">Reading schedules</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert 12-hour time to 24-hour time</h2><p>The 24-hour clock numbers hours from 00 to 23, so the morning and evening do not need an AM or PM label. Military time usually writes the same hours and minutes as four digits without a colon. 7:05 PM and 19:05 are the same time; the corresponding four-digit value is 1905.</p>
+<ol class="roman-steps"><li>For 1:00 AM through 11:59 AM, keep the hour, adding a leading zero where needed.</li><li>For 12:00 AM through 12:59 AM, replace 12 with 00 and keep the minutes.</li><li>For 12:00 PM through 12:59 PM, retain hour 12.</li><li>For 1:00 PM through 11:59 PM, add 12 to the hour. Keep the minutes unchanged.</li></ol>
+<p>To convert military time back to regular time, separate the last two digits as minutes and apply the reverse rule. For instance, 0640 is 6:40 AM; 2235 is 10:35 PM. Both examples can be entered in the converter without punctuation.</p></section>
+<section id="chart"><h2>Military time conversion chart</h2><p>The chart covers all 24 whole hours. For any time between them, retain the minute value: 14:20 corresponds to 2:20 PM and military 1420. The leading zero in morning values such as 0700 helps keep the military notation at four digits.</p>
+<div class="military-chart">
+{[0,1].map(column=><div class="roman-table-wrap"><table><caption>{column===0?'AM hours':'PM hours'}</caption><thead><tr><th scope="col">12-hour</th><th scope="col">24-hour</th><th scope="col">Military</th></tr></thead><tbody>{chart.map(row=><tr><td>{row[column].civilian}</td><td>{row[column].clock24}</td><td><strong>{row[column].military}</strong></td></tr>)}</tbody></table></div>)}
+</div><p>The same conversion principle appears in the <a href="https://training.nwcg.gov/dl/s248/s-248-ho-military-time-conversion.pdf" target="_blank" rel="noopener noreferrer">National Wildfire Coordinating Group's 24-hour clock reference</a>.</p></section>
+<section id="noon-midnight"><h2>12 AM, 12 PM and midnight</h2><p>The two hours most likely to cause a mistake are the ones labeled 12. On a digital clock convention, 12:00 AM corresponds to 00:00 and 12:00 PM corresponds to 12:00. That also means 12:30 AM is 0030, while 12:30 PM is 1230.</p><p><strong>Midnight needs a date in schedules.</strong> 00:00 refers to the beginning of the stated day. Some dated timekeeping systems permit 24:00 or 2400 for the end of a day. The <a href="https://www.nist.gov/pml/time-and-frequency-division/times-day-faqs" target="_blank" rel="noopener noreferrer">NIST time-of-day guidance</a> explains why exact noon and midnight labels can be ambiguous. This converter is deliberately date-free and does not accept 24:00, since it cannot determine which date should change. A deadline written as midnight Friday is clearer when it includes both the date and whether midnight means the start or end of that date.</p></section>
+<section id="schedules"><h2>Reading 24-hour timetables without mixing up time zones</h2><p>A train listing that shows 06:15 is a morning departure. One showing 18:15 departs at 6:15 PM. A shift roster listing 1900 means 7:00 PM. Stating the format consistently makes it easier to compare these entries, especially when a schedule includes early mornings and late evenings.</p><p>The converter changes notation, not location. 1730 in London and 1730 in Delhi have the same local clock reading but may refer to different moments. Do not assume a value is UTC or a specific local time unless the source identifies its time zone. If you are matching events on a particular day, use the <a href="/tools/date-time/">date and time tools</a> for the relevant calculation; the military-time converter does not calculate elapsed time, work hours, or overnight durations.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {from12Hour,from24Hour} from '../../../lib/military-time.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('military-'+id) as T;
+const form=get<HTMLFormElement>('form'),mode=get<HTMLSelectElement>('mode'),time12=get<HTMLInputElement>('time12'),time24=get<HTMLInputElement>('time24'),period=get<HTMLSelectElement>('period'),hint=get('hint'),error=get('error'),copy=get<HTMLButtonElement>('copy');
+const ids=['12','24','military'];let copyText='';
+function invalidate(){ids.forEach(id=>get('result-'+id).textContent='');error.textContent='';copyText='';copy.disabled=true;}
+function updateMode(){const use12=mode.value==='12';get('12-fields').hidden=!use12;get('24-fields').hidden=use12;hint.textContent=use12?'Enter hours 1 to 12, minutes 00 to 59, and choose AM or PM.':'Enter HH:MM or HHMM (four digits), from 00:00 to 23:59.';invalidate();}
+for(const el of [time12,time24,period]){el.addEventListener('input',invalidate);el.addEventListener('change',invalidate);}
+mode.addEventListener('change',()=>{time12.value='';time24.value='';period.value='';updateMode();});
+form.addEventListener('submit',e=>{e.preventDefault();invalidate();try{
+ const r=mode.value==='12'?from12Hour(time12.value,period.value):from24Hour(time24.value);
+ const rows=[['12-hour time',r.civilian],['24-hour clock',r.clock24],['Military time',r.military]];
+ ids.forEach((id,i)=>get('result-'+id).textContent=rows[i][1]);copyText=rows.map(([label,value])=>label+': '+value).join('\n');copy.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid time.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateMode();time12.focus();});
+copy.addEventListener('click',async()=>{if(copyText)try{await copyWithFeedback(copyText);}catch{/* shared feedback reports failure */}});
+updateMode();
+</script>
+<style>
+.military-field{display:grid;gap:6px;margin-bottom:12px;min-width:0}.military-field[hidden],.military-input-grid[hidden]{display:none}.military-field label{font-weight:700}.military-field input,.military-field select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem}.military-input-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.military-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.military-results h3{font-size:1.12rem;margin:0 0 12px}.military-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.military-card{padding:14px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--surface)}.military-card span{display:block;font-size:.84rem;font-weight:650;color:var(--muted)}.military-card output{display:block;font-weight:750;color:var(--accent);font-size:clamp(1.15rem,2.5vw,1.65rem);margin-top:7px;min-height:34px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.military-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.military-chart .roman-table-wrap{margin:0;min-width:0}.military-chart table{min-width:0;width:100%;font-variant-numeric:tabular-nums}.military-chart th,.military-chart td{padding:8px;white-space:nowrap;font-size:.88rem}
+@media(max-width:700px){.military-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.military-results{padding:10px}.military-card{padding:10px}.military-chart{grid-template-columns:1fr}}
+@media(max-width:360px){.military-input-grid,.military-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>
+

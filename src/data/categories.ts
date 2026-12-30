@@ -28,7 +28,7 @@ export const categories = [
     "tools": [
       {
         "name": "Roman Numeral Converter",
-        "desc": "Convert integers 1–3,999 to Roman numerals and back.",
+        "desc": "Convert integers 1–1,000,000 to Roman numerals and back, with overlines above 3,999.",
         "href": "/tools/roman-numerals/roman-numeral-converter/"
       },
       {
@@ -57,8 +57,8 @@ export const categories = [
     "id": "calendars",
     "title": "Date & calendar converters",
     "icon": "06/12",
-    "tag": "Guide · tools planned",
-    "summary": "Distinguish calendar dates, day counts and regional calendars before converting.",
+    "tag": "6 working tools",
+    "summary": "Convert dates between Gregorian, Julian, Saka, Hindu, Hebrew, Hijri and Nepali calendar systems, with stated conventions and result PDFs.",
     "example": "2026-12-30",
     "intro": "A date converter needs to know two things: the calendar you started with and the calendar you want to use. Changing 30/12/2026 to 2026-12-30 is a formatting change, not a calendar conversion. The Gregorian, Julian, Hebrew, Hijri and Nepali Bikram Sambat calendars use different rules.",
     "examples": [
@@ -82,19 +82,33 @@ export const categories = [
     "tools": [
       {
         "name": "Gregorian / Julian Date Converter",
-        "desc": "Distinguish calendar conversion from Julian day numbers."
+        "desc": "Convert Gregorian and Julian calendar dates in both directions, with Julian day numbers and weekday results.",
+        "href": "/tools/calendars/gregorian-julian-date-converter/"
+      },
+      {
+        "name": "Indian National Saka Calendar Converter",
+        "desc": "Convert between Gregorian dates and India's fixed civil Saka calendar, with named months and leap-year validation.",
+        "href": "/tools/calendars/saka-calendar-date-converter/"
+      },
+      {
+        "name": "Hindu Calendar Date Converter",
+        "desc": "Find an estimated Vikram Samvat lunar date, tithi and paksha from a Gregorian date, with Purnimanta or Amanta and a selected Indian location.",
+        "href": "/tools/calendars/hindu-calendar-date-converter/"
       },
       {
         "name": "Hebrew Date Converter",
-        "desc": "Convert with stated assumptions about the calendar date."
+        "desc": "Convert Gregorian and fixed Hebrew calendar dates in both directions, with leap-month and sunset convention details.",
+        "href": "/tools/calendars/hebrew-date-converter/"
       },
       {
         "name": "Hijri to Gregorian Converter",
-        "desc": "State the calculation method and date-range limits."
+        "desc": "Convert Hijri and Gregorian dates both ways using the clearly labelled tabular civil Islamic calendar.",
+        "href": "/tools/calendars/hijri-gregorian-date-converter/"
       },
       {
         "name": "Nepali Date Converter (BS / AD)",
-        "desc": "Use verified Bikram Sambat date tables."
+        "desc": "Convert Nepali Bikram Sambat and Gregorian dates in both directions with a bounded BS 2000–2083 month-length dataset.",
+        "href": "/tools/calendars/nepali-date-converter/"
       }
     ]
   },
@@ -102,7 +116,7 @@ export const categories = [
     "id": "number-words",
     "title": "Numbers in words",
     "icon": "123",
-    "tag": "Guide · tools planned",
+    "tag": "4 working tools",
     "summary": "Write digits and monetary amounts in words, including lakh, crore, million and billion.",
     "example": "100,000 = one lakh",
     "intro": "Writing a number in words can prevent mistakes on cheques, invoices and forms. The grouping system matters: 100,000 is one hundred thousand in international English and one lakh in South Asian numbering. Both describe the same amount.",
@@ -127,19 +141,23 @@ export const categories = [
     "tools": [
       {
         "name": "Number to Words Converter",
-        "desc": "Spell out a whole number in a selected counting system."
+        "desc": "Spell whole numbers and decimals in Indian lakh/crore or international English, compare wording and copy.",
+        "href": "/tools/number-words/number-to-words-converter/"
       },
       {
         "name": "Words to Number Converter",
-        "desc": "Read written numbers back into digits."
+        "desc": "Read English number phrases, lakh/crore, million/billion and decimal words back into exact digits.",
+        "href": "/tools/number-words/words-to-number-converter/"
       },
       {
         "name": "Amount in Words",
-        "desc": "Format numeric currency amounts for documents."
+        "desc": "Write currency amounts with major and minor units for forms, invoices and cheque wording references.",
+        "href": "/tools/number-words/amount-in-words/"
       },
       {
         "name": "Million to Lakh / Crore Converter",
-        "desc": "Convert Indian and international number scales."
+        "desc": "Convert lakh, crore, million, billion and trillion precisely, with both digit groupings.",
+        "href": "/tools/number-words/million-to-lakh-crore-converter/"
       }
     ]
   },
@@ -147,8 +165,8 @@ export const categories = [
     "id": "number-systems",
     "title": "Number system converters",
     "icon": "1010",
-    "tag": "Guide · tools planned",
-    "summary": "Understand binary, decimal, hexadecimal and octal notation with place-value examples.",
+    "tag": "5 working tools",
+    "summary": "Convert binary, decimal, hexadecimal and octal values, or translate text to binary UTF-8 bytes.",
     "example": "1010₂ = 10₁₀",
     "intro": "A written number depends on its base. In base two, the digits are 0 and 1. In base sixteen, the letters A through F represent values 10 through 15. Converting changes the representation, not the numeric value.",
     "examples": [
@@ -172,18 +190,27 @@ export const categories = [
     "tools": [
       {
         "name": "Binary to Decimal Converter",
+          "href": "/tools/number-systems/binary-to-decimal-converter/",
         "desc": "Convert base-two and base-ten representations."
       },
       {
         "name": "Decimal to Hexadecimal Converter",
+          "href": "/tools/number-systems/decimal-to-hexadecimal-converter/",
         "desc": "Work with hexadecimal values and decimal numbers."
       },
       {
         "name": "Octal Converter",
+          "href": "/tools/number-systems/octal-converter/",
         "desc": "Convert base-eight representations."
       },
       {
-        "name": "Base Converter",
+        "name": "Binary Translator",
+          "href": "/tools/number-systems/binary-translator/",
+          "desc": "Translate text and binary; inspect ASCII, UTF-8, UTF-16, hexadecimal and Unicode code points."
+        },
+        {
+          "name": "Base Converter",
+          "href": "/tools/number-systems/base-converter/",
         "desc": "Select a source and destination base."
       }
     ]
@@ -192,8 +219,8 @@ export const categories = [
     "id": "date-time",
     "title": "Date & time tools",
     "icon": "12:00",
-    "tag": "Guide · tools planned",
-    "summary": "Understand date duration, business days, Unix timestamps and time zone conversions.",
+    "tag": "9 working tools",
+    "summary": "Calculate dates, durations, timesheets, clock formats, working days, time zones, Unix timestamps and ISO week numbers.",
     "example": "12:00 UTC = 17:30 IST",
     "intro": "A date and time can describe a local clock reading or an exact instant. A time zone converter needs a date as well as a place, because daylight saving rules can change the offset between cities. A date difference calculator also needs a clear choice about whether to include start and end days.",
     "examples": [
@@ -217,22 +244,47 @@ export const categories = [
     "tools": [
       {
         "name": "Date Difference Calculator",
+          "href": "/tools/date-time/date-difference-calculator/",
         "desc": "Count elapsed or inclusive calendar days."
       },
       {
-        "name": "Business Days Calculator",
+        "name": "Time Duration Calculator",
+          "href": "/tools/date-time/time-duration-calculator/",
+          "desc": "Find exact time between two clocks or dates, including overnight intervals and breaks."
+        },
+        {
+          "name": "Business Days Calculator",
+          "href": "/tools/date-time/business-days-calculator/",
         "desc": "Count workdays with explicit exclusions."
       },
       {
         "name": "Time Zone Converter",
+          "href": "/tools/date-time/time-zone-converter/",
         "desc": "Use a date, location and daylight saving rules."
       },
       {
         "name": "Unix Timestamp Converter",
+          "href": "/tools/date-time/unix-timestamp-converter/",
         "desc": "Convert between epoch values and date-time text."
       },
       {
-        "name": "Week Number Calculator",
+        "name": "Time Card Calculator",
+          "href": "/tools/date-time/time-card-calculator/",
+          "desc": "Add daily work times and breaks across weekly or biweekly timesheets."
+        },
+        {
+          "name": "Military Time Converter",
+          "href": "/tools/date-time/military-time-converter/",
+          "desc": "Convert AM/PM, 24-hour and four-digit military time with a reference chart."
+        },
+        {
+          "name": "Add or Subtract Date Calculator",
+          "href": "/tools/date-time/date-add-subtract-calculator/",
+          "desc": "Add or subtract calendar days, weeks, months or years and see the resulting date."
+        },
+        {
+          "name": "Week Number Calculator",
+          "href": "/tools/date-time/week-number-calculator/",
         "desc": "State the week-numbering convention."
       }
     ]

@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+const path='/tools/date-time/date-add-subtract-calculator/';
+const title='Date Calculator – Add or Subtract Days, Weeks, Months & Years';
+const description='Calculate the date a number of days, weeks, months or years before or after a starting date. Find the resulting date, weekday and actual calendar days.';
+const url=new URL(path,Astro.site).href;
+const faqs=[
+ {q:'How do I add days to a date?',a:'Enter the starting date, choose Add, type the number of days, select Days and click Calculate. The start date is day zero, so adding one day gives the following calendar date.'},
+ {q:'How do I subtract days or weeks from a date?',a:'Select Subtract and choose Days or Weeks. Enter a positive number, not a negative value. The calculator moves backward by the requested number of calendar days, with each week equal to seven days.'},
+ {q:'What happens if the target month has no matching day?',a:'The result uses the last valid day of the destination month. January 31 plus one month is February 28, or February 29 in a leap year. The calculator tells you when this adjustment occurs.'},
+ {q:'Are months treated as 30 days and years as 365 days?',a:'No. Month and year calculations retain the original day number if it exists in the destination month, otherwise they use the last valid day. The actual number of calendar days depends on the dates involved.'},
+ {q:'Can I use the date add calculator for business-day deadlines?',a:'This calculator includes every calendar day, including Saturdays, Sundays and holidays. Workday or statutory deadline rules may differ. Use a business days calculator and check the required rules for your particular deadline.'}
+];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Add or Subtract Date Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Add or Subtract Date Calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page adddate-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Add or subtract date</span></nav>
+<header class="roman-intro"><span class="eyebrow">Calendar date arithmetic</span><h1>Add or subtract date calculator</h1><p class="lede">Find a future or past date by adding or subtracting days, weeks, months or years. Check the resulting weekday and the actual number of calendar days moved, including weekends and leap days.</p></header>
+<section class="roman-tool" aria-labelledby="adddate-heading">
+<div class="roman-tool-head"><div><h2 id="adddate-heading">Calculate a future or past date</h2><p>Choose a starting date and one calendar unit, then click Calculate.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="adddate-form" novalidate>
+<div class="roman-field"><label for="adddate-date">Starting date</label><input id="adddate-date" type="date" min="0001-01-01" max="9999-12-31" aria-describedby="adddate-range adddate-error"/></div>
+<div class="adddate-fields">
+ <div class="adddate-field"><label for="adddate-operation">Operation</label><select id="adddate-operation"><option value="add">Add (+)</option><option value="subtract">Subtract (−)</option></select></div>
+ <div class="roman-field"><label for="adddate-amount">Number</label><input id="adddate-amount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="e.g. 30" aria-describedby="adddate-range adddate-error"/></div>
+ <div class="adddate-field"><label for="adddate-unit">Calendar unit</label><select id="adddate-unit"><option value="days">Days</option><option value="weeks">Weeks</option><option value="months">Months</option><option value="years">Years</option></select></div>
+</div>
+<p class="note" id="adddate-range">Years 0001–9999. Enter a positive whole number. Days include weekends and holidays; months and years use the last valid day if necessary.</p>
+<p class="roman-error" id="adddate-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Calculate</button><button type="button" id="adddate-clear" class="secondary">Clear</button><button type="button" id="adddate-copy" class="secondary copy-button" disabled>Copy results</button></div>
+<div class="adddate-results" aria-live="polite">
+ <div class="adddate-result-head"><h3>Result</h3><span class="note">Gregorian calendar</span></div>
+ <div class="adddate-result-grid">
+  <div class="adddate-result-card"><span>Resulting date (YYYY-MM-DD)</span><output id="adddate-result"></output></div>
+  <div class="adddate-result-card"><span>Day of the week</span><output id="adddate-weekday"></output></div>
+  <div class="adddate-result-card"><span>Calendar days moved</span><output id="adddate-days"></output></div>
+ </div>
+ <p class="note" id="adddate-rule"></p><p class="note" id="adddate-status" role="status"></p>
+</div>
+</form>
+<noscript><p>Enable JavaScript to calculate a new date. The examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Days, weeks, months or years</span><span>✓ Clear month-end adjustment</span><span>✓ No upload or time-zone dependence</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to add or subtract</a><a href="#days">Days and weeks</a><a href="#months">Months and years</a><a href="#examples">Worked examples</a><a href="#planning">Planning dates</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to add days to a date or subtract them</h2><ol class="roman-steps"><li>Choose the starting calendar date. For example, the date a subscription starts or a document is issued.</li><li>Select Add to move forward, or Subtract to move backward. Enter a positive whole number and choose days, weeks, months or years.</li><li>Click <strong>Calculate</strong> to see the new date, weekday and actual calendar days moved. The result also explains any month-end adjustment.</li></ol><p>This tool moves by one unit at a time rather than combining years, months and days in an ambiguous order. For a task with several offsets, apply each calculation in the order required and check whether any month-end adjustment changed the date.</p></section>
+<section id="days"><h2>Days and weeks from a starting date</h2><p>Adding calendar days is direct counting across ordinary Gregorian dates. The starting date is day zero. For example, one day after 31 December 2026 is 1 January 2027, even though the year has changed. Adding two weeks always moves 14 calendar days and returns the same weekday.</p><p>Subtracting days works in reverse. The date one day before 1 March 2024 is 29 February, because 2024 is a leap year. There is no time-of-day or daylight saving adjustment in this calculator: it compares calendar dates rather than elapsed clock hours.</p></section>
+<section id="months"><h2>Adding months and years when months have different lengths</h2><p>Adding a calendar month is not necessarily adding 30 days. First move to the destination month while retaining the original day of the month. If that day does not exist, move to the destination month's final day. January 31 plus one month lands on February 28 in a common year or February 29 in a leap year.</p><p>The same rule applies to year offsets. Adding one year to 29 February 2024 gives 28 February 2025. The Gregorian leap-year rule treats years divisible by four as leap years, except century years that are not divisible by 400.</p><p>One offset is applied directly, with at most one adjustment. January 31 plus two months is March 31, not March 28. Doing two separate one-month operations would first shorten the day to February 28, then move to March 28. This is the constrained date-arithmetic convention described in the <a href="https://tc39.es/proposal-temporal/docs/plaindate.html" target="_blank" rel="noopener noreferrer">Temporal PlainDate documentation</a>.</p></section>
+<section id="examples"><h2>Date addition and subtraction examples</h2><div class="roman-table-wrap"><table><caption>Calendar date arithmetic</caption><thead><tr><th scope="col">Start date</th><th scope="col">Calculation</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>2026-12-31</td><td>Add 1 day</td><td>2027-01-01</td></tr>
+<tr><td>2026-01-01</td><td>Add 2 weeks</td><td>2026-01-15</td></tr>
+<tr><td>2024-03-01</td><td>Subtract 1 day</td><td>2024-02-29</td></tr>
+<tr><td>2026-01-31</td><td>Add 1 month</td><td>2026-02-28</td></tr>
+<tr><td>2026-01-31</td><td>Add 2 months</td><td>2026-03-31</td></tr>
+<tr><td>2024-02-29</td><td>Add 1 year</td><td>2025-02-28</td></tr>
+<tr><td>2026-03-31</td><td>Subtract 1 month</td><td>2026-02-28</td></tr>
+</tbody></table></div><p>Compare the one-month and two-month examples to see why counting by calendar months differs from repeatedly adding a fixed number of days. When a destination date is shortened, the original day number is not silently carried forward in a later calculation.</p></section>
+<section id="planning"><h2>Using date calculations for planning</h2><p>A future-date calculation can help when a task is described as due a certain number of calendar days after another event. It is also useful for working backward, such as finding a date two weeks before a meeting.</p><p>Some official or contractual deadlines count the first day, skip holidays, or extend a deadline falling on a weekend. This tool includes all calendar days and treats the start as day zero. Always confirm the convention in the relevant document before relying on a calculated deadline; business days and public holidays are different rules.</p><p>The supported date range is 0001-01-01 through 9999-12-31, using Gregorian leap rules for all dates without applying a historical calendar changeover. Out-of-range results are rejected.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {calculateDateOffset} from '../../../lib/date-add-subtract.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('adddate-'+id) as T;
+const form=get<HTMLFormElement>('form'),date=get<HTMLInputElement>('date'),operation=get<HTMLSelectElement>('operation'),amount=get<HTMLInputElement>('amount'),unit=get<HTMLSelectElement>('unit'),copy=get<HTMLButtonElement>('copy'),error=get('error'),status=get('status');
+let copyText='',version=0;
+function reset(){version++;for(const id of ['result','weekday','days','rule','status','error'])get(id).textContent='';copyText='';copy.disabled=true;}
+form.addEventListener('input',reset);form.addEventListener('change',reset);
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=calculateDateOffset({date:date.value,operation:operation.value,amount:amount.value,unit:unit.value});
+ get('result').textContent=r.date;get('weekday').textContent=r.weekday;get('days').textContent=String(r.calendarDays);
+ const note=r.clamped?'The target month does not have day '+r.originalDay+'. Used its last valid day, '+r.resultDay+'.':unit.value==='months'||unit.value==='years'?'The original day of the month exists in the destination month; no adjustment needed.':'The starting date is day zero; all calendar days are included.';
+ get('rule').textContent=note;copyText='Start date: '+date.value+'\n'+(operation.value==='add'?'Add ':'Subtract ')+String(Number(amount.value))+' '+unit.value+'\nResult: '+r.date+' ('+r.weekday+')\nCalendar days moved: '+r.calendarDays+'\n'+note;copy.disabled=false;
+}catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date and positive whole number.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();date.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result text to copy manually.';}});
+reset();
+</script>
+<style>
+.adddate-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.adddate-field{display:grid;align-content:start;gap:6px;min-width:0}.adddate-field label{font-weight:700}.adddate-field select{width:100%;min-height:60px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem}.adddate-page .roman-field input{max-width:100%;min-height:60px;font-size:1.12rem}.adddate-page .roman-field input::placeholder{font-size:1rem}.adddate-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.adddate-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.adddate-result-head h3{margin:0;font-size:1.1rem}.adddate-result-head span{margin:0}.adddate-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.adddate-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.adddate-result-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.adddate-result-card output{display:block;min-height:30px;margin-top:8px;font-weight:750;font-size:clamp(1.03rem,2.25vw,1.3rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.adddate-results .note{margin:10px 0 0}.adddate-results .note:empty{display:none}.adddate-page .roman-table-wrap td,.adddate-page .roman-table-wrap th{overflow-wrap:anywhere}.adddate-page .roman-table-wrap table{table-layout:fixed}@media(max-width:650px){.adddate-fields{grid-template-columns:1fr;gap:10px}.adddate-page .roman-field input,.adddate-field select{min-height:54px}.adddate-results{padding:10px}.adddate-result-card{padding:10px}.adddate-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

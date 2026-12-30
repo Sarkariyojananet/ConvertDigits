@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {WEEKDAYS, DEFAULT_WORKDAYS, calculateBusinessDays} from '../../../lib/business-days.mjs';
+const path='/tools/date-time/business-days-calculator/';
+const title='Business Days Calculator | Count Working Days Between Dates';
+const description='Calculate business days between two dates. Choose your working week, include or exclude either date, and subtract your own holidays without double-counting.';
+const url=new URL(path,Astro.site).href;
+const faq=[
+ {q:'How do I calculate business days between two dates?',a:'Select the start and end dates, choose which dates to include, mark the weekdays you normally work, and enter any holidays or closures. The calculator subtracts non-working weekdays and entered holidays that fall on scheduled workdays.'},
+ {q:'Do Saturdays and Sundays count as business days?',a:'Not in the default Monday-to-Friday schedule. You can select Saturday for a six-day week or choose a different working pattern. The result follows your choices, not a universal weekend rule.'},
+ {q:'Is the start or end date included when calculating working days?',a:'By default both are included. Uncheck either inclusion option if your counting rule excludes that boundary. If both dates are the same, that day counts only when both options are checked and it is a working day rather than an entered holiday.'},
+ {q:'Does the calculator automatically exclude public holidays?',a:'No. Enter the dates your workplace observes, including any substitute or observed holidays. Public holiday schedules depend on location, employer and year, so the calculator does not assume a holiday calendar.'},
+ {q:'What happens when a holiday falls on a weekend?',a:'If that date is already a non-working day in the selected workweek, it does not reduce the result a second time. Duplicate holiday dates are counted once, and dates outside the counted range do not affect the total.'}
+];
+const examples=[
+ {start:'2027-01-04',end:'2027-01-08',label:'Monday–Friday, both dates included',workdays:DEFAULT_WORKDAYS,holidays:''},
+ {start:'2027-01-08',end:'2027-01-11',label:'Friday–Monday, standard workweek',workdays:DEFAULT_WORKDAYS,holidays:''},
+ {start:'2027-01-04',end:'2027-01-10',label:'Monday–Saturday workweek',workdays:[1,2,3,4,5,6],holidays:''},
+ {start:'2027-01-04',end:'2027-01-10',label:'Standard week; weekday closed on 6 January',workdays:DEFAULT_WORKDAYS,holidays:'2027-01-06'},
+ {start:'2027-01-04',end:'2027-01-10',label:'Standard week; 9 January already non-working',workdays:DEFAULT_WORKDAYS,holidays:'2027-01-09'}
+].map(x=>({...x,result:calculateBusinessDays(x)}));
+const days=[1,2,3,4,5,6,0];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Business Days Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Business Days Calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page business-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Business Days Calculator</span></nav>
+<header class="roman-intro"><span class="eyebrow">Working day count</span><h1>Business Days Calculator</h1><p class="lede">Count working days between two dates with your own workweek and holiday list. See how many calendar days, non-working weekdays and holidays make up the total.</p></header>
+<section class="roman-tool" aria-labelledby="business-heading">
+<div class="roman-tool-head"><div><h2 id="business-heading">Calculate working days</h2><p>Choose your dates, schedule and closures. Both boundary dates are included by default.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="business-form" novalidate aria-describedby="business-error">
+<div class="business-dates">
+ <div class="business-field"><label for="business-start">Start date</label><input id="business-start" type="date" min="0001-01-01" max="9999-12-31" required/></div>
+ <div class="business-field"><label for="business-end">End date</label><input id="business-end" type="date" min="0001-01-01" max="9999-12-31" required/></div>
+</div>
+<fieldset class="business-options"><legend>Which dates should count?</legend><div class="business-inclusions">
+ <label class="business-check"><input type="checkbox" id="business-include-start" checked/> Include start date</label>
+ <label class="business-check"><input type="checkbox" id="business-include-end" checked/> Include end date</label>
+</div></fieldset>
+<fieldset class="business-options"><legend>Working weekdays</legend>
+ <p class="note">Select the weekdays when your workplace is normally open.</p>
+ <div class="business-presets" aria-label="Workweek presets">
+  <button type="button" class="secondary" data-workweek="1,2,3,4,5">Mon–Fri</button><button type="button" class="secondary" data-workweek="1,2,3,4,5,6">Mon–Sat</button><button type="button" class="secondary" data-workweek="0,1,2,3,4">Sun–Thu</button>
+ </div>
+ <div class="business-weekdays">{days.map(d=><label class="business-day"><input name="business-day" type="checkbox" value={d} checked={DEFAULT_WORKDAYS.includes(d)}/><span>{WEEKDAYS[d]}</span></label>)}</div>
+</fieldset>
+<div class="business-field business-holidays">
+<label for="business-holidays">Holidays and closures (optional)</label>
+<textarea id="business-holidays" rows="3" maxlength="11000" placeholder="2027-01-01&#10;2027-01-26" aria-describedby="business-holiday-help"></textarea>
+<p class="note" id="business-holiday-help">Use YYYY-MM-DD, separated by line breaks, commas or spaces (up to 1,000 dates). No country-specific holidays are added automatically.</p>
+</div>
+<p class="note" id="business-range">Gregorian dates: years 0001–9999. Date-only counting is independent of time zones or daylight-saving changes.</p>
+<p class="roman-error" role="alert" id="business-error"></p>
+<div class="roman-actions"><button type="submit" id="business-calculate">Calculate</button><button type="button" id="business-clear" class="secondary">Clear</button><button type="button" id="business-copy" class="secondary copy-button" disabled>Copy results</button></div>
+<div class="business-result" aria-live="polite" hidden id="business-results">
+ <div class="business-result-main"><span>Business days</span><output id="business-result-days"></output><p id="business-summary" class="note"></p></div>
+ <div class="business-result-grid">
+  <div><span>Included calendar days</span><output id="business-result-total"></output></div>
+  <div><span>Non-working weekdays</span><output id="business-result-nonwork"></output></div>
+  <div><span>Holidays excluded</span><output id="business-result-holidays"></output></div>
+  <div><span>Scheduled days before holidays</span><output id="business-result-scheduled"></output></div>
+ </div>
+ <p class="note" id="business-holiday-note"></p>
+</div>
+<p role="status" class="note" id="business-status"></p>
+</form>
+<noscript><p>Enable JavaScript to calculate working days; the worked examples below remain available.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Custom workweek</span><span>✓ Manual holiday dates</span><span>✓ No date uploads</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#use">How to calculate business days</a><a href="#rules">Counting dates and weekdays</a><a href="#holidays">Holidays &amp; closures</a><a href="#examples">Worked examples</a><a href="#planning">Planning work and deadlines</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="use"><h2>How to calculate business days between two dates</h2><p>A business day is a day that counts under your chosen work schedule. A standard five-day week usually runs from Monday through Friday, but an office with Saturday hours or a different weekend needs a different count. This working days calculator lets you use the actual weekdays rather than assume every office follows the same schedule.</p><ol class="roman-steps"><li>Enter the first and last calendar dates.</li><li>Decide whether to include the start and end dates.</li><li>Select the weekdays normally worked and enter applicable holiday dates.</li><li>Click <strong>Calculate</strong> to see working days and the separate reasons dates were excluded.</li></ol><p>For a quick example, Monday 4 January through Friday 8 January 2027 contains five calendar days. With both dates included and no closures, all five are business days.</p></section>
+<section id="rules"><h2>Count calendar days, then apply your workweek</h2><p>The simplest way to count business days is to establish the dates you want included, then count just the days of the chosen week. Seven consecutive dates contain one of each weekday, so a standard week always contributes five scheduled workdays. Any leftover dates are checked individually against the work schedule.</p><p>Suppose a work period begins on Friday 8 January 2027 and ends on Monday 11 January. Including both dates produces four calendar days: Friday, Saturday, Sunday and Monday. With Saturday and Sunday closed, that leaves two business days. Excluding the Friday start leaves one business day instead.</p><p>For this calculation, a date is treated as a Gregorian calendar day, not a twenty-four-hour interval between times. February 29 exists in leap years, following the rules explained by the <a href="https://aa.usno.navy.mil/faq/leap_years" target="_blank" rel="noopener noreferrer">U.S. Naval Observatory</a>. The calculator extends those modern rules backwards and does not account for historical local adoption of the Gregorian calendar.</p></section>
+<section id="holidays"><h2>Business day calculation with holidays and custom weekends</h2><p>Start with the workweek count and subtract only those listed holidays that fall on scheduled workdays inside the selected range. For example, a Monday-to-Friday week has five scheduled working days. If Wednesday is a specified closure, it becomes four business days. If an additional closure falls on Saturday, the answer stays at four because Saturday was already excluded.</p><p>This distinction also matters for observed public holidays. A holiday listed on Sunday and its observed closure on Monday are two calendar dates. If your office closes on Monday, enter that Monday date. The calculator does not move holidays, look up regional calendars, or add national holidays automatically.</p><p>Repeated holiday dates are removed, and dates outside the included range are ignored for counting. If your workplace operates six days per week, select Monday through Saturday. For a Friday–Saturday weekend, choose Sunday through Thursday; for a rotating shift pattern outside a regular weekly schedule, this tool is not suitable unless you can express all additional closures in the holiday list.</p></section>
+<section id="examples"><h2>Working days calculator: reference examples</h2><p>Each example includes the start and end dates. The results below use the same calculation as the interactive tool.</p>
+<div class="roman-table-wrap"><table><caption>Calendar days and working days</caption><thead><tr><th scope="col">Dates (inclusive)</th><th scope="col">Schedule or holiday</th><th scope="col">Calendar days</th><th scope="col">Business days</th></tr></thead><tbody>{examples.map(e=><tr><td>{e.start} to {e.end}</td><td>{e.label}</td><td>{e.result.total}</td><td>{e.result.businessDays}</td></tr>)}</tbody></table></div>
+<p>The count of holidays excluded is not the number of holidays you entered. It is the number of distinct holiday dates that otherwise would have counted as business days.</p></section>
+<section id="planning"><h2>When to use a business working days calculator</h2><p>If you are estimating the available time for a project, a delivery window or a period of leave, counting every date may overstate the number of actual working days. The business-day total tells you the number of potentially available dates under the schedule; it does not assume a particular number of work hours on each day.</p><p>For example, an employee working four ten-hour days and one working five eight-hour days each have forty scheduled hours in a complete week, but their business-day counts differ. Count days first and apply the correct hours separately if an hourly total is needed.</p><p>Do not treat the calculated date count as a guaranteed statutory, banking, court or contractual deadline. Rules may define business days by a specific jurisdiction, exclude the day of notice, or use an observed holiday schedule. Confirm those rules and enter the appropriate dates and working week before relying on the result.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+import {calculateBusinessDays,WEEKDAYS} from '../../../lib/business-days.mjs';
+const get=<T extends HTMLElement=HTMLElement>(suffix:string)=>document.getElementById('business-'+suffix) as T;
+const form=get<HTMLFormElement>('form'), start=get<HTMLInputElement>('start'), end=get<HTMLInputElement>('end'), holidays=get<HTMLTextAreaElement>('holidays'), copy=get<HTMLButtonElement>('copy');
+const includeStart=get<HTMLInputElement>('include-start'), includeEnd=get<HTMLInputElement>('include-end');
+const dayInputs=Array.from(form.querySelectorAll<HTMLInputElement>('input[name="business-day"]'));
+const results=get('results'), status=get('status');
+let version=0, copyText='';
+function reset(){
+ version++; copyText=''; copy.disabled=true; results.hidden=true;
+ for(const key of ['result-days','result-total','result-nonwork','result-holidays','result-scheduled','summary','holiday-note','error','status'])get(key).textContent='';
+}
+form.addEventListener('input',reset);
+form.addEventListener('change',reset);
+for(const button of form.querySelectorAll<HTMLButtonElement>('[data-workweek]')){
+ button.addEventListener('click',()=>{const selected=(button.dataset.workweek||'').split(',');for(const input of dayInputs)input.checked=selected.includes(input.value);reset();});
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  if(!start.value||!end.value)throw new Error('Enter both start and end dates.');
+  const workdays=dayInputs.filter(x=>x.checked).map(x=>Number(x.value));
+  const result=calculateBusinessDays({start:start.value,end:end.value,includeStart:includeStart.checked,includeEnd:includeEnd.checked,workdays,holidays:holidays.value});
+  get('result-days').textContent=String(result.businessDays);
+  get('result-total').textContent=String(result.total);
+  get('result-nonwork').textContent=String(result.nonWorkingDays);
+  get('result-holidays').textContent=String(result.holidaysExcluded);
+  get('result-scheduled').textContent=String(result.scheduled);
+  const boundary='Start '+(includeStart.checked?'included':'excluded')+' · End '+(includeEnd.checked?'included':'excluded');
+  const summary=result.startWeekday+' '+start.value+' to '+result.endWeekday+' '+end.value+' · '+boundary;
+  get('summary').textContent=summary;
+  const note=result.uniqueHolidays+' unique holiday date(s) entered; '+result.holidaysExcluded+' removed from scheduled workdays, '+result.nonworkHolidays+' already non-working, '+result.outsideHolidays+' outside the included range.';
+  get('holiday-note').textContent=note;
+  results.hidden=false;
+  copyText=[summary,'Working weekdays: '+workdays.map(d=>WEEKDAYS[d]).join(', '),'Business days: '+result.businessDays,'Included calendar days: '+result.total,'Non-working weekdays: '+result.nonWorkingDays,'Holidays excluded: '+result.holidaysExcluded,'Scheduled days before holidays: '+result.scheduled,note].join('\n');
+  copy.disabled=false;
+ }catch(error){get('error').textContent=error instanceof Error?error.message:'Check the dates and workplace schedule.';}
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();reset();start.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result and copy manually.';}});
+reset();
+</script>
+<style>
+.business-dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+.business-field{min-width:0}.business-field label{display:block;font-weight:700;margin-bottom:6px}
+.business-field input,.business-field textarea{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:56px;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--bg);color:var(--ink);font:inherit;color-scheme:light dark}.business-field textarea{resize:vertical;min-height:100px;line-height:1.5}
+.business-options{border:1px solid var(--line);padding:12px 14px;margin:16px 0;border-radius:11px;min-width:0}.business-options legend{font-weight:700;padding:0 5px}.business-options .note{margin:0 0 8px}.business-inclusions,.business-presets{display:flex;flex-wrap:wrap;gap:10px}
+.business-check,.business-day{display:flex;align-items:center;gap:8px;cursor:pointer;line-height:1.4}.business-check input,.business-day input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.business-presets button{min-height:36px;padding:6px 10px;font-size:.84rem}
+.business-weekdays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:11px}
+.business-day{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 8px;min-width:0;overflow-wrap:anywhere;font-size:.88rem}.business-day span{min-width:0}
+.business-holidays{margin:17px 0 10px}.business-holidays .note{margin:6px 0 0}.business-page .roman-error:empty,.business-page #business-status:empty{display:none}
+.business-result{margin:16px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px}.business-result[hidden]{display:none}
+.business-result-main{border-bottom:1px solid var(--line);padding:5px 0 12px;min-width:0}.business-result-main span,.business-result-grid span{display:block;font-size:.85rem;font-weight:700;color:var(--muted)}
+.business-result-main output{display:block;font-weight:800;font-size:clamp(2rem,6vw,3.2rem);color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.business-result-main .note{margin:5px 0 0}
+.business-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.business-result-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+.business-result-grid output{display:block;font-size:1.25rem;font-weight:750;color:var(--ink);overflow-wrap:anywhere;margin-top:4px}
+.business-page .roman-table-wrap td,.business-page .roman-table-wrap th{overflow-wrap:anywhere;vertical-align:top}
+.business-page .roman-table-wrap table{table-layout:fixed}
+@media(max-width:650px){.business-dates{grid-template-columns:1fr;gap:10px}.business-weekdays{grid-template-columns:repeat(2,minmax(0,1fr))}.business-options{padding:10px}.business-result{padding:11px}.business-page .roman-table-wrap th,.business-page .roman-table-wrap td{font-size:.76rem;padding:8px 5px}.business-day{font-size:.8rem}}
+@media(max-width:350px){.business-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

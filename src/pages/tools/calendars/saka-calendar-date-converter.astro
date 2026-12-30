@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {GREGORIAN_MONTHS,SAKA_MONTHS,convertSakaDate,MIN_SAKA_YEAR,MAX_SAKA_YEAR,MIN_GREGORIAN_YEAR,MAX_GREGORIAN_YEAR} from '../../../lib/saka-calendar.mjs';
+const path='/tools/calendars/saka-calendar-date-converter/';
+const title='Indian National Saka Calendar Date Converter | Gregorian to Saka';
+const description='Convert Gregorian dates to Indian National Saka calendar dates and back from 1957 onward. Includes Chaitra leap years, month names, weekday and worked examples.';
+const monthStarts=['22 March (21 March in a leap year)','21 April','22 May','22 June','23 July','23 August','23 September','23 October','22 November','22 December','21 January (following year)','20 February (following year)'];
+const samples=[[1957,3,22],[2024,3,21],[2024,4,20],[2026,3,22],[2026,12,30],[2027,3,21]].map(([year,month,day])=>convertSakaDate({source:'gregorian',year,month,day}));
+const faqs=[
+{q:'Can I save my Saka calendar conversion as a PDF?',a:'Yes. After converting, choose Download PDF to save the Gregorian and national Saka dates, weekday, Saka year information and JDN. The document is generated in your browser.'},
+{q:'What is the Indian National Saka calendar?',a:'It is India’s reformed civil solar calendar, adopted on 22 March 1957. It uses Saka Era year numbering, a twelve-month year and fixed Gregorian correspondences. It is not the traditional lunar Panchang.'},
+{q:'How do I convert a Gregorian date to Saka?',a:'Select Gregorian calendar, enter day, month and year, and press Convert. The result gives the corresponding Saka date with its month name, weekday and day within the Saka year.'},
+{q:'Can I convert Saka dates back to Gregorian?',a:'Yes. Select Indian National Saka calendar, choose the Saka month and enter the day and year. The converter validates that month’s length and shows the equivalent Gregorian date.'},
+{q:'When does Chaitra 1 start?',a:'In the national civil calendar, Chaitra 1 corresponds to 22 March in most Gregorian years and 21 March in Gregorian leap years. The rest of the month starts are fixed.'},
+{q:'How are leap years determined in the Saka calendar?',a:'Add 78 to the Saka year, then apply Gregorian leap-year rules. A year divisible by four is a leap year except century years not divisible by 400. Chaitra has 31 days in a leap year rather than 30.'},
+{q:'Is Saka the same as Vikram Samvat or a Hindu tithi?',a:'No. The national Saka civil calendar follows a fixed solar rule. Traditional lunisolar calendars such as Vikram Samvat can use lunar months, tithi, Paksha, intercalary months and regional conventions. This tool does not compute those.'},
+{q:'Which date range is supported?',a:'The range begins on the calendar’s official adoption date, 22 March 1957 (1 Chaitra 1879 Saka), and ends on 31 December 9999 (10 Pausha 9921 Saka). Dates outside this range are rejected, including pre-adoption Saka dates.'},
+{q:'Does the tool need my location, time zone or the internet?',a:'No. The tool converts civil calendar dates with fixed arithmetic in the browser. It does not calculate astronomical positions or the timing of a festival at a particular location.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+{'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+{'@type':'WebApplication','@id':url+'#tool',name:'Indian National Saka Calendar Date Converter',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & calendar converters',item:'https://convertdigits.com/tools/calendars/'},{'@type':'ListItem',position:3,name:'Saka Calendar Date Converter',item:url}]},
+{'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page saka-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/calendars/">Date &amp; calendar converters</a> / <span aria-current="page">Saka calendar</span></nav>
+<header class="roman-intro"><span class="eyebrow">Indian civil calendar</span><h1>Indian National Saka calendar date converter</h1><p class="lede">Convert a date between the Gregorian calendar and India’s national Saka calendar. See the equivalent date, month name, weekday and leap-year information using the civil calendar’s fixed rules.</p></header>
+<section class="roman-tool" aria-labelledby="saka-heading">
+<div class="roman-tool-head"><div><h2 id="saka-heading">Convert Gregorian and Saka dates</h2><p>Choose a calendar, enter a valid date, then select Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+<form id="saka-form" novalidate>
+<div class="saka-source"><label for="saka-source">Convert from</label><select id="saka-source"><option value="gregorian">Gregorian calendar date</option><option value="saka">Indian National Saka calendar date</option></select></div>
+<div class="saka-date-fields">
+<div class="roman-field"><label for="saka-day">Day</label><input id="saka-day" type="text" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="DD"/></div>
+<div class="roman-field"><label for="saka-month">Month</label><select id="saka-month"><option value="">Select month</option>{GREGORIAN_MONTHS.map((name,i)=><option value={i+1}>{name}</option>)}</select></div>
+<div class="roman-field"><label for="saka-year" id="saka-year-label">Year (CE)</label><input id="saka-year" type="text" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="YYYY"/></div>
+</div>
+<p id="saka-range" class="note">Enter a Gregorian date from 22 March 1957 through 31 December 9999.</p>
+<p id="saka-error" class="roman-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Convert</button><button type="button" id="saka-clear" class="secondary">Clear</button><button type="button" id="saka-copy" class="secondary copy-button" disabled>Copy results</button><button type="button" id="saka-pdf" class="secondary" disabled>Download PDF</button></div>
+<div class="saka-results" aria-live="polite">
+<div class="saka-head"><h3>Equivalent dates</h3><span class="note">Same civil day</span></div>
+<div class="saka-result-grid">
+ <div class="saka-result-card"><span>Gregorian calendar</span><output id="saka-gregorian"></output><small id="saka-gregorian-number"></small></div>
+ <div class="saka-result-card"><span>Indian National Saka calendar</span><output id="saka-date"></output><small id="saka-date-number"></small></div>
+ <div class="saka-result-card"><span>Day of the week</span><output id="saka-weekday"></output></div>
+ <div class="saka-result-card"><span>Day of the Saka year</span><output id="saka-year-day"></output></div>
+ <div class="saka-result-card"><span>Saka year type</span><output id="saka-year-type"></output></div>
+ <div class="saka-result-card"><span>Julian day number (JDN)</span><output id="saka-jdn"></output></div>
+</div><p id="saka-copy-status" role="status" class="note"></p>
+</div>
+<p class="note saka-scope">This is the national civil Saka calendar. It does not calculate traditional Hindu lunar tithis, Vikram Samvat dates, Panchang or festival timings.</p>
+</form>
+<noscript><p>Enable JavaScript to convert dates. You can still use the reference table below.</p></noscript>
+<div class="roman-tool-foot"><span>✓ Both conversion directions</span><span>✓ Civil leap-year rules</span><span>✓ No API or upload</span></div>
+</section>
+<IssueNotice toolPath={path} />
+<div class="roman-guide"><aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to convert</a><a href="#rules">Saka calendar rules</a><a href="#months">Saka month reference</a><a href="#examples">Conversion examples</a><a href="#differences">Civil vs traditional calendar</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to convert Gregorian dates to the Saka calendar</h2><ol class="roman-steps"><li>Choose Gregorian calendar or Indian National Saka calendar as the calendar your input date uses.</li><li>Enter the day and year, then select the month. The Saka months have distinct names and lengths, so the month selector changes with the chosen calendar.</li><li>Press <strong>Convert</strong>. Read the full month names in the result to avoid misreading numeric dates. Select <strong>Copy results</strong> to copy both dates and their calendar details.</li></ol><p>The Indian National Saka calendar is a civil solar calendar. It was introduced on 22 March 1957, which corresponds to the first day of Chaitra, Saka year 1879. The converter covers dates from that introduction through the end of Gregorian year 9999, not every historical use of the Saka Era.</p></section>
+<section id="rules"><h2>Saka calendar rules and leap years</h2><p>The Saka year starts in March, rather than January. Add 78 to the Saka year to identify the Gregorian year in which its Chaitra begins. For example, Saka 1948 starts in March 2026. A Gregorian date in January or February 2026 is still in Saka 1947.</p><p>Chaitra begins on 22 March in a common year, and 21 March in a Gregorian leap year. The latter has an extra day in Chaitra, so 1 Vaisakha remains 21 April in both cases. The other five months through Bhadra have 31 days each; Asvina through Phalguna have 30 days each. Thus the total year is 365 or 366 days.</p><p>These rules are described in the Indian Meteorological Department’s Positional Astronomy Centre publication, <a href="https://packolkata.imd.gov.in/panchang/en/explanation" target="_blank" rel="noopener noreferrer">Rashtriya Panchang calendar explanation</a>. The related <a href="https://packolkata.imd.gov.in/INDIAN_CALADAR_PAC.pdf" target="_blank" rel="noopener noreferrer">Indian Calendars reference (PDF)</a> describes the calendar’s reform and historical context.</p></section>
+<section id="months"><h2>Indian National Saka months and their Gregorian starting dates</h2><p>The table below gives the civil month order and duration. Magha and Phalguna begin in January and February of the Gregorian year after Chaitra.</p>
+<div class="roman-table-wrap saka-month-table"><table><caption>National Saka month reference</caption><thead><tr><th scope="col">Month</th><th scope="col">Common year days</th><th scope="col">Gregorian start</th></tr></thead><tbody>{SAKA_MONTHS.map((name,i)=><tr><td>{i+1}. {name}</td><td>{i===0?'30 (31 in leap year)':i<=5?'31':'30'}</td><td>{monthStarts[i]}</td></tr>)}</tbody></table></div>
+</section>
+<section id="examples"><h2>Gregorian to Saka conversion examples</h2><div class="roman-table-wrap"><table><caption>Verified equivalent civil dates</caption><thead><tr><th scope="col">Gregorian date</th><th scope="col">Saka date</th><th scope="col">Weekday</th></tr></thead><tbody>{samples.map(r=><tr><td>{r.gregorian.label}</td><td>{r.saka.label}</td><td>{r.weekday}</td></tr>)}</tbody></table></div><p>These examples include the civil calendar’s official start, a leap-year boundary, and a transition before the next Saka New Year. The weekday remains the same because the calendars are two names for a single day. For another example, 1 Vaisakha 1948 equals 21 April 2026, whereas 31 Chaitra 1948 is invalid because 2026 is not a leap year.</p></section>
+<section id="differences"><h2>National Saka calendar versus traditional Hindu calendars</h2><p>The term Saka can refer to the era used in several traditional systems as well as the national calendar. The traditional Hindu lunar or lunisolar calendars do not share the national calendar’s fixed month lengths. Their dates can depend on the Sun and Moon, sunrise, regional tradition and the choice of lunar month system.</p><p>If you want a tithi, Paksha, or a ritual date, an arithmetic national Saka conversion cannot supply that. The <a href="https://packolkata.imd.gov.in/panchang/" target="_blank" rel="noopener noreferrer">Rashtriya Panchang</a> can be used as a source for national, traditional and astronomical reference information. See the separately identified tools in our <a href="/tools/calendars/">date and calendar converters category</a>. For converting Gregorian dates to the Julian calendar (or finding the integer Julian day number), use the <a href="/tools/calendars/gregorian-julian-date-converter/">Gregorian / Julian date converter</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path} />
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
+import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
+import {convertSakaDate,GREGORIAN_MONTHS,SAKA_MONTHS,MIN_SAKA_YEAR,MAX_SAKA_YEAR,MIN_GREGORIAN_YEAR,MAX_GREGORIAN_YEAR} from '../../../lib/saka-calendar.mjs';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('saka-'+id) as T;
+const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLSelectElement>('month'),year=get<HTMLInputElement>('year'),error=get('error'),range=get('range'),copy=get<HTMLButtonElement>('copy'),status=get('copy-status');
+const ids=['gregorian','gregorian-number','date','date-number','weekday','year-day','year-type','jdn'];
+const pdf=get<HTMLButtonElement>('pdf');
+let pdfRows:[string,string][]=[],pdfNotes:string[]=[];
+let copyText='',version=0;
+function reset(){version++;for(const id of ids)get(id).textContent='';error.textContent='';copyText='';status.textContent='';copy.disabled=true;pdf.disabled=true;pdfRows=[];pdfNotes=[];}
+function updateSource(){const isSaka=source.value==='saka',months=isSaka?SAKA_MONTHS:GREGORIAN_MONTHS;
+ month.replaceChildren(new Option('Select month',''),...months.map((name,i)=>new Option(name,String(i+1))));
+ day.value='';year.value='';
+ get('year-label').textContent=isSaka?'Year (Saka Era)':'Year (CE)';
+ range.textContent=isSaka?'Enter a Saka date from 1 Chaitra '+MIN_SAKA_YEAR+' through 10 Pausha '+MAX_SAKA_YEAR+'.':'Enter a Gregorian date from 22 March '+MIN_GREGORIAN_YEAR+' through 31 December '+MAX_GREGORIAN_YEAR+'.';
+}
+form.addEventListener('input',reset);form.addEventListener('change',reset);source.addEventListener('change',updateSource);
+form.addEventListener('submit',event=>{event.preventDefault();reset();try{
+ const r=convertSakaDate({source:source.value,day:day.value,month:month.value,year:year.value});
+ const values=[r.gregorian.label,r.gregorian.iso,r.saka.label,r.saka.numeric+' (Saka Y-M-D)',r.weekday,String(r.saka.yearDay),r.saka.leap?'Leap year (366 days)':'Common year (365 days)',String(r.jdn)];
+ ids.forEach((id,i)=>get(id).textContent=values[i]);
+ copyText=['Gregorian: '+values[0]+' ('+values[1]+')','Saka: '+values[2]+' ('+values[3]+')','Weekday: '+values[4],'Day of Saka year: '+values[5],'Saka year type: '+values[6],'Julian day number: '+values[7]].join('\n');copy.disabled=false;pdfRows=[['Gregorian calendar',values[0]+' ('+values[1]+')'],['Indian National Saka',values[2]+' ('+values[3]+')'],['Weekday',values[4]],['Day of Saka year',values[5]],['Saka year type',values[6]],['Julian day number',values[7]]];pdfNotes=["Indian National Calendar (civil Saka), 22 March 1957 through 31 December 9999. This fixed solar calendar is not the traditional Hindu Panchang."];pdf.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date.';}});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateSource();reset();day.focus();});
+copy.addEventListener('click',async()=>{if(!copyText)return;const v=version;try{await copyWithFeedback(copyText);if(v===version)status.textContent='Results copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result text to copy manually.';}});
+pdf.addEventListener('click',async()=>{if(!pdfRows.length||pdf.disabled)return;const token=version,rows=pdfRows,notes=pdfNotes;pdf.disabled=true;try{await downloadCalendarPdf({title:'Indian National Saka Calendar Converter',filename:'saka-calendar-result.pdf',rows,notes});if(token===version)status.textContent='PDF download started.';}catch(e){if(token===version)status.textContent=e instanceof Error?e.message:'Unable to create PDF.';}finally{if(token===version)pdf.disabled=false;}});
+updateSource();reset();
+</script>
+<style>
+.saka-source{display:grid;gap:6px;margin-bottom:16px}.saka-source label{font-weight:700}.saka-source select,.saka-date-fields select{width:100%;max-width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.saka-date-fields{display:grid;grid-template-columns:1fr 1.7fr 1.4fr;gap:12px}.saka-date-fields input,.saka-date-fields select{min-height:60px;max-width:100%;font-size:1.1rem}.saka-date-fields input::placeholder{font-size:.95rem}
+.saka-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.saka-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.saka-head h3{margin:0;font-size:1.1rem}.saka-head span{margin:0}.saka-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.saka-result-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}.saka-result-card span{display:block;color:var(--muted);font-size:.82rem;font-weight:650;line-height:1.35}.saka-result-card output{display:block;min-height:34px;margin-top:8px;font-weight:750;font-size:clamp(1rem,2vw,1.25rem);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.saka-result-card small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}.saka-result-card small:empty,.saka-results p:empty{display:none}.saka-results .note{margin:10px 0 0}.saka-scope{border-left:3px solid var(--accent);padding:10px 12px;margin:14px 0 0;background:var(--bg);border-radius:0 8px 8px 0}.saka-page .roman-table-wrap td,.saka-page .roman-table-wrap th{overflow-wrap:anywhere}
+@media(max-width:700px){.saka-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.saka-date-fields{gap:8px;grid-template-columns:.7fr 1.4fr 1fr}.saka-date-fields input,.saka-date-fields select{padding:9px 6px;min-height:54px;font-size:.92rem}.saka-results{padding:10px}.saka-result-card{padding:10px}}
+@media(max-width:360px){.saka-date-fields{grid-template-columns:1fr 1fr}.saka-date-fields .roman-field:nth-child(2){grid-column:2;grid-row:1}.saka-result-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>

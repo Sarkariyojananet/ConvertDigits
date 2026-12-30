@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import {isoWeekFromDate,ISO_WEEKDAYS} from '../../../lib/week-number.mjs';
+const path='/tools/date-time/week-number-calculator/';
+const title='Week Number Calculator | ISO Week Number & Dates';
+const description='Find the ISO week number from a date or convert an ISO week-year and weekday back to a date. See the Monday and Sunday dates and 52 or 53 weeks.';
+const samples=['2020-12-31','2021-01-03','2024-02-29','2024-12-30','2027-01-01'].map(isoWeekFromDate);
+const faqs=[
+ {q:'How do I find the week number from a date?',a:'Choose Date to week number, enter a Gregorian date and click Calculate. The result gives the ISO week-year, week number, weekday, Monday and Sunday of that week.'},
+ {q:'What is ISO week 1?',a:'ISO week 1 is the Monday-to-Sunday week containing 4 January, or equivalently the first Thursday of the Gregorian year. It can begin in the previous December.'},
+ {q:'Why does the week-year differ from the calendar year?',a:'The year of the Thursday determines the ISO week-year. Dates near New Year can therefore belong to the preceding or following ISO year.'},
+ {q:'Does every year have week 53?',a:'No. An ISO week-year has 53 weeks if 1 January is Thursday, or if it is Wednesday in a Gregorian leap year. All other ISO week-years have 52 weeks.'},
+ {q:'Why does my calendar show a different week number?',a:'Calendar applications and organizations may use different week rules, such as starting on Sunday and counting the week containing 1 January as week 1. This tool uses only the ISO Monday-start system.'}
+];
+const url=new URL(path,Astro.site).href;
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Week Number Calculator',url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Date & time tools',item:'https://convertdigits.com/tools/date-time/'},{'@type':'ListItem',position:3,name:'Week number calculator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page week-page">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/date-time/">Date &amp; time tools</a> / <span aria-current="page">Week number calculator</span></nav>
+<header class="roman-intro"><span class="eyebrow">ISO 8601 calendar weeks</span><h1>Week number calculator</h1><p class="lede">Find the ISO week number for any supported Gregorian date, or work backward from a week-year and weekday to a calendar date. See exactly when the week starts and ends.</p></header>
+<section class="roman-tool" aria-labelledby="week-heading">
+<div class="roman-tool-head"><div><h2 id="week-heading">Calculate ISO week dates</h2><p>Choose a direction, enter your information and select Calculate.</p></div><span class="tag live-tag">Free / browser-based</span></div>
+<form id="week-form" novalidate>
+<div class="week-field"><label for="week-mode">Calculation</label><select id="week-mode"><option value="date">Date to week number</option><option value="week">Week number to date</option></select></div>
+<div id="week-date-fields" class="week-field"><label for="week-date">Gregorian date</label><input id="week-date" type="date" min="0001-01-01" max="9999-12-31" /></div>
+<div id="week-iso-fields" class="week-fields" hidden>
+<div class="week-field"><label for="week-year">ISO week-year</label><input id="week-year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="YYYY" /></div>
+<div class="week-field"><label for="week-number">ISO week number</label><input id="week-number" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1 to 53" /></div>
+<div class="week-field"><label for="week-day">Weekday</label><select id="week-day"><option value="">Choose weekday</option>{ISO_WEEKDAYS.map((d,i)=><option value={i+1}>{i+1} - {d}</option>)}</select></div>
+</div>
+<p class="note" id="week-hint">Gregorian dates: 1 January 0001 through 31 December 9999.</p>
+<p class="roman-error" id="week-error" role="alert"></p>
+<div class="roman-actions"><button type="submit">Calculate</button><button type="button" class="secondary" id="week-clear">Clear</button><button type="button" class="secondary copy-button" id="week-copy" disabled>Copy results</button></div>
+<div class="week-results" aria-live="polite"><h3>Week calculation result</h3>
+<div class="week-grid">
+<div class="week-card"><span>ISO week number</span><output id="week-result-number"></output></div>
+<div class="week-card"><span>ISO week-year</span><output id="week-result-year"></output></div>
+<div class="week-card"><span>ISO week date</span><output id="week-result-iso"></output></div>
+<div class="week-card"><span>Gregorian date</span><output id="week-result-date"></output></div>
+<div class="week-card"><span>Weekday</span><output id="week-result-day"></output></div>
+<div class="week-card"><span>Weeks in ISO year</span><output id="week-result-count"></output></div>
+<div class="week-card"><span>Week starts (Monday)</span><output id="week-result-start"></output></div>
+<div class="week-card"><span>Week ends (Sunday)</span><output id="week-result-end"></output></div>
+</div><p id="week-boundary" class="note"></p></div>
+</form><noscript><p>Enable JavaScript to calculate week numbers. Reference examples remain below.</p></noscript>
+<div class="roman-tool-foot"><span>ISO 8601 week rules</span><span>Monday to Sunday</span><span>No date upload</span></div>
+</section>
+<IssueNotice toolPath={path}/>
+<div class="roman-guide">
+<aside class="roman-contents"><h2>On this page</h2><a href="#how-to">How to calculate</a><a href="#iso-rules">ISO week rules</a><a href="#examples">Worked examples</a><a href="#other-systems">Other week conventions</a><a href="#faq">FAQs</a></aside>
+<article class="roman-article">
+<section id="how-to"><h2>How to find a week number from a date</h2><ol class="roman-steps"><li>Choose Date to week number, then select or type a Gregorian date.</li><li>Click <strong>Calculate</strong>. Read the week number together with its ISO week-year and weekday.</li><li>Check the Monday and Sunday dates when planning a whole week. Use Copy results if you need to paste them into a schedule or report.</li></ol><p>To do the reverse calculation, select Week number to date, enter the ISO week-year and week number, and choose a weekday. Week 53 is available only in years that contain that extra week. The supported Gregorian dates run from 0001-01-01 to 9999-12-31 using the proleptic Gregorian calendar. At the upper limit the Sunday of a week may be in year 10000; that boundary is displayed in expanded ISO format, but cannot be entered as a Gregorian date.</p></section>
+<section id="iso-rules"><h2>How ISO week numbers are calculated</h2><p>In the ISO week calendar, Monday is day 1 and Sunday is day 7. The week containing 4 January is always week 1, so its Monday may fall in late December. Another way to identify a week-year is to look at which Gregorian year contains its Thursday.</p><p>To work it out manually, find the Monday of the selected date's week. Find the Thursday of that week and use its year. Count the complete seven-day intervals from that year's week 1 Monday to the selected week Monday, then add one. This is why simply dividing the day of the year by seven does not reliably produce an ISO week number.</p><p>A normal ISO week-year contains 52 weeks, or 364 days; a long one contains 53, or 371. A long year starts on Thursday, or starts on Wednesday during a leap year. This method follows the week convention described in the <a href="https://docs.python.org/3/library/datetime.html#datetime.date.isocalendar" target="_blank" rel="noopener noreferrer">Python date documentation</a> and the internationally standardized date notation described by <a href="https://www.iso.org/iso-8601-date-and-time-format.html" target="_blank" rel="noopener noreferrer">ISO 8601</a>.</p></section>
+<section id="examples"><h2>Week date conversion examples</h2><div class="roman-table-wrap"><table><caption>Gregorian dates and their ISO weeks</caption><thead><tr><th scope="col">Date</th><th scope="col">ISO week date</th><th scope="col">Monday</th><th scope="col">Sunday</th></tr></thead><tbody>{samples.map(r=><tr><td>{r.date}</td><td><strong>{r.iso}</strong></td><td>{r.start}</td><td>{r.end}</td></tr>)}</tbody></table></div><p>On Monday, 30 December 2024, the ISO date is 2025-W01-1. Here, 2025 is the ISO week-year, W01 is the first week and 1 denotes Monday. Compare Friday, 1 January 2027, which is 2026-W53-5, because it falls in the final week of ISO year 2026. If you are recording a weekly delivery across New Year, include the week-year as well as the number to avoid filing it in the wrong year.</p></section>
+<section id="other-systems"><h2>ISO weeks, Sunday-start calendars and work schedules</h2><p>A calendar can number weeks without following ISO 8601. Some Sunday-start systems count the week containing 1 January as the first week, even when only part of that week is in the new year. A company's payroll or retail calendar may have still different rules. Before comparing a weekly report with someone else's table, check its first day and first-week convention.</p><p>Spreadsheet users can compare dates with <a href="https://support.google.com/docs/answer/7368793?hl=en" target="_blank" rel="noopener noreferrer">Google Sheets ISOWEEKNUM</a> or use the ISO option of its <a href="https://support.google.com/docs/answer/3294949?hl=en" target="_blank" rel="noopener noreferrer">WEEKNUM function</a>. Remember that the week number alone does not identify the ISO year during boundary weeks. This tool does not use local time, daylight saving, holidays or fiscal periods; it calculates whole calendar dates in the browser. For other calendar systems use the <a href="/tools/calendars/">date and calendar converters</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+<CalendarRelated currentPath={path}/>
+</article></div></div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {isoWeekFromDate,dateFromISOWeek} from '../../../lib/week-number.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('week-'+id) as T;
+const form=get<HTMLFormElement>('form'),mode=get<HTMLSelectElement>('mode'),date=get<HTMLInputElement>('date'),year=get<HTMLInputElement>('year'),week=get<HTMLInputElement>('number'),day=get<HTMLSelectElement>('day'),error=get('error'),hint=get('hint'),copy=get<HTMLButtonElement>('copy'),boundary=get('boundary');
+const ids=['number','year','iso','date','day','count','start','end'];
+let copyText='';
+function invalidate(){for(const id of ids)get('result-'+id).textContent='';error.textContent='';boundary.textContent='';copyText='';copy.disabled=true;}
+function updateMode(){const dateMode=mode.value==='date';get('date-fields').hidden=!dateMode;get('iso-fields').hidden=dateMode;hint.textContent=dateMode?'Gregorian dates: 1 January 0001 through 31 December 9999.':'ISO week-years 1 to 9999. Week 53 is accepted only in years containing it.';invalidate();}
+for(const input of [date,year,week,day]){input.addEventListener('input',invalidate);input.addEventListener('change',invalidate);}
+mode.addEventListener('change',()=>{date.value='';year.value='';week.value='';day.value='';updateMode();});
+form.addEventListener('submit',e=>{
+ e.preventDefault();invalidate();
+ try{
+  const r=mode.value==='date'?isoWeekFromDate(date.value):dateFromISOWeek({year:year.value,week:week.value,day:day.value});
+  const rows=[['ISO week number',String(r.week)],['ISO week-year',String(r.year).padStart(4,'0')],['ISO week date',r.iso],['Gregorian date',r.date],['Weekday',r.weekday+' ('+r.day+')'],['Weeks in ISO year',String(r.weeksInYear)],['Week starts (Monday)',r.start],['Week ends (Sunday)',r.end]];
+  ids.forEach((id,i)=>get('result-'+id).textContent=rows[i][1]);
+  const explanation=Number(r.date.slice(0,4))!==r.year?'This calendar date belongs to a different ISO week-year. ':'';
+  boundary.textContent=explanation+(r.end.startsWith('+')?'The Sunday boundary is outside the supported input range.':'');
+  copyText=rows.map(([key,value])=>key+': '+value).join('\n');copy.disabled=false;
+ }catch(e){error.textContent=e instanceof Error?e.message:'Enter a valid date or week.';}
+});
+get<HTMLButtonElement>('clear').addEventListener('click',()=>{form.reset();updateMode();date.focus();});
+copy.addEventListener('click',async()=>{if(copyText)try{await copyWithFeedback(copyText);}catch{/* shared feedback reports failure */}});
+updateMode();
+</script>
+<style>
+.week-fields{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}.week-fields[hidden],.week-field[hidden]{display:none}.week-field{display:grid;gap:6px;margin-bottom:12px;min-width:0}.week-field label{font-weight:700}.week-field input,.week-field select{width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem}.week-field input[type=date]{max-width:100%}.week-results{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.week-results h3{font-size:1.12rem;margin:0 0 12px}.week-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.week-card{padding:12px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--surface)}.week-card span{display:block;font-size:.84rem;font-weight:650;color:var(--muted)}.week-card output{display:block;font-weight:750;color:var(--accent);font-size:clamp(1rem,2vw,1.25rem);margin-top:7px;min-height:30px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.week-results p:empty{display:none}.week-page .roman-table-wrap td,.week-page .roman-table-wrap th{overflow-wrap:anywhere}
+@media(max-width:700px){.week-fields{grid-template-columns:1fr 1fr}.week-fields .week-field:last-child{grid-column:1/-1}.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.week-results{padding:10px}.week-card{padding:10px}}
+@media(max-width:360px){.week-grid{grid-template-columns:1fr}}
+</style>
+</BaseLayout>
+

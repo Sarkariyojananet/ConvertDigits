@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
 const path='/tools/roman-numerals/roman-numeral-calculator/';
 const title='Roman Numeral Calculator | Add, Subtract, Multiply & Divide';
 const description='Calculate with Roman numerals or decimal numbers up to 1,000,000. Add, subtract, multiply and divide, including extended overline notation and underscore calculator input.';
@@ -52,7 +54,8 @@ const graph={'@context':'https://schema.org','@graph':[
     </form><noscript><p>Enable JavaScript to calculate. The worked examples below remain available.</p></noscript>
     <div class="roman-tool-foot"><span>✓ Two inputs</span><span>✓ Exact fraction when needed</span><span>✓ Runs on your device</span></div>
   </section>
-  <div class="roman-guide">
+  <IssueNotice toolPath={path} />
+<div class="roman-guide">
     <aside class="roman-contents"><h2>On this page</h2><a href="#instructions">How to calculate</a><a href="#input-chart">Roman numeral input chart</a><a href="#arithmetic">Arithmetic examples</a><a href="#limits">When a Roman answer isn't possible</a><a href="#practice">Practice problems</a><a href="#faq">FAQs</a></aside>
     <article class="roman-article">
       <section id="instructions"><h2>How to calculate with Roman numerals</h2><p>Roman numerals are easy to recognise on a clock face, but multiplying two of them is a different problem. The Roman numeral calculator does the arithmetic with decimal values and writes the answer back into Roman notation when the answer is a supported integer.</p><ol class="roman-steps"><li>Type a standard Roman numeral or whole number in the first field.</li><li>Choose addition, subtraction, multiplication or division.</li><li>Enter the second value and click <strong>Calculate</strong>. Compare the Roman numeral result with the decimal result and the calculation shown underneath.</li></ol><p>Both inputs use the same range: 1 to 1,000,000. For values above 3,999, an overline multiplies each marked Roman symbol by 1,000. If your keyboard cannot type an overline, use an underscore before each marked symbol. You can use uppercase or lowercase Roman letters, or mix a Roman numeral with an ordinary number. Click Clear to start a fresh problem. To convert just one value, use the <a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a> instead.</p></section>
@@ -78,12 +81,13 @@ const graph={'@context':'https://schema.org','@graph':[
         { [['VIII + XII','20','XX'],['XL − XVI','24','XXIV'],['XIX × II','38','XXXVIII'],['C ÷ V','20','XX'],['L + XLIX','99','XCIX']].map(row=><tr>{row.map(cell=><td>{cell}</td>)}</tr>)}
       </tbody></table></div><p>If you are unsure why XCIX represents 99 rather than IC, the converter's <a href="/tools/roman-numerals/roman-numeral-converter/#rules">subtraction rules and chart</a> explain the permitted pairs.</p></section>
       <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faq.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
-      <section class="roman-more"><h2>Related tools</h2><p><a href="/tools/roman-numerals/roman-numeral-converter/">Roman Numeral Converter</a> · <a href="/tools/roman-numerals/roman-numeral-chart/">Roman Numeral Chart</a> · <a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman Numeral Date Converter</a> · <a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Tattoo &amp; Font Preview</a> · <a href="/tools/roman-numerals/">Roman numeral categories</a></p><p class="note">Read our <a href="/editorial-guidelines/">editorial guidelines</a> for how conversion tools and limits are checked.</p></section>
+      <CalendarRelated currentPath={path} />
     </article>
   </div>
 </div>
 <script type="application/ld+json" set:html={JSON.stringify(graph)} />
 <script>
+import { copyWithFeedback } from '../../../scripts/copy-feedback';
   import {calculateRoman,parseRomanOperand} from '../../../lib/roman-calculator.mjs';
   const form=document.querySelector<HTMLFormElement>('#calc-form')!;
   const first=document.querySelector<HTMLInputElement>('#first')!;
@@ -118,7 +122,7 @@ const graph={'@context':'https://schema.org','@graph':[
     }catch(e){error.textContent=e instanceof Error?e.message:'Unable to calculate.';}
   });
   document.querySelector('#calc-clear')?.addEventListener('click',()=>{form.reset();reset();first.focus();});
-  copy.addEventListener('click',async()=>{const v=version,text=copyText;if(!text||copy.disabled)return;try{await navigator.clipboard.writeText(text);if(v===version)copyStatus.textContent='Result copied.';}catch{if(v===version)copyStatus.textContent='Copy is unavailable. Select the result or exact fraction to copy manually.';}});
+  copy.addEventListener('click',async()=>{const v=version,text=copyText;if(!text||copy.disabled)return;try{await copyWithFeedback(text);if(v===version)copyStatus.textContent='Result copied.';}catch{if(v===version)copyStatus.textContent='Copy is unavailable. Select the result or exact fraction to copy manually.';}});
   reset();
 </script>
 <style>

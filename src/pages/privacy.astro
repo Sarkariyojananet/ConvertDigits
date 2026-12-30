@@ -1,6 +1,78 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'summary', label: 'Summary' },
+  { id: 'local-processing', label: 'Local tool processing' },
+  { id: 'files-exports', label: 'Fonts, CSV and PDF files' },
+  { id: 'clipboard-storage', label: 'Clipboard and theme storage' },
+  { id: 'ads-analytics', label: 'Cookies, ads and analytics' },
+  { id: 'contact', label: 'Contact and feedback' },
+  { id: 'hosting', label: 'Hosting and security logs' },
+  { id: 'external-children', label: 'External links and updates' }
+];
 ---
-<BaseLayout title="Privacy | ConvertDigits" description="How the ConvertDigits development preview handles conversion inputs and browser data." path="/privacy/">
-<div class="wrap page"><h1>Privacy</h1><p>This is the development preview of ConvertDigits. The five Roman numeral tools process your entries in your browser. They do not send those entries to a conversion API, and no account is required.</p><h2>Theme preference</h2><p>If you choose Light, Dark or System, that setting is saved in your browser so it can be reused across pages. It is not sent to a conversion service. You can reset it by choosing System or clearing site storage.</p><h2>Website requests</h2><p>When the site is hosted, the hosting provider may process ordinary request information for delivery and security. This preview has no advertising, analytics or account system configured.</p><p>Before launching, this page will be reviewed to reflect the final hosting setup and any approved services.</p></div>
-</BaseLayout>
+<PolicyPage
+  title="Privacy Policy | ConvertDigits"
+  description="How ConvertDigits handles tool inputs, local font files, exports, browser storage, clipboard actions, feedback, hosting logs and advertising."
+  path="/privacy/"
+  eyebrow="Privacy and data handling"
+  heading="Privacy policy"
+  lede="ConvertDigits tools are built to run locally in your browser without accounts or conversion APIs. This policy explains what stays on your device, what a hosting provider may log and how this notice will change if optional services are added later."
+  sections={sections}
+>
+  <section id="summary">
+    <h2>Quick summary</h2>
+    <ul>
+      <li><strong>No accounts:</strong> You can use every working tool without registering or signing in.</li>
+      <li><strong>No conversion uploads:</strong> Inputs entered into Roman numeral, calendar, number-word, number-system and date/time tools are processed inside your browser.</li>
+      <li><strong>No ads or analytics right now:</strong> ConvertDigits does not load Google AdSense, analytics scripts or advertising cookies.</li>
+      <li><strong>Local theme setting only:</strong> Your Light, Dark or System appearance choice is saved in your browser so it persists between pages.</li>
+    </ul>
+  </section>
+
+  <section id="local-processing">
+    <h2>Local browser processing</h2>
+    <p>All calculations run client-side using JavaScript bundled with each page. Numbers, dates, written phrases and base conversions are not sent to a ConvertDigits backend server or paid conversion API, and ConvertDigits does not keep a database of user entries.</p>
+  </section>
+
+  <section id="files-exports">
+    <h2>Custom fonts, CSV and PDF exports</h2>
+    <ul>
+      <li><strong>Custom font files:</strong> In the Roman Numeral Tattoo &amp; Font Preview, choosing a TTF, OTF, WOFF or WOFF2 file loads it locally in your browser via the <code>FontFace</code> API. The file is never uploaded to a server and is cleared when you remove it or leave the page.</li>
+      <li><strong>Generated downloads:</strong> Roman numeral chart CSV exports and calendar result PDFs are created entirely on your device and saved through your browser's normal download dialog.</li>
+    </ul>
+  </section>
+
+  <section id="clipboard-storage">
+    <h2>Clipboard actions and browser storage</h2>
+    <ul>
+      <li><strong>Clipboard:</strong> When you click a Copy button, the page asks your browser to write the displayed result to your clipboard. ConvertDigits does not read existing clipboard contents or copy data in the background.</li>
+      <li><strong>Theme preference:</strong> Selecting Light, Dark or System stores that preference in <code>localStorage</code> under the key <code>convertdigits-theme</code>. You can remove it anytime by choosing System or clearing this site's data in your browser settings.</li>
+    </ul>
+  </section>
+
+  <section id="ads-analytics">
+    <h2>Cookies, analytics and future advertising</h2>
+    <p>ConvertDigits sets <strong>no</strong> advertising cookies, analytics cookies or cross-site tracking identifiers. No ad network, AdSense account code or analytics snippet is active.</p>
+    <div class="policy-callout">
+      <p><strong>If advertising or analytics are added later:</strong> Before enabling any third-party advertising service (such as Google AdSense) or analytics tool after launch approval, this policy will be updated to list the provider, explain how cookies or similar technologies may be used to serve or measure ads, describe how visitors can manage ad personalisation or browser cookie settings, and implement any consent prompt required in applicable regions.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact and feedback</h2>
+    <p>The <a href="/contact/">Contact us</a> form, once enabled, sends your name, reply email, selected tool and message to the support inbox through Cloudflare email delivery. Cloudflare Turnstile verifies submissions to reduce abuse; the contact endpoint uses a short rate limit. Messages are kept in the support mailbox as needed to review feedback or respond, not in a public database. The form does not transmit your calculator inputs automatically. Please do not include passwords, government ID numbers, bank details or other sensitive personal information. See the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy</a>.</p>
+  </section>
+
+  <section id="hosting">
+    <h2>Hosting and security logs</h2>
+    <p>When ConvertDigits is hosted on Cloudflare, Cloudflare may process standard HTTP request data—such as IP address, requested URL, browser user agent, referrer and timestamp—to deliver pages, defend against abuse and keep the service secure. That processing is governed by the hosting provider's privacy terms.</p>
+  </section>
+
+  <section id="external-children">
+    <h2>External links, children's privacy and policy updates</h2>
+    <p><strong>External websites:</strong> Guides occasionally link to official standards, government calendars and academic references. Those external websites operate independently and have their own privacy policies.</p>
+    <p><strong>Children's privacy:</strong> ConvertDigits is a general-purpose numeric and date reference utility. It does not offer accounts and does not knowingly collect personal information from children.</p>
+    <p><strong>Review and updates:</strong> We update this policy when our hosting, contact, analytics or advertising arrangements change. See also our <a href="/terms/">terms of use</a>.</p>
+  </section>
+</PolicyPage>

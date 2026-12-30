@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import binary from '../../../data/base-binary';
+import hex from '../../../data/base-hex';
+import octal from '../../../data/base-octal';
+import radix from '../../../data/base-radix';
+export function getStaticPaths(){
+  return [binary,hex,octal,radix].map(tool=>({params:{tool:tool.slug},props:{tool}}));
+}
+const {tool}=Astro.props;
+const path='/tools/number-systems/'+tool.slug+'/';
+const url=new URL(path,Astro.site).href;
+const label=(base:number)=>({2:'Binary (base 2)',8:'Octal (base 8)',10:'Decimal (base 10)',16:'Hexadecimal (base 16)'}[base]||'Base '+base);
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:tool.title,description:tool.description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#app'}},
+ {'@type':'WebApplication','@id':url+'#app',url,name:tool.name,description:tool.description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',browserRequirements:'JavaScript enabled',offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Number system converters',item:'https://convertdigits.com/tools/number-systems/'},{'@type':'ListItem',position:3,name:tool.name,item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:tool.faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={tool.title} description={tool.description} path={path}>
+<div class="wrap roman-page base-page">
+ <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/number-systems/">Number system converters</a> / <span aria-current="page">{tool.name}</span></nav>
+ <header class="roman-intro"><span class="eyebrow">Number base conversion</span><h1>{tool.name}</h1><p class="lede">{tool.intro}</p></header>
+ <section class="roman-tool" aria-labelledby="base-tool-title">
+ <div class="roman-tool-head"><div><h2 id="base-tool-title">Convert a number</h2><p>Choose the input and output bases, enter a value and click Convert.</p></div><span class="tag live-tag">Free · browser-based</span></div>
+ <form id="base-form" novalidate data-kind={tool.slug} data-default-from={tool.from} data-default-to={tool.to}>
+ <div class="base-selects">
+  <div class="roman-field"><label for="base-from">Convert from</label><select id="base-from">{tool.allowedBases.map(b=><option value={b} selected={b===tool.from}>{label(b)}</option>)}</select></div>
+  <button class="secondary base-swap" type="button" id="base-swap" aria-label="Swap input and output bases" title="Swap bases"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h17l-4-4m4 12H3l4 4"/></svg><span>Swap</span></button>
+  <div class="roman-field"><label for="base-to">Convert to</label><select id="base-to">{tool.allowedBases.map(b=><option value={b} selected={b===tool.to}>{label(b)}</option>)}</select></div>
+ </div>
+ {tool.slug==='octal-converter'&&<p class="note">One of the selected bases must be octal (base 8).</p>}
+ <div class="roman-fields base-fields">
+  <div class="roman-field"><label for="base-value">Enter number</label><input id="base-value" type="text" maxlength="128" placeholder={'e.g. '+tool.placeholder} autocomplete="off" spellcheck="false" aria-describedby="base-input-note base-error"/><p id="base-input-note" class="note"></p></div>
+  <div class="roman-output"><label for="base-result">Converted number</label><output id="base-result" for="base-value base-from base-to" aria-live="polite"></output><p class="note" id="base-result-note"></p></div>
+ </div>
+ <p id="base-error" class="roman-error" role="alert"></p>
+ <div class="roman-actions"><button type="submit">Convert</button><button type="button" id="base-clear" class="secondary">Clear</button><button type="button" id="base-copy" class="secondary copy-button" disabled>Copy result</button></div>
+ <div class="base-exact" id="base-exact" hidden><div><strong>Exact value as a decimal fraction</strong><output id="base-fraction"></output><p class="note">Numerator and denominator are written in decimal (base 10). This retains the exact value even if the output expansion is truncated.</p></div><button type="button" class="secondary" id="base-copy-fraction" disabled>Copy exact fraction</button></div>
+ <p id="base-status" class="note" role="status"></p>
+ </form><noscript><p>Enable JavaScript to use the converter. The examples below still work as a reference.</p></noscript>
+ <div class="roman-tool-foot"><span>✓ No uploads</span><span>✓ Exact integer arithmetic</span><span>✓ Fractions and negative values</span></div>
+ </section>
+ <IssueNotice toolPath={path}/>
+ <div class="roman-guide">
+  <aside class="roman-contents"><h2>On this page</h2>{tool.sections.map((s,i)=><a href={'#guide-'+(i+1)}>{s.heading}</a>)}<a href="#examples">Conversion examples</a><a href="#faq">FAQs</a></aside>
+  <article class="roman-article">
+  {tool.sections.map((s,i)=><section id={'guide-'+(i+1)}><h2>{s.heading}</h2>{s.paragraphs.map(p=><p>{p}</p>)}</section>)}
+  <section id="examples"><h2>Conversion examples</h2><div class="roman-table-wrap"><table><caption>Check the input and output bases</caption><thead><tr><th scope="col">Input</th><th scope="col">From base</th><th scope="col">Result</th><th scope="col">To base</th></tr></thead><tbody>{tool.examples.map(e=><tr><td>{e.input}</td><td>{e.from}</td><td>{e.output}</td><td>{e.to}</td></tr>)}</tbody></table></div><p>For more common equivalent values, see the <a href="/tools/number-systems/#base-reference">number system conversion chart</a>. You can also check the mathematical principles in <a href="https://www.cs.cornell.edu/courses/cs3410/2015fa/slides/03-numbers-and-arithmetic.pdf" target="_blank" rel="noopener noreferrer">Cornell’s number representation notes</a>.</p></section>
+  <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{tool.faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+  <CalendarRelated currentPath={path}/>
+  </article>
+ </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {convertNumberBase} from '../../../lib/number-base.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const el=<T extends HTMLElement=HTMLElement>(name:string)=>document.getElementById('base-'+name) as T;
+const form=el<HTMLFormElement>('form'), from=el<HTMLSelectElement>('from'),to=el<HTMLSelectElement>('to'),value=el<HTMLInputElement>('value'),copy=el<HTMLButtonElement>('copy'),copyFraction=el<HTMLButtonElement>('copy-fraction'),exactPanel=el('exact');
+const defaultFrom=form.dataset.defaultFrom!,defaultTo=form.dataset.defaultTo!,kind=form.dataset.kind;
+let result:ReturnType<typeof convertNumberBase>|null=null,version=0;
+const digits='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function hint(){
+ const b=Number(from.value), prefix=({2:'0b',8:'0o',16:'0x'} as Record<number,string>)[b];
+ const alphabet=b<=10?'0–'+digits[b-1]:'0–9 and A–'+digits[b-1];
+ el('input-note').textContent='Base '+b+' digits: '+alphabet+'. Optional minus sign, radix point'+(prefix?', or '+prefix+' prefix':'')+'. Up to 128 characters.';
+ value.placeholder='e.g. '+(b===2?'101101':b===8?'157':b===16?'FF':b===10?'42':b===3?'1120':'10');
+}
+function reset(){version++;result=null;for(const key of ['result','result-note','fraction','error','status'])el(key).textContent='';copy.disabled=true;copyFraction.disabled=true;exactPanel.hidden=true;value.removeAttribute('aria-invalid');hint();}
+function changeBase(changed:HTMLSelectElement){
+ const other=changed===from?to:from;
+ if(kind==='octal-converter'&&from.value!=='8'&&to.value!=='8')other.value='8';
+ if(from.value===to.value){const alt=Array.from(other.options).find(o=>o.value!==changed.value&&(kind!=='octal-converter'||changed.value==='8'||o.value==='8'));if(alt)other.value=alt.value;}
+ reset();
+}
+from.addEventListener('change',()=>changeBase(from));to.addEventListener('change',()=>changeBase(to));
+value.addEventListener('input',reset);
+el('swap').addEventListener('click',()=>{[from.value,to.value]=[to.value,from.value];reset()});
+el('clear').addEventListener('click',()=>{value.value='';from.value=defaultFrom;to.value=defaultTo;reset();value.focus();});
+form.addEventListener('submit',e=>{
+ e.preventDefault();reset();
+ try{
+  const r=convertNumberBase(value.value,Number(from.value),Number(to.value));result=r;
+  el('result').textContent=r.notation+(r.repeat===null&&!r.exact?'…':'');
+  el('result-note').textContent=r.exact?'Exact result in base '+r.to+'.':r.repeat!==null?'Repeating expansion. Digits in parentheses repeat indefinitely (not ordinary input notation).':'Approximation: truncated after 32 fractional digits, not rounded.';
+  el('fraction').textContent=r.exactFraction;exactPanel.hidden=false;copy.disabled=false;copyFraction.disabled=false;
+ }catch(err){el('error').textContent=err instanceof Error?err.message:'Enter a valid number.';value.setAttribute('aria-invalid','true');}
+});
+async function copyValue(exact=false){if(!result)return;const v=version;const text=exact?result.exactFraction:result.notation+(result.repeat===null&&!result.exact?'…':'');try{await copyWithFeedback(text);if(v===version)el('status').textContent='Result copied.';}catch{if(v===version)el('status').textContent='Clipboard unavailable. Select the result to copy manually.';}}
+copy.addEventListener('click',()=>copyValue());copyFraction.addEventListener('click',()=>copyValue(true));reset();
+</script>
+<style>
+.base-selects{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:end;margin-bottom:16px}.base-selects select{width:100%;box-sizing:border-box;min-height:50px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:10px 13px}.base-swap{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:50px;padding:9px 13px}.base-fields input,.base-fields output{min-height:72px;overflow-wrap:anywhere;word-break:break-word}.base-fields output{display:block}.base-exact{display:flex;align-items:center;gap:15px;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px;margin:12px 0}.base-exact[hidden]{display:none}.base-exact>div{min-width:0}.base-exact output{display:block;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:8px 0}.base-exact .note{margin:4px 0}.base-exact button{flex-shrink:0}.base-page #base-status{min-height:1em;margin:8px 0}.base-page table td{overflow-wrap:anywhere}.base-page .roman-table-wrap table{table-layout:fixed}
+@media(max-width:600px){.base-selects{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.base-selects .base-swap{grid-column:1/-1;grid-row:2;justify-self:start;min-height:40px}.base-selects select{font-size:.88rem}.base-exact{flex-wrap:wrap}.base-page .roman-table-wrap td,.base-page .roman-table-wrap th{padding:8px 6px;font-size:.79rem}}
+</style>
+</BaseLayout>

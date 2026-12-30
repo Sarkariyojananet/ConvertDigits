@@ -1,6 +1,80 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'scope', label: 'Scope of these terms' },
+  { id: 'verify', label: 'Verify important results' },
+  { id: 'limits', label: 'Conventions and limits' },
+  { id: 'local-files', label: 'Local files and downloads' },
+  { id: 'availability', label: 'Available tools and changes' },
+  { id: 'acceptable-use', label: 'Acceptable use' },
+  { id: 'licenses', label: 'Third-party links and licenses' },
+  { id: 'warranty', label: 'Disclaimers and liability' },
+  { id: 'updates', label: 'Privacy, contact and updates' }
+];
 ---
-<BaseLayout title="Terms of Use | ConvertDigits" description="Understand the limits of the ConvertDigits development preview and how to use its examples and conversion results." path="/terms/">
-<div class="wrap page"><h1>Terms of use</h1><p>ConvertDigits is currently a development preview. The available tools and explanatory material are intended for general reference and education.</p><h2>Check results for your purpose</h2><p>Number notation, date conventions and currency wording may differ between institutions. Confirm the required format against the relevant form, organisation or reference before using a result in an official document, deadline, or permanent inscription.</p><h2>Available tools and changes</h2><p>Only tools marked available are implemented. Planned entries are not promises of functionality or release dates. Tool limits and explanations may change during development.</p><h2>Privacy</h2><p>See the <a href="/privacy/">privacy page</a> for details of local input handling and the current preview. Final terms and contact information should be reviewed before the public launch.</p></div>
-</BaseLayout>
+<PolicyPage
+  title="Terms of Use | ConvertDigits"
+  description="Terms for using ConvertDigits, including reference-only scope, verification responsibility, tool limits, local downloads and open-source notices."
+  path="/terms/"
+  eyebrow="Terms and conditions"
+  heading="Terms of use"
+  lede="ConvertDigits provides browser-based conversion tools and reference guides for general education and everyday checks. Please read these terms before relying on a result for official, financial or permanent use."
+  sections={sections}
+>
+  <section id="scope">
+    <h2>Scope of these terms</h2>
+    <p>By using ConvertDigits, you agree to use the site under these terms. These terms cover the use of the website and its conversion tools. If you have questions about the service, contact us through the Contact us page.</p>
+  </section>
+
+  <section id="verify">
+    <h2>Verify results for your specific purpose</h2>
+    <p>Outputs and explanations are provided for general reference and education only. They do not constitute legal, financial, tax, accounting, banking, medical or religious advice.</p>
+    <ul>
+      <li><strong>Money and forms:</strong> Confirm cheque wording, currency names, rounding and required endings (such as “Only”) with your bank or receiving institution.</li>
+      <li><strong>Dates and observances:</strong> Cross-check historical records, government filings, contract deadlines and religious dates against the governing calendar authority or official record.</li>
+      <li><strong>Permanent inscriptions:</strong> Double-check spelling, Roman symbols, date order and lettering scale before engraving or tattooing.</li>
+      <li><strong>Software and technical values:</strong> Confirm bit width, signed vs unsigned representation and timestamp units (seconds vs milliseconds) in your target system.</li>
+    </ul>
+  </section>
+
+  <section id="limits">
+    <h2>Conventions and stated tool limits</h2>
+    <p>Different regions and disciplines use different rules. Each tool states its own scope, such as standard vs overline Roman notation, proleptic calendar extensions, astronomical estimates in the Hindu lunar date converter, tabular civil Hijri dates rather than local moon sighting, the bounded Nepali BS 2000–2083 month table, and currency wording without exchange rates. Using a tool outside its stated convention can produce a date or wording that does not match another source.</p>
+  </section>
+
+  <section id="local-files">
+    <h2>Local processing, custom files and downloads</h2>
+    <p>Conversion inputs, custom font previews, chart CSV downloads and calendar result PDFs are handled locally in your browser. If you load a font file into the Roman Numeral Tattoo &amp; Font Preview, you are responsible for ensuring you have the right to use that file. Check exported PDFs and CSVs before printing or sharing them.</p>
+  </section>
+
+  <section id="availability">
+    <h2>Available tools and site changes</h2>
+    <p>Only tools with working pages are currently implemented. Items labelled as planned in category guides are informational and do not promise a release date or feature set. Tools, limits, formulas and reference text may be updated, corrected or removed as development continues.</p>
+  </section>
+
+  <section id="acceptable-use">
+    <h2>Acceptable use</h2>
+    <p>You may use ConvertDigits for personal, educational and workplace reference. You agree not to interfere with hosting infrastructure, attempt to bypass security controls, introduce malicious code or republish the site's content or branding in a way that misleads others into thinking it is ConvertDigits.</p>
+  </section>
+
+  <section id="licenses">
+    <h2>Third-party links and open-source notices</h2>
+    <p>Links to external reference websites (such as official specifications, standards bodies and government documentation) are provided for convenience. ConvertDigits does not control those sites and is not responsible for their availability or content.</p>
+    <p>Certain client-side tools rely on open-source software and datasets under their respective licenses:</p>
+    <ul>
+      <li><a href="/licenses/astronomy-engine.txt">Astronomy Engine license notice</a> (MIT), used locally by the Hindu lunar converter.</li>
+      <li><a href="/licenses/nepali-date-converter.txt">Nepali BS dataset license notice</a> (MIT), bounding the Nepali BS 2000–2083 table.</li>
+      <li>PDF generation libraries (<code>pdf-lib</code>, <code>@pdf-lib/standard-fonts</code>, <code>@pdf-lib/upng</code>, <code>pako</code> and <code>tslib</code>), whose license notices are preserved inside the built PDF JavaScript bundle.</li>
+    </ul>
+  </section>
+
+  <section id="warranty">
+    <h2>Disclaimers and limitation of liability</h2>
+    <p>ConvertDigits is provided “as is” and “as available,” without warranties of any kind—express or implied—including accuracy for every regional convention, uninterrupted availability or fitness for a particular official purpose. To the extent permitted by applicable law, ConvertDigits is not liable for indirect, incidental or consequential loss arising from reliance on the site or its conversion outputs.</p>
+  </section>
+
+  <section id="updates">
+    <h2>Privacy, contact and updates</h2>
+    <p>See our <a href="/privacy/">privacy policy</a> to learn how browser storage and local inputs work, and our <a href="/editorial-guidelines/">editorial guidelines</a> for verification standards. Questions or correction reports can be sent via <a href="/contact/">Contact us</a>. Updates to these terms will appear on this page with a revised date.</p>
+  </section>
+</PolicyPage>
