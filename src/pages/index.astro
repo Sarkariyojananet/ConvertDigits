@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const categories=[
+{title:'Roman numerals',desc:'Read, convert and calculate using Roman numbers. Start with the two-way converter.',href:'/tools/roman-numerals/roman-numeral-converter/'},
+{title:'Dates & calendars',desc:'Convert dates between calendar systems, including Gregorian, Julian and regional calendars.'},
+{title:'Numbers in words',desc:'Spell out amounts in international and South Asian number formats, with currency wording.'},
+{title:'Number systems',desc:'Work with decimal, binary, hexadecimal and octal representations.'},
+{title:'Date & time',desc:'Calculate date intervals, workdays and time conversions.'}
+];
+---
+<BaseLayout title="ConvertDigits | Number, Roman Numeral & Date Tools" description="A growing collection of browser-based number, Roman numeral and date conversion tools. Start with the free Roman numeral converter.">
+  <div class="wrap">
+    <section class="hero">
+      <div><span class="eyebrow">Numbers · Dates · Notation</span><h1>Different formats.<br/>Same meaning.</h1><p class="lede">Convert numbers and dates into the notation you need. Start with Roman numerals; more specialized conversion tools will follow.</p><a class="button" href="/tools/roman-numerals/roman-numeral-converter/">Convert Roman numerals →</a><p class="note" style="margin-top:12px">Runs in your browser. No account required.</p></div>
+      <div class="hero-demo" aria-label="Example: 2026 equals MMXXVI"><span class="eyebrow">Conversion example</span><div class="demo-row"><small>Decimal number</small><span class="digits">2026</span></div><div class="demo-arrow" aria-hidden="true">↓</div><div class="demo-row"><small>Roman numeral</small><span class="digits">MMXXVI</span></div><p class="note">M + M + X + X + V + I = 2026</p></div>
+    </section>
+    <section class="section" id="categories"><h2>Explore conversion categories</h2><p>Only tested tools are marked available. Planned categories are a development roadmap.</p><div class="grid">
+      {categories.map(c=><article class="card"><span class="tag">{c.href?'Available':'Planned'}</span><h3>{c.title}</h3><p>{c.desc}</p>{c.href&&<a href={c.href}>Open converter →</a>}</article>)}
+    </div></section>
+  </div>
+</BaseLayout>

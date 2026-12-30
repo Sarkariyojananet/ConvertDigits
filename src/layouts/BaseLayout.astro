@@ -1,0 +1,26 @@
+---
+import '../styles/global.css';
+const { title, description, path = '/', canonical = true } = Astro.props;
+const canonicalUrl = new URL(path, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="robots" content="noindex, follow"/>
+    {canonical && <link rel="canonical" href={canonicalUrl.href}/>}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header><div class="wrap nav">
+      <a class="brand" href="/" aria-label="ConvertDigits home"><span class="mark" aria-hidden="true">1↔I</span>ConvertDigits</a>
+      <nav class="navlinks" aria-label="Main navigation"><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numerals</a><a href="/#categories">All categories</a><a href="/privacy/">Privacy</a></nav>
+    </div></header>
+    <main id="content"><slot/></main>
+    <footer class="footer"><div class="wrap"><p>ConvertDigits · Development preview</p><a href="/privacy/">Privacy</a></div></footer>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "convertdigits",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs",
+    "cf:preview": "npm run build && wrangler dev --local",
+    "cf:check": "npm run build && wrangler deploy --dry-run",
+    "cf:deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "7.5.5"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Roman Numeral Converter | Numbers to Roman Numerals" description="Convert integers from 1 to 3,999 into standard Roman numerals or decode Roman numerals back into numbers. See examples and validation rules." path="/tools/roman-numerals/roman-numeral-converter/">
+  <div class="wrap page">
+    <p class="breadcrumb"><a href="/">Home</a> / Roman numerals</p>
+    <span class="eyebrow">Roman numerals</span>
+    <h1>Roman numeral converter</h1><p class="lede">Turn a whole number into Roman numerals, or turn a Roman numeral back into a number.</p>
+    <section class="panel" aria-label="Roman numeral converter">
+      <form id="roman-form" class="fields">
+        <div><label for="direction">Conversion direction</label><select id="direction"><option value="to">Number → Roman numeral</option><option value="from">Roman numeral → Number</option></select></div>
+        <div><label for="value">Number or Roman numeral</label><input id="value" maxlength="20" value="2026" autocomplete="off" spellcheck="false" aria-describedby="range"/><p class="note" id="range">Use a standard integer from 1 to 3,999 or I to MMMCMXCIX.</p></div>
+        <div class="actions"><button type="submit">Convert</button><button class="secondary" type="button" id="clear">Clear</button></div>
+      </form>
+      <div class="result" role="status" aria-live="polite"><span id="result-label">Result</span><strong id="result">MMXXVI</strong></div>
+    </section>
+    <h2>How Roman numerals work</h2><p>Roman numerals use seven symbols: I, V, X, L, C, D and M. A smaller symbol before a larger one can represent subtraction: IV is four and IX is nine.</p>
+    <ul class="rules"><li>49 = XLIX (40 + 9)</li><li>99 = XCIX (90 + 9)</li><li>2026 = MMXXVI (2,000 + 20 + 6)</li></ul>
+    <h2>Frequently asked questions</h2>
+    <p><strong>Can I enter lowercase letters?</strong><br/>Yes. Lowercase inputs such as xiv are interpreted as XIV.</p>
+    <p><strong>Can Roman numerals represent zero?</strong><br/>This converter uses the conventional modern system, which represents positive whole numbers from 1 to 3,999. Zero, negative numbers, decimals and extended overline notation are not supported.</p>
+  </div>
+  <script>
+    import {toRoman,fromRoman} from '../../../lib/roman.mjs';
+    const form=document.querySelector<HTMLFormElement>('#roman-form')!;
+    const direction=document.querySelector<HTMLSelectElement>('#direction')!;
+    const input=document.querySelector<HTMLInputElement>('#value')!;
+    const label=document.querySelector<HTMLElement>('#result-label')!;
+    const result=document.querySelector<HTMLElement>('#result')!;
+    function reset(){label.textContent='Result';result.textContent='Enter a value to convert.';input.removeAttribute('aria-invalid');}
+    form.addEventListener('submit',e=>{e.preventDefault();try{result.textContent=String(direction.value==='to'?toRoman(input.value):fromRoman(input.value));label.textContent='Result';input.removeAttribute('aria-invalid');}catch(e){label.textContent='Check your input';result.textContent=e instanceof Error?e.message:'Invalid input.';input.setAttribute('aria-invalid','true');}});
+    input.addEventListener('input',reset);
+    direction.addEventListener('change',()=>{input.value='';input.placeholder=direction.value==='to'?'e.g. 2026':'e.g. MMXXVI';reset();input.focus();});
+    document.querySelector('#clear')?.addEventListener('click',()=>{input.value='';reset();input.focus();});
+  </script>
+</BaseLayout>

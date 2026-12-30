@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Development pages carry noindex in HTML. Sitemap added after launch approval.

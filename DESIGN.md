@@ -1,0 +1,2 @@
+# ConvertDigits design direction
+Clean numeric utility, distinct from Photo Resizer: pale blue-gray background, white cards, navy ink, cobalt accent; system typeface, geometric numeric mark. System light/dark theme, large inputs, clear result panel and visible keyboard focus. Maximum content width 1100px, mobile 16px gutters, tool page breadcrumb > H1 > purpose > working control > examples > constraints > FAQs. No intrusive advertising or imitation of competing sites. Verify accessibility and real result on desktop and mobile.
