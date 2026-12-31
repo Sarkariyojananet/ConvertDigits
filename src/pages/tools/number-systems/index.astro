@@ -2,8 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {categories} from '../../../data/categories';
 const category=categories.find(c=>c.id==='number-systems')!;
-const tools=category.tools;
-const available=tools.filter(t=>'href' in t);
+type ToolItem={readonly name:string;readonly desc:string;readonly href?:string};
+const tools:readonly ToolItem[]=category.tools;
+const available=tools.filter((t):t is ToolItem&{readonly href:string}=>typeof t.href==='string');
 const path='/tools/number-systems/';
 const title='Number System Converters | Binary, Decimal, Hexadecimal & Octal';
 const description='Understand binary, decimal, hexadecimal and octal conversions. Compare bases 2, 8, 10 and 16, translate text into UTF-8 binary bytes, and learn place-value formulas.';
@@ -40,7 +41,7 @@ const graph={'@context':'https://schema.org','@graph':[
   <aside class="words-sample" aria-label="The decimal number 42 represented in four number bases"><div class="sample-top"><span class="eyebrow">One number, four bases</span><span class="tag live-tag">Example</span></div><div class="sample-value">42<sub>10</sub></div><div class="words-sample-row"><div><span>Binary · base 2</span><strong>101010</strong></div><div><span>Octal · base 8</span><strong>52</strong></div><div><span>Decimal · base 10</span><strong>42</strong></div><div><span>Hexadecimal · base 16</span><strong>2A</strong></div></div><p>The base changes the written representation, not the quantity.</p></aside>
  </section>
  <section class="words-section" id="base-tools"><div class="words-section-head"><div><span class="eyebrow">Choose a converter</span><h2>Number bases, binary and Morse code tools</h2><p>Use a focused converter for a common pair of bases, a general base converter for other radices, the binary translator for encoded text, or the Morse translator for written dots and dashes. Each available converter has its own worked examples, supported inputs and clear result limits.</p></div><span class="words-count">{tools.length} tools</span></div>
- <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!('href' in t)&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag','href' in t?'live-tag':'plan-tag']}>{'href' in t?'Available':'Planned'}</span></div><h3>{'href' in t?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{'href' in t?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
+ <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!t.href&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag',t.href?'live-tag':'plan-tag']}>{t.href?'Available':'Planned'}</span></div><h3>{t.href?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{t.href?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
  </section>
  <section class="words-section" id="base-reference"><div class="words-section-head"><div><span class="eyebrow">Quick reference</span><h2>Number system conversion chart</h2><p>Compare familiar whole numbers in the four commonly used bases. The column heading identifies the base so the values are not ambiguous.</p></div></div>
  <div class="words-reference"><table><caption class="sr-only">Decimal, binary, octal and hexadecimal equivalents</caption><thead><tr><th scope="col">Decimal<br/>Base 10</th><th scope="col">Binary<br/>Base 2</th><th scope="col">Octal<br/>Base 8</th><th scope="col">Hex<br/>Base 16</th></tr></thead><tbody>{reference.map(r=><tr><th scope="row">{r[0]}</th>{r.slice(1).map(x=><td>{x}</td>)}</tr>)}</tbody></table></div>

@@ -148,6 +148,7 @@ function wrap(text,font,size,maxWidth){
  if(line||!output.length)output.push(line);
  return output;
 }
+/** @param {{ title: string; rows: string[][]; notes?: string[] }} options */
 export async function buildCalendarPdf({title,rows,notes=[]}){
  if(typeof title!=='string'||!title.trim()||!Array.isArray(rows)||!rows.length||rows.length>30||!Array.isArray(notes)||notes.length>12||rows.some(row=>!Array.isArray(row)||row.length!==2||String(row[0]).length>200||String(row[1]).length>1000)||notes.some(x=>String(x).length>1800))throw Error('No valid conversion result to save.');
  const {PDFDocument,StandardFonts,rgb}=await import('pdf-lib');
@@ -165,6 +166,7 @@ export async function buildCalendarPdf({title,rows,notes=[]}){
  if(notes.length){y-=12;room(30);page.drawText('Calculation notes',{x:MARGIN,y:y-10,size:11,font:bold,color:C.blue});y-=26;for(const note of notes){const lines=wrap(printable(note,regular),regular,10,A4[0]-2*MARGIN-12);for(const line of lines){room(15);page.drawText(line,{x:MARGIN+5,y:y-10,size:10,font:regular,color:C.muted});y-=15;}y-=7;}}
  return pdf.save();
 }
+/** @param {{ title: string; filename?: string; rows: string[][]; notes?: string[] }} options */
 export async function downloadCalendarPdf({title,filename,rows,notes=[]}){
  // Results are snapshots of the successful conversion, never the edited form fields.
  const bytes=await buildCalendarPdf({title,rows,notes});

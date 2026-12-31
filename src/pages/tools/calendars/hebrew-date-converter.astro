@@ -87,7 +87,7 @@ function monthOptions(keep=true){
  if(source.value==='gregorian'){
   month.disabled=false;month.replaceChildren(new Option('Select month',''),...GREGORIAN_MONTHS.map((label,i)=>new Option(label,String(i+1))));hint.textContent='';
  }else{
-  const y=Number(year.value.trim());let months=[];
+  const y=Number(year.value.trim());let months:ReturnType<typeof hebrewMonths>=[];
   if(/^\d{1,5}$/.test(year.value.trim())&&y>=MIN_HEBREW_YEAR&&y<=MAX_HEBREW_YEAR)months=hebrewMonths(y);
   month.disabled=months.length===0;
   month.replaceChildren(new Option(months.length?'Select month':'Enter Hebrew year first',''),...months.map(m=>new Option(m.label+' ('+m.days+' days)',m.key)));

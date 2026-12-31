@@ -34,7 +34,9 @@ function add(total,shift){
 }
 export function calculateTimeCard(rows,weeks=1){
   if(!Array.isArray(rows)||![1,2].includes(weeks)||rows.length!==weeks*7)throw new Error('Select one or two weeks and provide the matching day entries.');
-  const result={...empty(),weeks:Array.from({length:weeks},empty),rows:[]};
+  /** @type {Array<{gross:number,breaks:number,net:number}|null>} */
+  const rowResults=[];
+  const result={...empty(),weeks:Array.from({length:weeks},empty),rows:rowResults};
   rows.forEach((row,i)=>{
     if(!row||typeof row!=='object'||Array.isArray(row))throw new Error('Invalid day entry.');
     let shift;

@@ -38,3 +38,5 @@ html{scroll-behavior:smooth}
 :root[data-theme=dark] .copy-notice{background:#173e2c;color:#a9f6c5;border-color:#53b77f}
 :root[data-theme=dark] .copy-notice[data-state=error]{background:#482825;color:#ffd0c8;border-color:#bc756d}
 @media(max-width:600px){.copy-notice{left:12px;right:12px;top:12px;max-width:none;padding:12px 14px}}
+
+.analytics-preferences-link[hidden]{display:none!important}.site-footer .analytics-preferences-link{background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;line-height:inherit;min-height:0;box-shadow:none;transform:none}.site-footer .analytics-preferences-link:hover{text-decoration:underline}.site-footer .analytics-preferences-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}.policy-article .analytics-preferences-inline{font:inherit;min-height:40px;padding:7px 11px;border-radius:8px}

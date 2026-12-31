@@ -6,7 +6,7 @@ import {wordsToNumber} from '../../../lib/words-to-number.mjs';
 const path='/tools/number-words/words-to-number-converter/';
 const title='Words to Number Converter | Lakh, Crore & English Digits';
 const description='Convert English number words—including lakh, crore, million, billion and decimals—back into exact digits with both comma grouping styles.';
-const samples=['forty-two','one hundred and five','two crore fifty lakh','one million two hundred thousand','minus twelve point zero five','one lakh crore'].map(words=>({words,...wordsToNumber(words)}));
+const samples=['forty-two','one hundred and five','two crore fifty lakh','one million two hundred thousand','minus twelve point zero five','one lakh crore'].map(words=>({...wordsToNumber(words),words}));
 const faq=[
 {q:'How do I convert words to numbers?',a:'Type one English number phrase, such as two lakh fifty thousand, then click Convert. The tool returns the plain digits and Indian and international comma groupings where supported.'},
 {q:'Can I convert lakh and crore words into digits?',a:'Yes. One lakh equals 100,000 and one crore equals 10,000,000. Enter phrases such as two crore fifty lakh to get 25000000.'},

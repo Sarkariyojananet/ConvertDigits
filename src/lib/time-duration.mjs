@@ -11,6 +11,7 @@ export function formatDuration(value){
  const d=Math.floor(value/DAY),h=Math.floor(value%DAY/3600),m=Math.floor(value%3600/60),s=value%60;
  return (d?d+'d ':'')+h+'h '+m+'m '+s+'s';
 }
+/** @param {{ startTime: string; endTime: string; mode?: string; dayOffset?: string; startDate?: string; endDate?: string; breakMinutes?: string }} options */
 export function timeDuration({startTime,endTime,mode='clock',dayOffset='same',startDate='',endDate='',breakMinutes=''}={}){
  const start=parseClock(startTime,'Start time'),end=parseClock(endTime,'End time');
  let days;

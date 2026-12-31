@@ -10,6 +10,7 @@ export const CURRENCIES=Object.freeze({
  BDT:{name:'Bangladeshi taka',one:'taka',many:'taka',minorOne:'poisha',minorMany:'poisha',system:'indian'}
 });
 function formatCase(text,letterCase){if(letterCase==='lower')return text.toLowerCase();if(letterCase==='upper')return text.toUpperCase();if(letterCase==='title')return text.toLowerCase().replace(/\b[a-z]/g,l=>l.toUpperCase()).replace(/\bUs\b/g,'US');if(letterCase==='sentence')return text[0].toUpperCase()+text.slice(1);throw Error('Choose a valid letter case.');}
+/** @param {{ amount: any; currency?: string; system?: string; style?: string; letterCase?: string; only?: boolean; position?: string }} options */
 export function amountToWords({amount,currency='INR',system,style='plain',letterCase='sentence',only=true,position='after'}){
  if(!Object.hasOwn(CURRENCIES,currency))throw Error('Choose a supported currency.');
  const c=CURRENCIES[currency],s=system||c.system;

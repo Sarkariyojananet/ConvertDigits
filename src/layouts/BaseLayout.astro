@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { categories } from '../data/categories';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 const {
   title,
   description,
@@ -98,10 +99,11 @@ const currentCategory = categories.find(c => path.startsWith('/tools/'+c.id+'/')
         <div class="footer-about"><a class="brand" href="/"><span class="mark" aria-hidden="true">1↔I</span><span>ConvertDigits</span></a><p>Number and date conversions with visible rules, useful examples and honest limitations.</p><span class="footer-badge"><span aria-hidden="true">●</span> Browser-based tools</span></div>
         <div><h2>Explore categories</h2><ul>{categories.map(c=><li><a href={'/tools/'+c.id+'/'}>{c.title}</a></li>)}</ul></div>
         <div><h2>Quick access</h2><ul><li><a href="/tools/roman-numerals/roman-numeral-converter/">Roman numeral converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-calculator/">Roman numeral calculator</a></li><li><a href="/tools/roman-numerals/roman-numeral-date-converter/">Roman numeral date converter</a></li><li><a href="/tools/roman-numerals/roman-numeral-chart/">Roman numeral chart</a></li><li><a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">Tattoo &amp; font preview</a></li><li><a href="/#categories">All categories</a></li><li><a href="/#content">Back to homepage</a></li></ul></div>
-        <div><h2>About &amp; policies</h2><ul><li><a href="/about/">About ConvertDigits</a></li><li><a href="/contact/">Contact us</a></li><li><a href="/editorial-guidelines/">Editorial guidelines</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+        <div><h2>About &amp; policies</h2><ul><li><a href="/about/">About ConvertDigits</a></li><li><a href="/contact/">Contact us</a></li><li><a href="/editorial-guidelines/">Editorial guidelines</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms of use</a></li>{canonical&&<li><button type="button" data-analytics-preferences class="analytics-preferences-link" hidden>Privacy choices</button></li>}</ul></div>
       </div>
       <div class="footer-bottom"><p>&copy; {new Date().getUTCFullYear()} ConvertDigits.com. All rights reserved.</p></div>
     </div></footer>
+    {canonical&&<AnalyticsConsent/>}
     <div id="copy-notice" class="copy-notice" hidden aria-hidden="true">
       <svg class="copy-notice-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
       <svg class="copy-notice-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>

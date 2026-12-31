@@ -28,6 +28,7 @@ function elapsedDays(year){
 const HEBREW_EPOCH=dateToJdn({year:2023,month:9,day:16},'gregorian')-elapsedDays(5784);
 export function hebrewNewYearJdn(year){return HEBREW_EPOCH+elapsedDays(year);}
 export function hebrewYearLength(year){return hebrewNewYearJdn(year+1)-hebrewNewYearJdn(year);}
+/** @returns {Array<{ key: keyof typeof HEBREW_MONTH_LABELS; label: string; days: number; index: number }>} */
 export function hebrewMonths(year){
  const y=whole(year,MIN_HEBREW_YEAR,MAX_HEBREW_YEAR,'Hebrew year');
  const length=hebrewYearLength(y),leap=isHebrewLeapYear(y);

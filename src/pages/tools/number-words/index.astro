@@ -2,9 +2,10 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {categories} from '../../../data/categories';
 const category=categories.find(c=>c.id==='number-words')!;
-const tools=category.tools;
-const available=tools.filter(t=>'href' in t);
-const planned=tools.filter(t=>!('href' in t));
+type ToolItem={readonly name:string;readonly desc:string;readonly href?:string};
+const tools:readonly ToolItem[]=category.tools;
+const available=tools.filter((t):t is ToolItem&{readonly href:string}=>typeof t.href==='string');
+const planned=tools.filter(t=>!t.href);
 const path='/tools/number-words/';
 const title='Numbers in Words | Indian and International Number Converters';
 const description='Learn how to write numbers in English words, compare lakh and crore with million and billion, and explore number-to-words, words-to-number and amount-in-words tools.';
@@ -38,7 +39,7 @@ const graph={'@context':'https://schema.org','@graph':[
   <aside class="words-sample" aria-label="Example: one number in Indian and international formats"><div class="sample-top"><span class="eyebrow">One value, two ways to write it</span><span class="tag live-tag">Example</span></div><div class="sample-value">1,000,000</div><div class="words-sample-row"><div><span>International</span><strong>One million</strong><small>1,000,000</small></div><div><span>Indian</span><strong>Ten lakh</strong><small>10,00,000</small></div></div><p>Only the notation and scale name change, not the value.</p></aside>
  </section>
  <section class="words-section" id="word-tools"><div class="words-section-head"><div><span class="eyebrow">Tools for number formatting</span><h2>Choose the conversion you need</h2><p>Writing a number, reading words back into digits and spelling a currency amount are different tasks. Each tool has its own purpose.</p></div><span class="words-count">{tools.length} tools</span></div>
- <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!('href' in t)&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag','href' in t?'live-tag':'plan-tag']}>{'href' in t?'Available':'Planned'}</span></div><h3>{'href' in t?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{'href' in t?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
+ <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!t.href&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag',t.href?'live-tag':'plan-tag']}>{t.href?'Available':'Planned'}</span></div><h3>{t.href?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{t.href?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
  {planned.length>0&&<p class="note words-plan-note">Planned tools are shown for reference only. They will open when their conversion logic and supported limits have been tested.</p>}
  </section>
  <section class="words-section" id="number-systems"><div class="words-section-head"><div><span class="eyebrow">Number reference</span><h2>Indian vs international number names</h2><p>The position of the commas helps you read large numbers. Both systems describe the same quantity; they divide it into differently named groups.</p></div></div>

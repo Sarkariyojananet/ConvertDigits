@@ -2,8 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {categories} from '../../../data/categories';
 const category=categories.find(c=>c.id==='date-time')!;
-const tools=category.tools;
-const available=tools.filter(t=>'href' in t);
+type ToolItem={readonly name:string;readonly desc:string;readonly href?:string};
+const tools:readonly ToolItem[]=category.tools;
+const available=tools.filter((t):t is ToolItem&{readonly href:string}=>typeof t.href==='string');
 const path='/tools/date-time/';
 const title='Date & Time Calculators | Dates, Hours & Time Zones';
 const description='Calculate date differences, add or subtract days, track work hours, convert 12/24-hour time, compare time zones and read Unix timestamps or ISO week numbers.';
@@ -49,7 +50,7 @@ const graph={'@context':'https://schema.org','@graph':[
   <aside class="words-sample" aria-label="Example of the same moment in different time zones"><div class="sample-top"><span class="eyebrow">One moment, different clocks</span><span class="tag live-tag">Example</span></div><div class="sample-value">12:00 UTC</div><div class="words-sample-row"><div><span>London</span><strong>12:00</strong><small>UTC +00:00</small></div><div><span>India</span><strong>17:30</strong><small>UTC +05:30</small></div><div><span>New York</span><strong>07:00</strong><small>UTC −05:00</small></div><div><span>Dhaka</span><strong>18:00</strong><small>UTC +06:00</small></div></div><p>Example: 15 January 2027. Local times are shown for the same date and instant; seasonal offsets can change.</p></aside>
  </section>
  <section class="words-section" id="time-tools"><div class="words-section-head"><div><span class="eyebrow">Choose your calculation</span><h2>Date calculators and time converters</h2><p>Use the date difference calculator for elapsed days, the time duration calculator for hours and minutes, the business days calculator for a work schedule, or the time zone and timestamp tools when an exact instant matters. Each available calculator explains its counting rules, input limits and examples.</p></div><span class="words-count">{tools.length} tools</span></div>
- <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!('href' in t)&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag','href' in t?'live-tag':'plan-tag']}>{'href' in t?'Available':'Planned'}</span></div><h3>{'href' in t?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{'href' in t?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
+ <div class="words-tool-grid">{tools.map(t=><article class:list={['words-tool-card',!t.href&&'words-planned']}><div class="words-card-top"><span class="words-mark" aria-hidden="true">{info(t.name).mark}</span><span class:list={['tag',t.href?'live-tag':'plan-tag']}>{t.href?'Available':'Planned'}</span></div><h3>{t.href?<a href={t.href}>{t.name}</a>:t.name}</h3><p>{t.desc}</p><div class="words-card-bottom"><span>{info(t.name).label}</span>{t.href?<a href={t.href}>Open tool <span aria-hidden="true">→</span></a>:<span>In development</span>}</div></article>)}</div>
  </section>
  <section class="words-section" id="time-reference"><div class="words-section-head"><div><span class="eyebrow">Quick reference</span><h2>Examples: days, workweeks and time zones</h2><p>These examples show why the counting convention matters. Always check the date range, time zone and units before sharing a result.</p></div></div>
  <div class="words-reference"><table><caption class="sr-only">Examples of date and time calculations</caption><thead><tr><th scope="col">Calculation</th><th scope="col">Input</th><th scope="col">Result</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table></div>

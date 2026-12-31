@@ -2,9 +2,10 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {categories} from '../../../data/categories';
 const category=categories.find(c=>c.id==='calendars')!;
-const tools=category.tools;
-const available=tools.filter(t=>'href' in t);
-const planned=tools.filter(t=>!('href' in t));
+type ToolItem={readonly name:string;readonly desc:string;readonly href?:string};
+const tools:readonly ToolItem[]=category.tools;
+const available=tools.filter((t):t is ToolItem&{readonly href:string}=>typeof t.href==='string');
+const planned=tools.filter(t=>!t.href);
 const path='/tools/calendars/';
 const title='Date & Calendar Converters | Gregorian, Julian & More';
 const description='Convert Gregorian, Julian, Hindu, Saka, Hebrew, Hijri and Nepali dates. Compare calendar rules, check limits and save result PDFs locally.';
