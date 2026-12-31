@@ -11,7 +11,7 @@ const sections = [
 ---
 <PolicyPage
   title="Editorial Guidelines & Methodology | ConvertDigits"
-  description="How ConvertDigits specifies, tests and documents Roman numeral, calendar, number-word, number-system and date calculation tools, including known limits and corrections."
+  description="How ConvertDigits tests and documents Roman numeral, calendar, number-word, base and date tools with explicit rules and honest limits."
   path="/editorial-guidelines/"
   eyebrow="Methodology and standards"
   heading="Editorial guidelines"
@@ -50,7 +50,7 @@ const sections = [
           </tr>
           <tr>
             <th scope="row">Number systems</th>
-            <td>Uses exact integer arithmetic across binary, octal, decimal, hexadecimal and configurable bases. Repeating fractional expansions retain an exact rational reference, and guides clarify fixed-width and signed bit-pattern caveats.</td>
+            <td>Uses exact integer arithmetic across binary, octal, decimal, hexadecimal and configurable bases. Repeating fractional expansions retain an exact rational reference, and guides clarify fixed-width and signed bit-pattern caveats. Character encoding tests distinguish byte values from ordinary base arithmetic. Morse code tests check alphabet mappings, invalid groups, signal timing and the actual WAV export.</td>
           </tr>
           <tr>
             <th scope="row">Date &amp; time calculations</th>
@@ -65,7 +65,7 @@ const sections = [
   <section id="content">
     <h2>Content and search standards</h2>
     <ul>
-      <li><strong>People-first explanations:</strong> Guides focus on the task a reader came to solve—worked examples, common mix-ups (such as <code>05/06</code> date order or lakh vs million) and practical checks before using a result.</li>
+      <li><strong>People-first explanations:</strong> Guides focus on the task a reader came to solve: worked examples, common mix-ups (such as <code>05/06</code> date order or lakh vs million) and practical checks before using a result.</li>
       <li><strong>No thin duplicate pages:</strong> We do not generate separate low-value pages for individual numbers, dates or minor keyword permutations.</li>
       <li><strong>Plain, accurate writing:</strong> Explanations avoid hype, filler, keyword stuffing and unverified claims. We do not fabricate personal anecdotes, expert profiles or user reviews.</li>
       <li><strong>Honest tool status:</strong> Unbuilt features remain marked as planned in category guides and do not link to fake or empty converter routes.</li>
@@ -80,7 +80,7 @@ const sections = [
       <li><a href="https://packolkata.imd.gov.in/panchang/en/explanation" target="_blank" rel="noopener noreferrer">India Meteorological Department: Rashtriya Panchang explanation</a> (National Saka vs traditional lunar elements).</li>
       <li><a href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank" rel="noopener noreferrer">ISO 4217 Currency Codes</a> (currency codes and minor-unit structure).</li>
       <li><a href="https://www.cs.cornell.edu/courses/cs3410/2015fa/slides/03-numbers-and-arithmetic.pdf" target="_blank" rel="noopener noreferrer">Cornell CS 3410: Number representation notes</a> (binary, octal, hex and signed notation).</li>
-      <li><a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA Time Zone Database</a> (time-zone and daylight-saving rules reference).</li>
+      <li><a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/" target="_blank" rel="noopener noreferrer">ITU International Morse Code</a> (code patterns and signal timing).</li><li><a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA Time Zone Database</a> (time-zone and daylight-saving rules reference).</li>
     </ul>
   </section>
 

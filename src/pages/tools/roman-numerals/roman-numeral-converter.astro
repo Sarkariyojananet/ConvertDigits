@@ -5,7 +5,7 @@ import IssueNotice from '../../../components/IssueNotice.astro';
 import { toExtendedRoman, toCalculatorInput } from '../../../lib/roman-extended.mjs';
 const path='/tools/roman-numerals/roman-numeral-converter/';
 const title='Roman Numeral Converter | Roman Numerals to Numbers & Back';
-const description='Convert numbers to Roman numerals and Roman numerals to numbers instantly. Free two-way converter from 1 to 1,000,000 with overline notation, calculator-ready ASCII and worked examples.';
+const description='Convert numbers to Roman numerals and back from 1 to 1,000,000. Supports standard notation, overlines, underscore ASCII input and worked examples.';
 const symbols=[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]];
 const inputGroups=[
   {label:'Standard Roman symbols',rows:symbols.map(([letter,value])=>({roman:letter,value,input:letter}))},

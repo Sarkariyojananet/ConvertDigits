@@ -5,7 +5,7 @@ import CalendarRelated from '../../../components/CalendarRelated.astro';
 import {GREGORIAN_MONTHS,HIJRI_MONTHS,convertHijriDate,MAX_HIJRI_DATE} from '../../../lib/hijri-calendar.mjs';
 const path='/tools/calendars/hijri-gregorian-date-converter/';
 const title='Hijri to Gregorian Date Converter | Islamic Calendar Converter';
-const description='Convert Hijri (Islamic) dates to Gregorian dates and back with the tabular civil Islamic calendar. Includes Hijri month names, weekday, leap years, Julian day number and PDF download.';
+const description='Convert Hijri (Islamic) and Gregorian dates both ways using the tabular civil calendar. See month names, weekday, leap years, JDN and PDF export.';
 const examples=[[622,7,19],[2026,12,30],[2027,2,8],[2027,3,10],[2027,6,6]].map(([year,month,day])=>convertHijriDate({source:'gregorian',year,month,day}));
 const faqs=[
 {q:'How do I convert a Hijri date to a Gregorian date?',a:'Select Hijri calendar, choose the Islamic month, enter the day and AH year, then press Convert. The tool shows the Gregorian date for the corresponding civil day with additional calendar details.'},

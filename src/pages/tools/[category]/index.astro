@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { categories } from '../../../data/categories';
-export function getStaticPaths(){return categories.filter(c=>c.id!=='calendars'&&c.id!=='number-words'&&c.id!=='number-systems'&&c.id!=='date-time').map(c=>({params:{category:c.id},props:{category:c}}));}
+export function getStaticPaths(){return categories.filter(c=>c.id!=='roman-numerals'&&c.id!=='calendars'&&c.id!=='number-words'&&c.id!=='number-systems'&&c.id!=='date-time').map(c=>({params:{category:c.id},props:{category:c}}));}
 const {category:c}=Astro.props;
 ---
 <BaseLayout title={c.title+' | ConvertDigits'} description={c.summary} path={'/tools/'+c.id+'/'}>

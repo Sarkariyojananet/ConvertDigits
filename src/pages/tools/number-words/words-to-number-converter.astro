@@ -4,8 +4,8 @@ import IssueNotice from '../../../components/IssueNotice.astro';
 import CalendarRelated from '../../../components/CalendarRelated.astro';
 import {wordsToNumber} from '../../../lib/words-to-number.mjs';
 const path='/tools/number-words/words-to-number-converter/';
-const title='Words to Number Converter | English Words to Digits, Lakh & Crore';
-const description='Convert English number words to digits, including lakh, crore, million, billion and decimals. Read a written number exactly with Indian and international comma grouping.';
+const title='Words to Number Converter | Lakh, Crore & English Digits';
+const description='Convert English number words—including lakh, crore, million, billion and decimals—back into exact digits with both comma grouping styles.';
 const samples=['forty-two','one hundred and five','two crore fifty lakh','one million two hundred thousand','minus twelve point zero five','one lakh crore'].map(words=>({words,...wordsToNumber(words)}));
 const faq=[
 {q:'How do I convert words to numbers?',a:'Type one English number phrase, such as two lakh fifty thousand, then click Convert. The tool returns the plain digits and Indian and international comma groupings where supported.'},

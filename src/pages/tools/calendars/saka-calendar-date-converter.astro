@@ -4,7 +4,7 @@ import IssueNotice from '../../../components/IssueNotice.astro';
 import CalendarRelated from '../../../components/CalendarRelated.astro';
 import {GREGORIAN_MONTHS,SAKA_MONTHS,convertSakaDate,MIN_SAKA_YEAR,MAX_SAKA_YEAR,MIN_GREGORIAN_YEAR,MAX_GREGORIAN_YEAR} from '../../../lib/saka-calendar.mjs';
 const path='/tools/calendars/saka-calendar-date-converter/';
-const title='Indian National Saka Calendar Date Converter | Gregorian to Saka';
+const title='Indian National Saka Calendar Converter | AD & Saka';
 const description='Convert Gregorian dates to Indian National Saka calendar dates and back from 1957 onward. Includes Chaitra leap years, month names, weekday and worked examples.';
 const monthStarts=['22 March (21 March in a leap year)','21 April','22 May','22 June','23 July','23 August','23 September','23 October','22 November','22 December','21 January (following year)','20 February (following year)'];
 const samples=[[1957,3,22],[2024,3,21],[2024,4,20],[2026,3,22],[2026,12,30],[2027,3,21]].map(([year,month,day])=>convertSakaDate({source:'gregorian',year,month,day}));

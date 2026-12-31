@@ -4,7 +4,7 @@ import CalendarRelated from '../../../components/CalendarRelated.astro';
 import IssueNotice from '../../../components/IssueNotice.astro';
 const path='/tools/roman-numerals/roman-numeral-calculator/';
 const title='Roman Numeral Calculator | Add, Subtract, Multiply & Divide';
-const description='Calculate with Roman numerals or decimal numbers up to 1,000,000. Add, subtract, multiply and divide, including extended overline notation and underscore calculator input.';
+const description='Add, subtract, multiply and divide Roman numerals or decimal numbers up to 1,000,000 using overlines or underscore input, with exact fractions.';
 const romanSymbols=[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]];
 const inputGroups=[
   {label:'Standard Roman symbols',rows:romanSymbols.map(([letter,value])=>({roman:letter,value:Number(value),input:letter}))},

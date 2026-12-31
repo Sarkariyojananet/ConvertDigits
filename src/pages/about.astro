@@ -21,7 +21,7 @@ const totalLive = categoryStats.reduce((sum, c) => sum + c.live, 0);
   path="/about/"
   eyebrow="About the project"
   heading="About ConvertDigits"
-  lede="ConvertDigits is an independent web utility for converting numbers, notation systems, calendars and dates—with the rules, conventions and limits shown alongside each result."
+  lede="ConvertDigits is an independent web utility for converting numbers, notation systems, calendars, dates and written codes, with the rules, conventions and limits shown alongside each result."
   pageType="AboutPage"
   sections={sections}
 >
@@ -57,7 +57,7 @@ const totalLive = categoryStats.reduce((sum, c) => sum + c.live, 0);
     <h2>How we approach a conversion</h2>
     <ul>
       <li><strong>Value vs notation:</strong> Converting changes how a number or date is written, not the underlying quantity. For example, <code>100,000</code> and <code>one lakh</code> describe the same number; hexadecimal <code>2A</code> and decimal <code>42</code> represent the same value.</li>
-      <li><strong>Explicit conventions:</strong> Where multiple rules exist—such as day/month order, Indian vs international grouping, Purnimanta vs Amanta lunar months, or tabular Hijri vs observed moon sighting—the tool states which convention it uses.</li>
+      <li><strong>Explicit conventions:</strong> When multiple rules exist, the tool states its convention. Examples include day/month order, Indian and international number grouping, Purnimanta and Amanta lunar months, and tabular Hijri versus observed moon sighting.</li>
       <li><strong>Clear boundaries:</strong> Unsupported ranges, malformed Roman numerals, invalid calendar dates and extra currency decimals are rejected instead of silently rolled over or rounded.</li>
       <li><strong>Reference material alongside tools:</strong> Each working page includes worked examples, edge cases and FAQs explaining when a calculated answer should be cross-checked against an official source.</li>
     </ul>
@@ -65,8 +65,8 @@ const totalLive = categoryStats.reduce((sum, c) => sum + c.live, 0);
 
   <section id="privacy-licensing">
     <h2>Privacy, independence and open-source notices</h2>
-    <p>All active tools run locally on your device, including file-based features such as loading a font file in the Roman Numeral Tattoo &amp; Font Preview, exporting chart CSVs and generating calendar result PDFs. ConvertDigits does not run advertising, analytics or user tracking.</p>
-    <p>Where client-side tools rely on open-source data or libraries, license notices are preserved—including the <a href="/licenses/astronomy-engine.txt">Astronomy Engine license notice</a> and the <a href="/licenses/nepali-date-converter.txt">Nepali BS dataset license notice</a>, plus PDF library notices bundled with the PDF scripts.</p>
+    <p>All active tools run locally on your device, including file-based features such as loading a font file in the Roman Numeral Tattoo &amp; Font Preview, exporting chart CSVs, generating calendar result PDFs and saving Morse code as audio or text files. ConvertDigits does not run advertising, analytics or user tracking.</p>
+    <p>Where client-side tools rely on open-source data or libraries, license notices are preserved, including the <a href="/licenses/astronomy-engine.txt">Astronomy Engine license notice</a> and the <a href="/licenses/nepali-date-converter.txt">Nepali BS dataset license notice</a>, plus PDF library notices bundled with the PDF scripts.</p>
   </section>
 
   <section id="feedback">

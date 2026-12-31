@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { staticSlashRedirects } from './src/lib/static-redirects.mjs';
 
 const pdfLicense=readFileSync(new URL('./docs/PDF-LIBRARY-LICENSES.md',import.meta.url),'utf8').replace(/\*\//g,'* /');
 const pdfLicenseBanner={
@@ -19,5 +20,9 @@ const pdfLicenseBanner={
 export default defineConfig({
   site:'https://convertdigits.com',output:'static',trailingSlash:'always',
   build:{format:'directory'},
+  integrations:[{name:'canonical-static-redirects',hooks:{'astro:build:done':({dir})=>{
+    const sitemap=readFileSync(new URL('sitemap.xml',dir),'utf8');
+    writeFileSync(new URL('_redirects',dir),staticSlashRedirects(sitemap));
+  }}}],
   vite:{plugins:[pdfLicenseBanner]}
 });

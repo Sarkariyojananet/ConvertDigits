@@ -5,7 +5,7 @@ import CalendarRelated from '../../../components/CalendarRelated.astro';
 import {numberToWords} from '../../../lib/number-to-words.mjs';
 const path='/tools/number-words/number-to-words-converter/';
 const title='Number to Words Converter | Indian & International English';
-const description='Convert numbers to words in English using Indian lakh/crore or international million/billion notation. Spell whole numbers and decimals exactly, change case and copy the result.';
+const description='Convert whole numbers and decimals to English words using Indian lakh/crore or international million/billion notation. Change case and copy.';
 const exampleValues=['42','1001','150000','1000000','12345678','1000000000','1000000000000','-12.05'];
 const examples=exampleValues.map(number=>({number,international:numberToWords({number,system:'international'}).words,indian:numberToWords({number,system:'indian'}).words}));
 const faq=[

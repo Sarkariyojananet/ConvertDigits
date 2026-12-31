@@ -6,8 +6,8 @@ const tools=category.tools;
 const available=tools.filter(t=>'href' in t);
 const planned=tools.filter(t=>!('href' in t));
 const path='/tools/calendars/';
-const title='Date & Calendar Converters | Gregorian, Julian, Hindu, Saka & More';
-const description='Explore free Gregorian, Julian, Hindu, Saka, Hebrew, Hijri and Nepali calendar date converters. Compare calendar rules, check dates and download conversion results as PDFs.';
+const title='Date & Calendar Converters | Gregorian, Julian & More';
+const description='Convert Gregorian, Julian, Hindu, Saka, Hebrew, Hijri and Nepali dates. Compare calendar rules, check limits and save result PDFs locally.';
 const url=new URL(path,Astro.site).href;
 const meta=[
   {name:'Gregorian / Julian Date Converter',short:'JD',label:'Solar calendars',detail:'Gregorian, Julian and day number conversion',group:'Solar'},

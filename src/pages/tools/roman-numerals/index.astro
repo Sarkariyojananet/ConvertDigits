@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { categories } from '../../../data/categories';
+const category = categories.find(c => c.id === 'roman-numerals')!;
+const tools = category.tools;
+const available = tools.filter(t => 'href' in t);
+const path = '/tools/roman-numerals/';
+const title = 'Roman Numeral Tools | Converter, Calculator, Chart & Dates';
+const description = 'Convert Roman numerals up to 1,000,000, calculate sums, format dates, browse a 1–100 chart and preview tattoo lettering in one place.';
+const url = new URL(path, Astro.site).href;
+const toolMeta = [
+  { name: 'Roman Numeral Converter', mark: 'I↔1', label: 'Two-way · 1–1,000,000' },
+  { name: 'Roman Numeral Calculator', mark: '+−×', label: 'Arithmetic & fractions' },
+  { name: 'Roman Numeral Date Converter', mark: 'XIV', label: 'Gregorian years 1–3,999' },
+  { name: 'Roman Numeral Chart', mark: '100', label: '1–100 table & CSV export' },
+  { name: 'Roman Numeral Tattoo & Font Preview', mark: 'Aa', label: 'Fonts, styles & ink HEX' }
+];
+const info = (name: string) => toolMeta.find(x => x.name === name) || { mark: 'XI', label: 'Roman numerals' };
+const symbols = [
+  ['I', '1', 'I\u0305', '1,000', '_I'],
+  ['V', '5', 'V\u0305', '5,000', '_V'],
+  ['X', '10', 'X\u0305', '10,000', '_X'],
+  ['L', '50', 'L\u0305', '50,000', '_L'],
+  ['C', '100', 'C\u0305', '100,000', '_C'],
+  ['D', '500', 'D\u0305', '500,000', '_D'],
+  ['M', '1,000', 'M\u0305', '1,000,000', '_M']
+];
+const faqs = [
+  { q: 'Which Roman numeral tool should I use?', a: 'Use the converter for a single value up to 1,000,000, the calculator for arithmetic, the date converter for birthdays or anniversaries, the chart for quick reference or CSV export, and the tattoo preview to compare fonts and separators.' },
+  { q: 'How do numbers above 3,999 work in Roman numerals?', a: 'Standard modern notation stops at MMMCMXCIX (3,999). Above that, these numeric tools place a combining overline over a Roman symbol to multiply it by 1,000—so 4,000 is I\u0305V\u0305 (underscore input _I_V) and 1,000,000 is M\u0305 (_M). Date tools keep Gregorian years within 1–3,999.' },
+  { q: 'Why is 49 written XLIX instead of IL?', a: 'Standard subtractive notation allows only six pairs: IV, IX, XL, XC, CD and CM. I can sit before V or X, not L. Break 49 into 40 (XL) and 9 (IX) to get XLIX.' },
+  { q: 'Why do some clocks show IIII instead of IV?', a: 'IIII appears on many clock dials for historical and visual balance reasons. It is a real decorative convention, though the converter enforces modern standard IV so malformed inputs are not silently accepted.' },
+  { q: 'What should I check before engraving or tattooing a Roman date?', a: 'Confirm the original date order first—05/06/2026 means 5 June in DD/MM/YYYY and May 6 in MM/DD/YYYY. Check each part separately, verify the font distinguishes I from l, and review any overlines with your artist.' }
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'CollectionPage', '@id': url + '#page', url, name: title, description, inLanguage: 'en', breadcrumb: { '@id': url + '#breadcrumb' }, mainEntity: { '@id': url + '#tools' } },
+    { '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://convertdigits.com/' }, { '@type': 'ListItem', position: 2, name: 'Roman numerals', item: url }] },
+    { '@type': 'ItemList', '@id': url + '#tools', numberOfItems: available.length, itemListElement: available.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: new URL(t.href, Astro.site).href })) },
+    { '@type': 'FAQPage', '@id': url + '#faq', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+  ]
+};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap category-page roman-hub">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Roman numerals</span></nav>
+  <section class="roman-hub-hero">
+    <div class="roman-hub-copy">
+      <span class="eyebrow">Roman notation tools</span>
+      <h1>Roman numerals</h1>
+      <p class="lede">Read a numeral on a clock or monument, write a birthday in Roman lettering, run arithmetic or generate a chart up to 1,000,000. Choose the tool that fits the job.</p>
+      <div class="roman-hub-actions">
+        <a class="button" href="#roman-tools">Explore Roman tools</a>
+        <a class="roman-hub-link" href="#roman-reference">See symbols &amp; rules ↓</a>
+      </div>
+      <div class="roman-hub-trust"><span>✓ Standard 1–3,999</span><span>✓ Overlines to 1,000,000</span><span>✓ Runs in browser</span></div>
+    </div>
+    <aside class="roman-hub-sample" aria-label="Worked Roman numeral examples">
+      <div class="sample-top"><span class="eyebrow">Quick examples</span><span class="tag live-tag">Modern notation</span></div>
+      <div class="sample-list">
+        <a href="/tools/roman-numerals/roman-numeral-converter/"><span>Standard year</span><strong>2026 → MMXXVI</strong></a>
+        <a href="/tools/roman-numerals/roman-numeral-chart/"><span>Subtractive pair</span><strong>49 → XLIX</strong></a>
+        <a href="/tools/roman-numerals/roman-numeral-converter/"><span>Extended overline</span><strong>4,000 → I&#772;V&#772; (_I_V)</strong></a>
+      </div>
+      <p>Underscore input lets you type overlined thousands on any keyboard.</p>
+    </aside>
+  </section>
+
+  <section class="roman-hub-section" id="roman-tools">
+    <div class="roman-hub-head">
+      <div><span class="eyebrow">Choose a tool</span><h2>All Roman numeral converters and guides</h2><p>Each tool focuses on one task, with explicit input rules, worked examples and copy controls.</p></div>
+      <span class="roman-hub-count">{available.length} available</span>
+    </div>
+    <div class="roman-hub-grid">
+      {available.map(t => (
+        <article class="roman-hub-card">
+          <div class="card-top"><span class="roman-hub-mark" aria-hidden="true">{info(t.name).mark}</span><span class="tag live-tag">Available</span></div>
+          <h3><a href={t.href}>{t.name}</a></h3>
+          <p>{t.desc}</p>
+          <div class="card-bottom"><span>{info(t.name).label}</span><a href={t.href} aria-label={'Open ' + t.name}>Open tool <span aria-hidden="true">→</span></a></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="roman-hub-section" id="roman-reference">
+    <div class="roman-hub-head">
+      <div><span class="eyebrow">Symbol reference</span><h2>Standard and extended Roman numeral values</h2><p>Seven letters cover 1 through 3,999. Placing an overline over a letter multiplies it by 1,000 in the extended numeric tools.</p></div>
+    </div>
+    <div class="roman-hub-table">
+      <table>
+        <caption class="sr-only">Standard and overlined Roman numeral symbols and ASCII inputs</caption>
+        <thead><tr><th scope="col">Symbol</th><th scope="col">Value</th><th scope="col">Overlined (×1,000)</th><th scope="col">Value</th><th scope="col">ASCII input</th></tr></thead>
+        <tbody>
+          {symbols.map(row => (
+            <tr>
+              <th scope="row" class="sym">{row[0]}</th>
+              <td>{row[1]}</td>
+              <td class="sym">{row[2]}</td>
+              <td>{row[3]}</td>
+              <td><code>{row[4]}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="roman-hub-notes">
+      <article class="note-card">
+        <h3>Subtractive pairs and modern rules</h3>
+        <p>Add symbols left to right except for six subtraction pairs: <strong>IV</strong> (4), <strong>IX</strong> (9), <strong>XL</strong> (40), <strong>XC</strong> (90), <strong>CD</strong> (400) and <strong>CM</strong> (900). I, X, C and M repeat up to three times in a row; V, L and D do not repeat. Read more on the <a href="/tools/roman-numerals/roman-numeral-converter/#rules">Roman numeral converter rules</a>.</p>
+      </article>
+      <article class="note-card">
+        <h3>Dates, tattoos and engravings</h3>
+        <p>Roman numeral dates convert the day, month and year separately—never as one combined number. Choose day-month-year or month-day-year deliberately before engraving. Compare layouts in the <a href="/tools/roman-numerals/roman-numeral-date-converter/">date converter</a> and check typefaces in the <a href="/tools/roman-numerals/roman-numeral-tattoo-font-preview/">tattoo &amp; font preview</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="roman-hub-section" id="faq">
+    <span class="eyebrow">Common questions</span>
+    <h2>Roman numeral FAQs</h2>
+    <div class="faq-stack">{faqs.map(f => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+  </section>
+
+  <section class="roman-hub-section">
+    <h2>Related conversion categories</h2>
+    <div class="roman-hub-related">
+      {categories.filter(c => c.id !== 'roman-numerals').map(c => <a href={'/tools/' + c.id + '/'}>{c.title}<span aria-hidden="true">→</span></a>)}
+    </div>
+  </section>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<style>
+  .roman-hub{padding-top:24px;padding-bottom:44px}
+  .roman-hub-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:center;padding:28px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 12px 34px #17223d0b}
+  .roman-hub-copy{min-width:0}
+  .roman-hub-copy h1{font-size:clamp(2.1rem,4.8vw,3.4rem);line-height:1.1;margin:9px 0 12px}
+  .roman-hub-copy .lede{font-size:1.02rem;line-height:1.68;max-width:60ch}
+  .roman-hub-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+  .roman-hub-link{font-size:.92rem;font-weight:650;color:var(--accent);text-underline-offset:3px}
+  .roman-hub-trust{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;color:var(--muted);font-size:.82rem;font-weight:650}
+  .roman-hub-sample{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:17px}
+  .sample-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px;flex-wrap:wrap}
+  .sample-list{display:grid;gap:8px}
+  .sample-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:11px 13px;text-decoration:none;color:var(--ink)}
+  .sample-list a:hover{border-color:var(--accent)}
+  .sample-list span{font-size:.8rem;color:var(--muted);font-weight:600}
+  .sample-list strong{font-size:.96rem;color:var(--accent);font-weight:780;white-space:nowrap}
+  .roman-hub-sample p{font-size:.82rem;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .roman-hub-section{margin-top:30px;scroll-margin-top:20px}
+  .roman-hub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:16px}
+  .roman-hub-head h2,.roman-hub-section>h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:5px 0 8px}
+  .roman-hub-head p{margin:0;max-width:74ch;color:var(--muted)}
+  .roman-hub-count{white-space:nowrap;background:var(--soft);color:var(--accent);font-weight:700;font-size:.82rem;border-radius:30px;padding:7px 12px}
+  .roman-hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .roman-hub-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:16px;min-height:210px}
+  .roman-hub-card:hover{border-color:var(--accent)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .roman-hub-mark{display:grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:11px;background:var(--soft);color:var(--accent);font-weight:800;font-size:.98rem}
+  .roman-hub-card h3{font-size:1.08rem;line-height:1.35;margin:14px 0 7px}
+  .roman-hub-card h3 a{color:var(--ink);text-decoration:none}
+  .roman-hub-card h3 a:hover{color:var(--accent)}
+  .roman-hub-card p{font-size:.91rem;color:var(--muted);line-height:1.58;margin:0 0 14px}
+  .card-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;padding-top:12px;border-top:1px solid var(--line);margin-top:auto;font-size:.8rem;color:var(--muted)}
+  .card-bottom a{font-weight:750;text-decoration:none;color:var(--accent)}
+  .card-bottom a:hover{text-decoration:underline}
+  .roman-hub-table{border:1px solid var(--line);border-radius:13px;overflow-x:auto;background:var(--surface)}
+  .roman-hub-table table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}
+  .roman-hub-table th,.roman-hub-table td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .roman-hub-table thead th{background:var(--soft);color:var(--ink);font-weight:750}
+  .roman-hub-table tbody tr:last-child>*{border-bottom:0}
+  .roman-hub-table .sym{font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;color:var(--accent);font-weight:700}
+  .roman-hub-table code{font:650 .9rem/1.4 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+  .roman-hub-notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .note-card{border:1px solid var(--line);border-radius:13px;padding:17px;background:var(--surface)}
+  .note-card h3{margin:0 0 8px;font-size:1.1rem}
+  .note-card p{font-size:.93rem;color:var(--muted);line-height:1.65;margin:0}
+  .note-card strong{color:var(--ink)}
+  .roman-hub-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+  .roman-hub-related a{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--surface);padding:10px 12px;border-radius:9px;color:var(--ink);font-weight:650;font-size:.9rem;text-decoration:none}
+  .roman-hub-related a:hover{border-color:var(--accent);color:var(--accent)}
+  .roman-hub-related span{color:var(--accent)}
+  .roman-hub .faq-stack{margin-top:13px}
+  @media(max-width:850px){.roman-hub-hero{grid-template-columns:1fr;gap:18px}.roman-hub-sample{max-width:500px}.roman-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.roman-hub{padding-top:16px;padding-bottom:36px}.roman-hub-hero{padding:17px}.roman-hub-copy h1{font-size:1.95rem}.roman-hub-grid,.roman-hub-notes,.roman-hub-related{grid-template-columns:1fr}.roman-hub-card{min-height:0;padding:14px}.card-bottom a{display:inline-flex;align-items:center;min-height:38px}.roman-hub-head{flex-wrap:wrap}.roman-hub-table th,.roman-hub-table td{padding:8px 7px;font-size:.82rem}.sample-list a{flex-wrap:wrap}}
+</style>
+</BaseLayout>

@@ -165,8 +165,8 @@ export const categories = [
     "id": "number-systems",
     "title": "Number system converters",
     "icon": "1010",
-    "tag": "5 working tools",
-    "summary": "Convert binary, decimal, hexadecimal and octal values, or translate text to binary UTF-8 bytes.",
+    "tag": "6 working tools",
+    "summary": "Convert binary, decimal, hexadecimal and octal values, translate text to binary bytes or generate International Morse code.",
     "example": "1010₂ = 10₁₀",
     "intro": "A written number depends on its base. In base two, the digits are 0 and 1. In base sixteen, the letters A through F represent values 10 through 15. Converting changes the representation, not the numeric value.",
     "examples": [
@@ -207,6 +207,11 @@ export const categories = [
         "name": "Binary Translator",
           "href": "/tools/number-systems/binary-translator/",
           "desc": "Translate text and binary; inspect ASCII, UTF-8, UTF-16, hexadecimal and Unicode code points."
+        },
+        {
+          "name": "Morse Code Translator",
+          "href": "/tools/number-systems/morse-code-translator/",
+          "desc": "Translate English to Morse code or decode dots and dashes, play adjustable-speed audio and download WAV."
         },
         {
           "name": "Base Converter",

@@ -27,7 +27,10 @@ export function fromExtendedRoman(input){
     if(t.length===2){if(ordinary)throw Error('Overlined thousands must come before ordinary Roman symbols.');high+=t.startsWith('_')?t[1]:t[0];}
     else {ordinary=true;low+=t;}
   }
-  if(!high)return fromRoman(low);
+  if(!high){
+    try{return fromRoman(low);}
+    catch{throw Error('Enter a valid Roman numeral from 1 to 1,000,000 (I to M\u0305). Use standard letters through MMMCMXCIX (e.g., XIV), or overlines / underscore prefixes for thousands (e.g., I\u0305V\u0305 or _I_V for 4,000).');}
+  }
   const h=fromRoman(high),l=low?fromRoman(low):0;
   if(h>1000||l>=1000||h*1000+l>MAX_EXTENDED_ROMAN)
     throw Error('Use overlined thousands followed by at most 999 ordinary units, up to 1,000,000 total.');

@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IssueNotice from '../../../components/IssueNotice.astro';
+import CalendarRelated from '../../../components/CalendarRelated.astro';
+import { MORSE } from '../../../lib/morse-code.mjs';
+const path='/tools/number-systems/morse-code-translator/';
+const title='Morse Code Translator, Generator & Decoder | ConvertDigits';
+const description='Translate English text to Morse code or decode dots and dashes. Play adjustable-speed Morse audio, download WAV, and use the alphabet chart for free.';
+const url=new URL(path,Astro.site).href;
+const letters=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+const digits=Array.from('0123456789');
+const punctuation=Object.keys(MORSE).filter(k=>!letters.includes(k)&&!digits.includes(k));
+const faqs=[
+ {q:'How do I translate English to Morse code?',a:'Choose Text to Morse, enter letters A-Z, digits or supported punctuation, then click Translate. Separate words appear with a slash between them. Copy the code or listen to the same message.'},
+ {q:'How do I decode Morse code into English?',a:'Choose Morse to text and paste dots and dashes. Leave a space between each letter and use a slash between words. The tool rejects unrecognized groups instead of guessing where one character ends.'},
+ {q:'What is SOS in Morse code?',a:'The letters S O S are written ... --- ... with letter spaces. The distress prosign is transmitted as a single continuous group ...---...; this text translator instead uses three separate alphabet characters.'},
+ {q:'Can I download Morse code audio?',a:'Yes. After translating, adjust the speed, pitch and volume, then select Download WAV. An uncompressed mono WAV file is created in your browser. Audio is limited to three minutes.'},
+ {q:'What do the spaces and slash mean?',a:'A single space separates characters in this written notation. A slash separates words, whereas -..-. is the actual slash punctuation character. Multiple whitespace characters between letters are treated as one separator.'},
+ {q:'Can this Morse decoder listen to a recording?',a:'No. It decodes written dots and dashes. It also generates sound from a valid message, but it does not recognize an uploaded audio recording, microphone signal or flashing light.'},
+ {q:'Does Morse code preserve lowercase and uppercase?',a:'No. International Morse letters do not distinguish case; decoded A-Z letters are uppercase. The translator also normalizes ordinary whitespace into word boundaries and accepts common curly quotes and dash variants.'},
+ {q:'Is Morse code the same as encryption?',a:'No. Anyone with the alphabet can read it. Do not use Morse to protect passwords or private messages; it changes representation, not confidentiality.'}
+];
+const examples=[
+ ['HELLO','.... . .-.. .-.. ---'],
+ ['SOS','... --- ...'],
+ ['THANK YOU','- .... .- -. -.- / -.-- --- ..-'],
+ ['2027','..--- ----- ..--- --...'],
+ ['A/B','.- -..-. -...']
+];
+const schema={'@context':'https://schema.org','@graph':[
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',breadcrumb:{'@id':url+'#breadcrumb'},mainEntity:{'@id':url+'#tool'}},
+ {'@type':'WebApplication','@id':url+'#tool',name:'Morse Code Translator',alternateName:['Morse Code Generator','Morse Code Decoder','English to Morse Code'],url,description,applicationCategory:'UtilitiesApplication',operatingSystem:'Any modern web browser',browserRequirements:'JavaScript enabled',isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'USD'}},
+ {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://convertdigits.com/'},{'@type':'ListItem',position:2,name:'Number system converters',item:'https://convertdigits.com/tools/number-systems/'},{'@type':'ListItem',position:3,name:'Morse Code Translator',item:url}]},
+ {'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))}
+]};
+---
+<BaseLayout title={title} description={description} path={path}>
+<div class="wrap roman-page morse-page">
+ <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/number-systems/">Number system converters</a> / <span aria-current="page">Morse Code Translator</span></nav>
+ <header class="roman-intro"><span class="eyebrow">Text and signal codes</span><h1>Morse Code Translator</h1><p class="lede">Turn English text into dots and dashes, or decode a Morse message back into readable letters. Listen to the signal, adjust its speed and save a WAV recording. Use the <a href="#morse-chart">Morse code alphabet chart</a> to check individual letters.</p></header>
+ <section class="roman-tool morse-compact-tool" aria-labelledby="morse-heading">
+  <div class="roman-tool-head"><div><h2 id="morse-heading">Translate and listen to Morse code</h2><p>Choose a direction, enter a message and click Translate.</p></div><span class="tag live-tag">Free &#183; runs in browser</span></div>
+  <form id="morse-form" novalidate>
+   <fieldset class="morse-direction"><legend>Conversion direction</legend><label><input type="radio" name="morse-direction" value="encode" checked/><span><strong>Text to Morse</strong><small>ABC &#8594; .- -... -.-.</small></span></label><label><input type="radio" name="morse-direction" value="decode"/><span><strong>Morse to text</strong><small>... --- ... &#8594; SOS</small></span></label></fieldset>
+   <div class="morse-columns">
+    <div class="morse-field"><label id="morse-input-label" for="morse-input">English text</label><textarea id="morse-input" rows="6" placeholder="Enter a message, such as HELLO" maxlength="10000" spellcheck="false" autocomplete="off" aria-describedby="morse-hint morse-error"></textarea><p class="note" id="morse-hint">A-Z, digits and supported punctuation. Up to 1,000 text characters.</p>
+     <div id="morse-keys" class="morse-keys" hidden aria-label="Morse keyboard"><button type="button" class="secondary" data-insert=".">Dot .</button><button type="button" class="secondary" data-insert="-">Dash -</button><button type="button" class="secondary" data-insert=" ">Space</button><button type="button" class="secondary" data-insert=" / ">Word /</button><button type="button" class="secondary" data-insert="back">Backspace</button></div>
+    </div>
+    <div class="morse-field"><label id="morse-output-label" for="morse-output">Morse code result</label><textarea id="morse-output" readonly rows="6" spellcheck="false" aria-describedby="morse-count"></textarea><p class="note" id="morse-count" role="status"></p></div>
+   </div>
+   <div class="morse-examples"><span>Try an example:</span>{examples.slice(0,4).map(([label,code])=><button type="button" class="secondary" data-sample={label} data-code={code}>{label}</button>)}</div>
+   <p id="morse-error" role="alert" class="roman-error"></p>
+   <div class="roman-actions morse-actions"><button type="submit">Translate</button><button type="button" class="secondary" id="morse-clear">Clear</button><button type="button" class="secondary copy-button" id="morse-copy" disabled>Copy result</button><button type="button" class="secondary" id="morse-text-download" disabled>Download text</button></div>
+   <p id="morse-status" class="note" role="status"></p>
+   <div class="morse-audio">
+    <div class="morse-audio-head"><div><h3>Morse audio generator</h3><p>Set the pace and tone. Audio plays only on request.</p></div><span id="morse-length" class="morse-duration">0.0 sec</span></div>
+    <div class="morse-settings">
+     <label for="morse-speed">Speed <output id="morse-speed-val">20 WPM</output><input id="morse-speed" type="range" min="5" max="40" value="20" step="1"/></label>
+     <label for="morse-pitch">Pitch <output id="morse-pitch-val">600 Hz</output><input id="morse-pitch" type="range" min="300" max="1000" value="600" step="25"/></label>
+     <label for="morse-volume">Volume <output id="morse-volume-val">50%</output><input id="morse-volume" type="range" min="0" max="100" value="50" step="5"/></label>
+    </div>
+    <div class="morse-controls"><button type="button" id="morse-play" disabled>Play audio</button><button type="button" id="morse-pause" class="secondary" disabled>Pause</button><button type="button" id="morse-stop" class="secondary" disabled>Stop</button><button type="button" id="morse-wav" class="secondary" disabled>Download WAV</button></div>
+    <p id="morse-audio-status" class="note" role="status">Translate a message first. Maximum audio length: 3 minutes.</p>
+   </div>
+  </form>
+  <noscript><p>Enable JavaScript to translate or create audio. The chart below is available without JavaScript.</p></noscript>
+  <div class="roman-tool-foot"><span>&#10003; International Morse</span><span>&#10003; Local audio generation</span><span>&#10003; No upload required</span></div>
+ </section>
+ <IssueNotice toolPath={path}/>
+ <section class="morse-chart-section" id="morse-chart"><div class="roman-tool-head"><div><h2>Morse code alphabet and numbers</h2><p>Find a letter or digit quickly. Each card displays the exact dot-and-dash sequence used by the translator.</p></div></div>
+  <div class="morse-chart-groups">
+   <div class="morse-chart-group morse-letters"><h3>Alphabet <span>A–Z</span></h3><div class="morse-chart" aria-label="Morse alphabet">{letters.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
+   <div class="morse-chart-group morse-digits"><h3>Numbers <span>0–9</span></h3><div class="morse-chart" aria-label="Morse digits">{digits.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
+   <div class="morse-chart-group morse-punct"><h3>Punctuation</h3><div class="morse-chart" aria-label="Morse punctuation">{punctuation.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
+  </div>
+  <p class="note">The slash between words is a written separator, not a transmitted sound. The slash character itself has the code -..-.</p>
+ </section>
+ <div class="roman-guide">
+  <aside class="roman-contents"><h2>On this page</h2><a href="#text-to-morse">English to Morse code</a><a href="#morse-to-text">Morse code decoder</a><a href="#morse-chart">Alphabet and numbers</a><a href="#learn-alphabet">Reading the alphabet</a><a href="#examples">Worked examples</a><a href="#sound">Listen and download audio</a><a href="#limits">Supported inputs</a><a href="#faq">FAQs</a></aside>
+  <article class="roman-article">
+   <section id="text-to-morse"><h2>How to convert English text to Morse code</h2><p>A dot is a short signal and a dash is a longer one. Each letter has its own pattern: E needs one dot, T needs one dash, and A is a dot followed by a dash. When you write a message, keep those patterns separate or the reader will not know which letters you meant.</p><ol class="roman-steps"><li>Choose <strong>Text to Morse</strong> and type the message.</li><li>Click Translate to generate the sequence. A space separates letters and a slash separates words.</li><li>Copy the result or play the audio to hear the same sequence.</li></ol><p>Try the message HI. H is four short marks (....) and I is two (..), so the result is <code>.... ..</code>. Joining them into six uninterrupted dots would no longer identify the two letters.</p></section>
+   <section id="morse-to-text"><h2>How to decode Morse code into text</h2><p>Choose Morse to text, paste the dots and dashes and click Translate. For example, <code>... --- ...</code> becomes SOS. Use the on-screen keys if typing the symbols on a phone is awkward. The decoder also accepts common centered dots and Unicode dashes.</p><p>The translator reports a specific invalid group instead of inventing an answer. If a message from a puzzle or game does not decode, check whether the spaces disappeared when you copied it. A printed slash between groups indicates a word boundary; the literal slash in text has its own pattern.</p></section>
+   <section id="learn-alphabet"><h2>How to read the Morse code alphabet</h2><p>Instead of committing all 26 patterns to memory at once, begin with E and T. E is a single short beat; T is one long beat. Add A (.-) and N (-.) next. These two letters contain the same marks in reverse order, so learning their rhythm helps you distinguish them without counting on your fingers.</p><h3>What are dit and dah?</h3><p>When Morse operators describe a signal aloud, they often say <strong>dit</strong> for a short mark and <strong>dah</strong> for a long mark. Inside a character, the pronunciation of a short mark is often shortened to “di.” For example, A sounds like di-dah, while N sounds like dah-dit. Listen to both with the same audio speed, then try recognizing the difference without looking at the text.</p><div class="roman-table-wrap"><table><caption>Four useful pairs for listening practice</caption><thead><tr><th scope="col">Pair</th><th scope="col">Patterns</th><th scope="col">What to notice</th></tr></thead><tbody><tr><td>E / T</td><td><code>. / -</code></td><td>Short versus long</td></tr><tr><td>A / N</td><td><code>.- / -.</code></td><td>Reversed rhythm</td></tr><tr><td>S / O</td><td><code>... / ---</code></td><td>Three short or three long marks</td></tr><tr><td>H / 5</td><td><code>.... / .....</code></td><td>Four versus five short marks</td></tr></tbody></table></div><p>Common English letters such as E and T have short representations, while many less frequent letters require more marks. Digits follow a more regular five-mark pattern: 1 starts with one dot and four dashes, 2 starts with two dots and three dashes, and so on until 5 is all dots. From 6 onwards, leading dashes take the place of dots. Zero is five dashes. This structure makes numbers easier to learn as a sequence.</p><h3>Why some radio signals do not fit ordinary letters</h3><p>Operators also use procedural signs, or prosigns, to manage a conversation. Some combine letters into one uninterrupted pattern, rather than transmitting them as separate characters. That distinction matters: writing two letters with a gap is not the same as transmitting their combined signal. The converter above handles the standard English letters, numbers and listed punctuation. It does not try to decide whether an unfamiliar unspaced signal is an operator instruction.</p></section>
+   <section id="examples"><h2>Common Morse messages and examples</h2><div class="roman-table-wrap"><table><caption>English text and its International Morse representation</caption><thead><tr><th scope="col">Message</th><th scope="col">Dots and dashes</th></tr></thead><tbody>{examples.map(([label,code])=><tr><th scope="row">{label}</th><td class="morse-example-code">{code}</td></tr>)}</tbody></table></div><p>Every digit has five marks. This makes years and short numeric codes a useful way to practise reading signals without confusing similar letter patterns. The alphabet table above is generated from the same mapping as the tool, so the displayed chart and conversion agree.</p></section>
+   <section id="sound"><h2>Morse code sound: speed, frequency and spacing</h2><p>A written Morse message becomes a sound by treating dots and dashes as short and long beeps. At 20 words per minute, a dot lasts 60 milliseconds and a dash lasts 180 milliseconds. The gaps matter just as much as the tones.</p><div class="roman-table-wrap"><table><caption>International Morse signal timing at 20 WPM</caption><thead><tr><th scope="col">Element</th><th scope="col">Dot units</th><th scope="col">Duration</th></tr></thead><tbody><tr><td>Dot</td><td>1</td><td>60 ms</td></tr><tr><td>Dash</td><td>3</td><td>180 ms</td></tr><tr><td>Gap within a letter</td><td>1</td><td>60 ms</td></tr><tr><td>Gap between letters</td><td>3</td><td>180 ms</td></tr><tr><td>Gap between words</td><td>7</td><td>420 ms</td></tr></tbody></table></div><p>Start at a comfortable volume and 10 WPM when learning individual letters. Raise speed once the rhythm is familiar. The pitch setting changes the note's frequency, not the meaning of the code. Download WAV saves the actual generated audio, including the chosen speed, pitch and volume, as a mono 16 kHz file.</p><p>The timing follows the International Morse convention in <a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/" target="_blank" rel="noopener noreferrer">ITU-R Recommendation M.1677-1</a>. A standard reference word, PARIS, uses fifty dot units including the following word gap. The tool's displayed duration excludes trailing silence.</p></section>
+   <section id="limits"><h2>What this Morse generator and decoder can handle</h2><p>The tool supports English A-Z, all ten digits and the punctuation shown in the chart. It is not a general language translator: accents, emoji, Hindi characters and alphabets other than English A-Z are not automatically transliterated. Input case is not encoded. Copyable output uses ordinary periods and hyphens so it works in plain-text applications.</p><p>Text is limited to 1,000 characters and Morse input to 10,000 characters. Very long valid messages can still be copied, but audio generation stops at three minutes to avoid large files and slow devices. Written whitespace is normalized rather than preserving exact layout. American Morse, procedural signals and audio recording recognition are not supported.</p><p>Want to represent a message as computer bytes instead of short and long signals? Use the <a href="/tools/number-systems/binary-translator/">Binary Translator and Character Encoding Converter</a>. Encoding and Morse are two different representations; neither is a secret cipher.</p></section>
+   <section id="faq"><h2>Frequently asked questions</h2><div class="faq-stack">{faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+   <CalendarRelated currentPath={path}/>
+  </article>
+ </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<script>
+import {translateMorse,morseTimeline,morsePCM,morseWav,SAMPLE_RATE,MAX_AUDIO_SECONDS} from '../../../lib/morse-code.mjs';
+import {copyWithFeedback} from '../../../scripts/copy-feedback';
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('morse-'+id) as T;
+const form=get<HTMLFormElement>('form'),input=get<HTMLTextAreaElement>('input'),output=get<HTMLTextAreaElement>('output');
+const copy=get<HTMLButtonElement>('copy'),txt=get<HTMLButtonElement>('text-download'),play=get<HTMLButtonElement>('play'),pause=get<HTMLButtonElement>('pause'),stop=get<HTMLButtonElement>('stop'),wav=get<HTMLButtonElement>('wav');
+const speed=get<HTMLInputElement>('speed'),pitch=get<HTMLInputElement>('pitch'),volume=get<HTMLInputElement>('volume');
+const status=get('status'),audioStatus=get('audio-status'),error=get('error');
+let result:ReturnType<typeof translateMorse>|null=null,version=0,audioVersion=0;
+let ctx:AudioContext|null=null,source:AudioBufferSourceNode|null=null,paused=false;
+const direction=()=>form.querySelector<HTMLInputElement>('input[name="morse-direction"]:checked')?.value||'encode';
+function settings(){return {wpm:Number(speed.value),hz:Number(pitch.value),volume:Number(volume.value)};}
+function audioAvailable(){return !!result&&morseTimeline(result.code,Number(speed.value)).seconds<=MAX_AUDIO_SECONDS;}
+function updateAudio(){
+  get('speed-val').textContent=speed.value+' WPM';get('pitch-val').textContent=pitch.value+' Hz';get('volume-val').textContent=volume.value+'%';
+  const seconds=result?morseTimeline(result.code,Number(speed.value)).seconds:0;
+  get('length').textContent=seconds.toFixed(1)+' sec';const eligible=!!result&&seconds<=MAX_AUDIO_SECONDS;
+  play.disabled=!eligible||!!ctx;pause.disabled=!ctx;stop.disabled=!ctx;wav.disabled=!eligible;
+  pause.textContent=paused?'Resume':'Pause';
+  if(!ctx)audioStatus.textContent=!result?'Translate a message first. Maximum audio length: 3 minutes.':!eligible?'Audio exceeds 3 minutes. Shorten the message or increase the speed.':'Ready to play or download.';
+}
+function endAudio(){
+  audioVersion++;const s=source,c=ctx;source=null;ctx=null;paused=false;
+  if(s){s.onended=null;try{s.stop();}catch{}}
+  if(c&&c.state!=='closed')void c.close().catch(()=>{});
+  updateAudio();
+}
+function invalidate(){version++;result=null;output.value='';get('count').textContent='';error.textContent='';status.textContent='';input.removeAttribute('aria-invalid');copy.disabled=txt.disabled=true;endAudio();}
+function syncMode(){
+ const decode=direction()==='decode';
+ get('input-label').textContent=decode?'Morse code input':'English text';get('output-label').textContent=decode?'Text result':'Morse code result';
+ input.placeholder=decode?'... --- ... / .... ..':'Enter a message, such as HELLO';input.maxLength=decode?10000:1000;
+ get('hint').textContent=decode?'Use dots, dashes, a space between letters and / between words. Up to 10,000 characters.':'A-Z, digits and supported punctuation. Up to 1,000 text characters.';
+ input.classList.toggle('morse-mono',decode);output.classList.toggle('morse-mono',!decode);get('keys').hidden=!decode;
+}
+form.querySelectorAll('input[name="morse-direction"]').forEach(el=>el.addEventListener('change',()=>{input.value='';invalidate();syncMode();}));
+input.addEventListener('input',invalidate);
+form.addEventListener('submit',ev=>{
+ ev.preventDefault();invalidate();
+ try{result=translateMorse(direction(),input.value);output.value=result.output;
+ get('count').textContent=result.text.length+' text characters · '+result.text.split(' ').length+' words · '+result.code.replace(/[^.-]/g,'').length+' signal marks';
+ copy.disabled=txt.disabled=false;updateAudio();
+ }catch(e){error.textContent=e instanceof Error?e.message:'Unable to translate this message.';input.setAttribute('aria-invalid','true');}
+});
+get('clear').addEventListener('click',()=>{form.reset();input.value='';invalidate();syncMode();input.focus();});
+form.querySelectorAll<HTMLButtonElement>('[data-sample]').forEach(b=>b.addEventListener('click',()=>{input.value=(direction()==='decode'?b.dataset.code:b.dataset.sample)||'';invalidate();input.focus();}));
+form.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.insert||'',start=input.selectionStart,end=input.selectionEnd;
+ if(v==='back')input.setRangeText('',start===end?Math.max(0,start-1):start,end,'end');else if(input.value.length-(end-start)+v.length<=input.maxLength)input.setRangeText(v,start,end,'end');
+ invalidate();input.focus();
+}));
+copy.addEventListener('click',async()=>{if(!result)return;const v=version;try{await copyWithFeedback(result.output);if(v===version)status.textContent='Result copied.';}catch{if(v===version)status.textContent='Clipboard unavailable. Select the result to copy manually.';}});
+function download(data:Blob,name:string){
+ const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+txt.addEventListener('click',()=>{if(result)download(new Blob([result.output],{type:'text/plain;charset=utf-8'}),direction()==='encode'?'morse-code.txt':'decoded-text.txt');});
+[speed,pitch,volume].forEach(s=>s.addEventListener('input',endAudio));
+play.addEventListener('click',async()=>{
+ if(!result||!audioAvailable()||ctx)return;
+ const v=++audioVersion;
+ try{const c=new AudioContext();ctx=c;updateAudio();await c.resume();if(v!==audioVersion||ctx!==c)return;
+ const samples=morsePCM(result.code,settings()),buffer=c.createBuffer(1,samples.length,SAMPLE_RATE),channel=buffer.getChannelData(0);
+ samples.forEach((sample,i)=>channel[i]=sample/32768);
+ const s=c.createBufferSource();source=s;s.buffer=buffer;s.connect(c.destination);s.onended=()=>{if(ctx===c){endAudio();audioStatus.textContent='Playback finished.';}};
+ s.start();audioStatus.textContent='Playing Morse audio.';updateAudio();
+ }catch{if(v===audioVersion){endAudio();audioStatus.textContent='Audio playback is unavailable in this browser. Download WAV instead.';}}
+});
+pause.addEventListener('click',async()=>{
+ const c=ctx,v=audioVersion;if(!c)return;pause.disabled=true;
+ try{if(paused)await c.resume();else await c.suspend();if(v!==audioVersion||ctx!==c)return;paused=!paused;audioStatus.textContent=paused?'Paused.':'Playing Morse audio.';updateAudio();}
+ catch{if(v===audioVersion){endAudio();audioStatus.textContent='Audio playback interrupted.';}}
+});
+stop.addEventListener('click',()=>{endAudio();audioStatus.textContent='Playback stopped.';});
+wav.addEventListener('click',()=>{if(!result||!audioAvailable())return;try{const data=morseWav(morsePCM(result.code,settings()));download(new Blob([data],{type:'audio/wav'}),'morse-code.wav');audioStatus.textContent='WAV download started.';}catch(e){audioStatus.textContent=e instanceof Error?e.message:'Audio generation failed.';}});
+window.addEventListener('pagehide',endAudio);
+window.addEventListener('pageshow',()=>{syncMode();updateAudio();});
+invalidate();syncMode();
+</script>
+<style>
+.morse-direction{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.morse-direction legend{font-size:.92rem;font-weight:750;margin-bottom:8px}.morse-direction label{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:13px;cursor:pointer}.morse-direction label:has(input:checked){border-color:var(--accent);background:var(--soft)}.morse-direction input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}.morse-direction small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px}.morse-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.morse-field{min-width:0}.morse-field label{display:block;font-weight:750;margin-bottom:8px}.morse-field textarea{box-sizing:border-box;display:block;width:100%;height:180px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.65;resize:vertical;overflow-wrap:anywhere}.morse-field textarea[readonly]{background:var(--soft)}.morse-field textarea[aria-invalid=true]{border-color:#be123c}.morse-field .morse-mono,.morse-example-code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.morse-keys,.morse-examples,.morse-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.morse-keys[hidden]{display:none}.morse-keys button,.morse-examples button{font-size:.82rem;padding:7px 10px;min-height:36px}.morse-examples{margin:12px 0;color:var(--muted);font-size:.9rem}.morse-actions{margin-top:10px!important;flex-wrap:wrap}.morse-audio{margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.morse-audio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.morse-audio-head h3{margin:0 0 4px;font-size:1.2rem}.morse-audio-head p{font-size:.9rem;color:var(--muted);margin:0}.morse-duration{white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--accent);font-weight:750;border-radius:8px;padding:6px 10px}.morse-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:17px 0}.morse-settings label{font-weight:700;font-size:.9rem}.morse-settings output{float:right;color:var(--accent);font-size:.82rem}.morse-settings input{width:100%;accent-color:var(--accent);margin-top:10px}.morse-controls button{min-height:42px}.morse-chart-section{border:1px solid var(--line);background:var(--surface);padding:clamp(16px,3vw,26px);border-radius:16px;margin:24px 0}.morse-chart-section h3{font-size:1.05rem;margin:19px 0 9px}.morse-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.morse-symbol{padding:9px 6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;text-align:center;min-width:0}.morse-symbol strong{display:block;font-size:1.1rem;color:var(--ink)}.morse-symbol code{font-family:ui-monospace,Consolas,monospace;font-weight:750;color:var(--accent);font-size:.84rem;white-space:nowrap;letter-spacing:0}.morse-page .roman-error:empty,.morse-page #morse-status:empty{margin:0;min-height:0}.morse-page :focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:700px){.morse-columns,.morse-settings{grid-template-columns:1fr}.morse-field textarea{height:140px}.morse-audio{padding:14px}.morse-chart{grid-template-columns:repeat(4,minmax(0,1fr))}.morse-direction label{padding:10px;gap:8px}.morse-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.morse-controls button{width:100%;padding:9px 8px}.morse-direction small{font-size:.72rem}}@media(max-width:380px){.morse-chart{grid-template-columns:repeat(3,minmax(0,1fr))}.morse-audio-head{flex-wrap:wrap}}
+.morse-chart-section{padding:clamp(13px,2vw,20px)}.morse-chart-section .roman-tool-head{margin:0 0 12px}.morse-chart-section .roman-tool-head p{font-size:.86rem;margin:3px 0 0}.morse-chart-groups{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.92fr) minmax(0,1.05fr);gap:10px;align-items:start}.morse-chart-group{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:11px;overflow:hidden}.morse-chart-group h3{font-size:.86rem;font-weight:750;margin:0;padding:8px 9px;border-bottom:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:4px}.morse-chart-group h3 span{color:var(--muted);font-weight:500;font-size:.7rem;white-space:nowrap}.morse-chart-group .morse-chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}.morse-digits .morse-chart,.morse-punct .morse-chart{grid-template-columns:repeat(2,minmax(0,1fr))}.morse-chart-group .morse-symbol{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:5px 6px;min-height:29px;border:0;border-radius:0;text-align:left;background:var(--surface)}.morse-chart-group .morse-symbol strong{font-size:.84rem;line-height:1.1;min-width:9px}.morse-chart-group .morse-symbol code{font-size:.75rem;letter-spacing:-.04em;white-space:nowrap;line-height:1.15}.morse-chart-section>.note{font-size:.79rem;margin:9px 0 0}@media(max-width:930px){.morse-chart-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.morse-letters{grid-column:1/-1}.morse-letters .morse-chart{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:560px){.morse-chart-groups{gap:7px}.morse-letters .morse-chart{grid-template-columns:repeat(4,minmax(0,1fr))}.morse-chart-group .morse-symbol{padding:4px;min-height:28px}.morse-chart-group .morse-symbol code{font-size:.7rem}.morse-chart-group h3{padding:6px;font-size:.8rem}}@media(min-width:931px){.morse-letters .morse-chart{grid-template-columns:repeat(5,minmax(0,1fr))}.morse-punct .morse-chart{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:561px) and (max-width:930px){.morse-digits .morse-chart,.morse-punct .morse-chart{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:380px){.morse-chart-group .morse-symbol{padding:3px;min-height:26px}.morse-chart-group .morse-symbol code{font-size:.69rem}}
+/* Compact translator panel; keeps every action visible and touch-friendly. */
+.morse-compact-tool{padding:clamp(14px,2vw,22px);border-radius:16px;margin-bottom:20px}
+.morse-compact-tool .roman-tool-head{align-items:center;gap:8px;margin-bottom:12px}
+.morse-compact-tool .roman-tool-head h2{font-size:clamp(1.18rem,2.3vw,1.55rem);line-height:1.25;margin:0 0 3px}
+.morse-compact-tool .roman-tool-head p{font-size:.87rem;line-height:1.4;margin:0}
+.morse-compact-tool .roman-tool-head .tag{font-size:.74rem;white-space:nowrap}
+.morse-compact-tool .morse-direction{gap:8px;margin-bottom:11px}
+.morse-compact-tool .morse-direction legend{font-size:.79rem;margin-bottom:5px}
+.morse-compact-tool .morse-direction label{padding:8px 10px;border-radius:9px;gap:9px;font-size:.9rem;line-height:1.25}
+.morse-compact-tool .morse-direction small{font-size:.75rem;margin-top:2px}
+.morse-compact-tool .morse-direction input{width:16px;height:16px;margin:0}
+.morse-compact-tool .morse-columns{gap:10px}
+.morse-compact-tool .morse-field label{font-size:.9rem;margin-bottom:5px}
+.morse-compact-tool .morse-field textarea{height:126px;min-height:96px;padding:10px 11px;line-height:1.5;border-radius:9px;font-size:.98rem}
+.morse-compact-tool .morse-field .note{font-size:.78rem;line-height:1.35;margin:5px 0 0}
+.morse-compact-tool .morse-examples{gap:6px;margin:9px 0 5px;font-size:.79rem}
+.morse-compact-tool .morse-examples button,.morse-compact-tool .morse-keys button{min-height:34px;padding:5px 9px;border-radius:8px;font-size:.76rem}
+.morse-compact-tool .morse-keys{gap:5px;margin-top:5px}
+.morse-compact-tool .morse-actions{margin-top:8px!important;gap:7px}
+.morse-compact-tool .morse-actions button,.morse-compact-tool .morse-controls button{font-size:.86rem;min-height:40px;padding:8px 13px;border-radius:8px}
+.morse-compact-tool .morse-audio{margin-top:12px;padding:12px 14px;border-radius:11px}
+.morse-compact-tool .morse-audio-head h3{font-size:1.02rem;margin:0 0 2px}
+.morse-compact-tool .morse-audio-head p{font-size:.78rem;line-height:1.35}
+.morse-compact-tool .morse-duration{font-size:.78rem;padding:5px 7px}
+.morse-compact-tool .morse-settings{gap:12px;margin:11px 0 8px}
+.morse-compact-tool .morse-settings label{font-size:.81rem}
+.morse-compact-tool .morse-settings output{font-size:.76rem}
+.morse-compact-tool .morse-settings input{display:block;margin:5px 0 0;min-height:24px}
+.morse-compact-tool .morse-controls{gap:7px}
+.morse-compact-tool #morse-audio-status{font-size:.76rem;line-height:1.4;margin:7px 0 0}
+.morse-compact-tool .roman-tool-foot{margin-top:10px;padding-top:8px;gap:6px;font-size:.76rem;line-height:1.35}
+@media(max-width:700px){
+ .morse-compact-tool .roman-tool-head{align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+ .morse-compact-tool .morse-field textarea{height:105px;padding:9px 10px}
+ .morse-compact-tool .morse-columns{gap:9px}
+ .morse-compact-tool .morse-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .morse-compact-tool .morse-actions button{width:100%;padding:8px 6px;margin:0}
+ .morse-compact-tool .morse-audio{padding:10px}
+ .morse-compact-tool .morse-audio-head{gap:5px;flex-wrap:nowrap}
+ .morse-compact-tool .morse-settings{gap:5px;margin:9px 0}
+ .morse-compact-tool .morse-settings label{display:grid;grid-template-columns:58px 58px minmax(0,1fr);align-items:center;gap:4px;min-height:31px}
+ .morse-compact-tool .morse-settings output{float:none;white-space:nowrap;text-align:left}
+ .morse-compact-tool .morse-settings input{margin:0;min-width:0}
+ .morse-compact-tool .morse-controls button{padding:8px 6px}
+}
+</style>
+</BaseLayout>

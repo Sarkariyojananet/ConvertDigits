@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import {categories} from '../data/categories';
 import {SUPPORT_EMAIL} from '../data/site-contact';
 const path='/contact/';
-const title='Contact Us | ConvertDigits';
+const title='Contact Us – Report Issues & Feedback | ConvertDigits';
 const description='Contact ConvertDigits by email to report a conversion error, tool issue, accessibility problem or suggest an improvement.';
 const tools=categories.flatMap(c=>c.tools.filter(t=>'href' in t)).map(t=>({href:t.href,name:t.name}));
 const url=new URL(path,Astro.site).href;
