@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import IssueNotice from '../../../components/IssueNotice.astro';
 import CalendarRelated from '../../../components/CalendarRelated.astro';
-import {GREGORIAN_MONTHS,HEBREW_MONTH_LABELS,MIN_GREGORIAN_YEAR,MAX_GREGORIAN_YEAR,MIN_HEBREW_YEAR,MAX_HEBREW_YEAR,convertHebrewDate,hebrewMonths} from '../../../lib/hebrew-calendar.mjs';
+import {GREGORIAN_MONTHS,convertHebrewDate} from '../../../lib/hebrew-calendar.mjs';
 const path='/tools/calendars/hebrew-date-converter/';
 const title='Hebrew Date Converter | Gregorian to Jewish Calendar';
 const description='Convert Gregorian dates to Hebrew (Jewish) calendar dates and back. Find the correct leap-year month, weekday and Hebrew year length, and download results as PDF.';

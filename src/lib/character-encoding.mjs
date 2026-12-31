@@ -59,6 +59,7 @@ function parseCodePoints(input) {
   return String.fromCodePoint(...values);
 }
 
+/** @param {{input?: unknown, encoding?: string, mode?: string}} [options] */
 export function convertCharacterEncoding({ input, encoding = 'utf-8', mode = 'text' } = {}) {
   if (!encodings.has(encoding)) throw Error('Choose a supported character encoding.');
   if (typeof input !== 'string' || !input.length) throw Error('Enter text or character codes first.');

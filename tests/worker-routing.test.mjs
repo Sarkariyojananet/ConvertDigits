@@ -26,3 +26,15 @@ test('301 rules cover exact canonical directory URLs only, not root, unknown pat
   assert.throws(() => staticSlashRedirects('<loc>https://elsewhere.example/about/</loc>'));
   assert.throws(() => staticSlashRedirects('<loc>https://convertdigits.com/about/?x=1</loc>'));
 });
+
+test('Git and Cloudflare asset ignore policies retain required safeguards', () => {
+  const gitIgnore = new Set(readFileSync(new URL('../.gitignore', import.meta.url), 'utf8').split(/\r?\n/));
+  for (const pattern of ['node_modules/', 'dist/', '.astro/', '.wrangler/', '.env', '.env.*', '.dev.vars*', '.npmrc', '*.key', '*.pem', '*.tsbuildinfo']) {
+    assert(gitIgnore.has(pattern), 'Missing Git ignore: ' + pattern);
+  }
+  const assetsIgnore = new Set(readFileSync(new URL('../public/.assetsignore', import.meta.url), 'utf8').split(/\r?\n/));
+  for (const pattern of ['**/.git', '**/.env*', '**/.dev.vars*', '**/.npmrc', '**/*.key', '**/*.map', '/src/', '/tests/', '/docs/', '/package.json', '/wrangler.jsonc']) {
+    assert(assetsIgnore.has(pattern), 'Missing asset ignore: ' + pattern);
+  }
+  for (const necessary of ['_headers', '_redirects', '/_headers', '/_redirects', 'licenses/', '/licenses/']) assert(!assetsIgnore.has(necessary), 'Do not exclude required config or licenses');
+});

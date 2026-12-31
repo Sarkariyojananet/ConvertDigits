@@ -7,9 +7,10 @@ const path='/tools/number-systems/morse-code-translator/';
 const title='Morse Code Translator, Generator & Decoder | ConvertDigits';
 const description='Translate English text to Morse code or decode dots and dashes. Play adjustable-speed Morse audio, download WAV, and use the alphabet chart for free.';
 const url=new URL(path,Astro.site).href;
-const letters=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-const digits=Array.from('0123456789');
-const punctuation=Object.keys(MORSE).filter(k=>!letters.includes(k)&&!digits.includes(k));
+const entries=Object.entries(MORSE);
+const letters=entries.filter(([ch])=>/^[A-Z]$/.test(ch));
+const digits=entries.filter(([ch])=>/^[0-9]$/.test(ch));
+const punctuation=entries.filter(([ch])=>!/^[A-Z0-9]$/.test(ch));
 const faqs=[
  {q:'How do I translate English to Morse code?',a:'Choose Text to Morse, enter letters A-Z, digits or supported punctuation, then click Translate. Separate words appear with a slash between them. Copy the code or listen to the same message.'},
  {q:'How do I decode Morse code into English?',a:'Choose Morse to text and paste dots and dashes. Leave a space between each letter and use a slash between words. The tool rejects unrecognized groups instead of guessing where one character ends.'},
@@ -69,9 +70,9 @@ const schema={'@context':'https://schema.org','@graph':[
  <IssueNotice toolPath={path}/>
  <section class="morse-chart-section" id="morse-chart"><div class="roman-tool-head"><div><h2>Morse code alphabet and numbers</h2><p>Find a letter or digit quickly. Each card displays the exact dot-and-dash sequence used by the translator.</p></div></div>
   <div class="morse-chart-groups">
-   <div class="morse-chart-group morse-letters"><h3>Alphabet <span>A–Z</span></h3><div class="morse-chart" aria-label="Morse alphabet">{letters.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
-   <div class="morse-chart-group morse-digits"><h3>Numbers <span>0–9</span></h3><div class="morse-chart" aria-label="Morse digits">{digits.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
-   <div class="morse-chart-group morse-punct"><h3>Punctuation</h3><div class="morse-chart" aria-label="Morse punctuation">{punctuation.map(ch=><div class="morse-symbol"><strong>{ch}</strong><code>{MORSE[ch]}</code></div>)}</div></div>
+   <div class="morse-chart-group morse-letters"><h3>Alphabet <span>A–Z</span></h3><div class="morse-chart" aria-label="Morse alphabet">{letters.map(([ch,code])=><div class="morse-symbol"><strong>{ch}</strong><code>{code}</code></div>)}</div></div>
+   <div class="morse-chart-group morse-digits"><h3>Numbers <span>0–9</span></h3><div class="morse-chart" aria-label="Morse digits">{digits.map(([ch,code])=><div class="morse-symbol"><strong>{ch}</strong><code>{code}</code></div>)}</div></div>
+   <div class="morse-chart-group morse-punct"><h3>Punctuation</h3><div class="morse-chart" aria-label="Morse punctuation">{punctuation.map(([ch,code])=><div class="morse-symbol"><strong>{ch}</strong><code>{code}</code></div>)}</div></div>
   </div>
   <p class="note">The slash between words is a written separator, not a transmitted sound. The slash character itself has the code -..-.</p>
  </section>

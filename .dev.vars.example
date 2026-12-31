@@ -1,4 +1,0 @@
-# Local placeholders only. Never commit the actual receiving address or secret.
-CONTACT_DESTINATION="verified-inbox@example.com"
-TURNSTILE_SITE_KEY="your-public-site-key"
-TURNSTILE_SECRET="your-private-secret-key"

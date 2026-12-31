@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import IssueNotice from '../../../components/IssueNotice.astro';
 import CalendarRelated from '../../../components/CalendarRelated.astro';
-import {GREGORIAN_MONTHS,BS_MONTHS,convertNepaliDate,bsMonthLength,MIN_BS_YEAR,MAX_BS_YEAR,MIN_AD_DATE,MAX_AD_DATE,MIN_BS_DATE,MAX_BS_DATE} from '../../../lib/nepali-calendar.mjs';
+import {GREGORIAN_MONTHS,BS_MONTHS,convertNepaliDate,bsMonthLength} from '../../../lib/nepali-calendar.mjs';
 const path='/tools/calendars/nepali-date-converter/';
 const title='Nepali Date Converter (BS to AD & AD to BS) | Bikram Sambat';
 const description='Convert Nepali Bikram Sambat dates to Gregorian dates and back. Check BS month lengths, weekdays, date limits and download your converted result as a PDF.';
@@ -70,7 +70,7 @@ const schema={'@context':'https://schema.org','@graph':[
 <script type="application/ld+json" set:html={JSON.stringify(schema)}/>
 <script>
 import { copyWithFeedback } from '../../../scripts/copy-feedback';
-import {convertNepaliDate,GREGORIAN_MONTHS,BS_MONTHS,MIN_BS_YEAR,MAX_BS_YEAR,MIN_AD_DATE,MAX_AD_DATE,MIN_BS_DATE,MAX_BS_DATE} from '../../../lib/nepali-calendar.mjs';
+import {convertNepaliDate,GREGORIAN_MONTHS,BS_MONTHS,MIN_AD_DATE,MAX_AD_DATE,MIN_BS_DATE,MAX_BS_DATE} from '../../../lib/nepali-calendar.mjs';
 import {downloadCalendarPdf} from '../../../lib/calendar-pdf.mjs';
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('nepali-'+id) as T;
 const form=get<HTMLFormElement>('form'),source=get<HTMLSelectElement>('source'),day=get<HTMLInputElement>('day'),month=get<HTMLSelectElement>('month'),year=get<HTMLInputElement>('year'),error=get('error'),range=get('range'),copy=get<HTMLButtonElement>('copy'),pdf=get<HTMLButtonElement>('pdf'),status=get('copy-status'),pdfStatus=get('pdf-status');
