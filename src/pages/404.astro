@@ -4,42 +4,73 @@ import { categories } from '../data/categories';
 const activeCategories = categories
   .map(c => ({ ...c, liveCount: c.tools.filter(t => 'href' in t).length }))
   .filter(c => c.liveCount > 0);
+const quickLinks = [
+  { href: '/tools/roman-numerals/roman-numeral-converter/', label: 'Roman Numeral Converter' },
+  { href: '/tools/number-words/number-to-words-converter/', label: 'Number to Words' },
+  { href: '/tools/date-time/time-duration-calculator/', label: 'Time Duration Calculator' }
+];
 ---
 <BaseLayout
   title="Page not found | ConvertDigits"
-  description="This page is not available. Browse active ConvertDigits converters and category guides."
+  description="The page you requested is unavailable. Find a working conversion tool or report a broken link."
   canonical={false}
 >
   <div class="wrap not-found-page">
-    <span class="eyebrow">404 · Page not found</span>
-    <h1>We couldn’t find that page</h1>
-    <p class="lede">The link may be outdated, misspelled, or point to a tool that is still planned. Try one of the working conversion categories below.</p>
-    <div class="actions">
-      <a class="button" href="/">Back to homepage</a>
-      <a class="button secondary" href="/contact/">Report a broken link</a>
+    <div class="error-hero">
+      <span class="error-code" aria-label="Error 404">404</span>
+      <div>
+        <span class="eyebrow">Page not found</span>
+        <h1>That page isn't here</h1>
+        <p class="lede">The address may have a typo or the link may be outdated. Your next conversion is only a click away.</p>
+        <div class="actions">
+          <a class="button" href="/#categories">Find a tool</a>
+          <a class="button secondary" href="/">Back to homepage</a>
+        </div>
+      </div>
     </div>
-    <section class="not-found-grid" aria-label="Working conversion categories">
-      {activeCategories.map(c => (
-        <a class="not-found-card" href={'/tools/' + c.id + '/'}>
-          <span class="tag live-tag">{c.liveCount} available</span>
-          <h2>{c.title}</h2>
-          <p>{c.summary}</p>
-        </a>
-      ))}
+    <section class="popular-links" aria-labelledby="popular-heading">
+      <h2 id="popular-heading">Try a popular tool</h2>
+      <ul>
+        {quickLinks.map(tool => (
+          <li><a href={tool.href}>{tool.label} <span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
     </section>
+    <section aria-labelledby="categories-heading">
+      <h2 id="categories-heading">Browse all conversion categories</h2>
+      <div class="not-found-grid">
+        {activeCategories.map(c => (
+          <a class="not-found-card" href={'/tools/' + c.id + '/'}>
+            <span class="tag live-tag">{c.liveCount} tools</span>
+            <h3>{c.title}</h3>
+            <p>{c.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <p class="report-link">Followed a broken link on ConvertDigits? <a href="/contact/">Let us know</a> so we can fix it.</p>
   </div>
 </BaseLayout>
 <style>
-  .not-found-page { max-width: 860px; padding-top: 42px; padding-bottom: 56px; }
-  .not-found-page h1 { font-size: clamp(2rem, 4.6vw, 3rem); margin: 10px 0 12px; }
-  .not-found-page .lede { margin-bottom: 20px; }
-  .not-found-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
-  .not-found-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--ink); }
-  .not-found-card:hover { border-color: var(--accent); }
-  .not-found-card h2 { font-size: 1.08rem; margin: 2px 0 0; color: var(--ink); }
+  .not-found-page { max-width: 900px; padding-top: 36px; padding-bottom: 48px; }
+  .error-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(16px, 4vw, 32px); align-items: center; padding: clamp(18px, 4vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .error-code { color: var(--accent); font-size: clamp(3.75rem, 9vw, 6.5rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+  .not-found-page h1 { font-size: clamp(1.8rem, 4.6vw, 2.8rem); margin: 8px 0 10px; }
+  .not-found-page .lede { margin-bottom: 18px; }
+  .not-found-page h2 { font-size: 1.25rem; margin: 26px 0 12px; }
+  .popular-links ul { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; }
+  .popular-links a { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .9rem; font-weight: 650; text-decoration: none; }
+  .popular-links span { color: var(--accent); }
+  .not-found-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .not-found-card { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--ink); }
+  .popular-links a:hover, .not-found-card:hover { border-color: var(--accent); }
+  .not-found-card h3 { font-size: 1.08rem; margin: 2px 0 0; color: var(--ink); }
   .not-found-card p { font-size: .9rem; color: var(--muted); margin: 0; line-height: 1.5; }
+  .report-link { margin: 24px 0 0; color: var(--muted); font-size: .94rem; }
   @media (max-width: 600px) {
-    .not-found-page { padding-top: 28px; padding-bottom: 40px; }
-    .not-found-grid { grid-template-columns: 1fr; }
+    .not-found-page { padding-top: 20px; padding-bottom: 32px; }
+    .error-hero { grid-template-columns: 1fr; gap: 10px; }
+    .popular-links ul, .not-found-grid { grid-template-columns: 1fr; }
+    .error-code { font-size: 3.75rem; }
   }
 </style>

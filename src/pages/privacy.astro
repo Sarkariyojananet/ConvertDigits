@@ -17,7 +17,8 @@ const sections = [
   path="/privacy/"
   eyebrow="Privacy and data handling"
   heading="Privacy policy"
-  lede="ConvertDigits tools are built to run locally in your browser without accounts or conversion APIs. This policy explains what stays on your device, what a hosting provider may log and how optional Google Analytics works and how you can manage your choices."
+  lede="ConvertDigits tools are built to run locally in your browser without accounts or conversion APIs. This policy explains what stays on your device, what our hosting provider may process, how optional Google Analytics works, and how to change your privacy choices."
+  updated="1 January 2027"
   sections={sections}
 >
   <section id="summary">
@@ -53,15 +54,29 @@ const sections = [
 
   <section id="ads-analytics">
     <h2>Cookies, analytics and future advertising</h2>
-    <p>We use Google Analytics 4 (provided by Google) only if you choose Allow analytics. We use it to understand aggregate visits, devices and page usage and improve our free tools. Google Analytics may set first-party cookies such as <code>_ga</code> and <code>_ga_*</code> to distinguish visits. The site is configured not to enable Google Signals or advertising personalization. Our page-view measurement omits URL queries and fragments and does not send the numbers, dates, text, uploaded fonts or generated results you enter in our tools.</p><p>You can reject analytics at any time, or change a previous choice using <button type="button" class="secondary analytics-preferences-inline" data-analytics-preferences hidden>Privacy choices</button> in the footer or on this page. We remember your choice locally for up to 180 days; accepting enables measurement, while rejecting prevents future measurement by this tag and removes its readable first-party cookies. Rejecting does not erase data already transmitted. You can also clear site data in your browser. Read <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses data from partner sites</a>.</p>
+    <p>We use Google Analytics 4 (provided by Google) to understand visits and which pages or devices need improvement. It is off by default and loads only after you select <strong>Allow analytics</strong>. Rejecting or withdrawing consent does not restrict any converter.</p>
+    <h3>What is stored or measured?</h3>
+    <ul>
+      <li><strong>Consent preference:</strong> We remember your choice in local browser storage for up to 180 days, including when you reject analytics.</li>
+      <li><strong>Analytics cookies:</strong> After consent, Google Analytics may set first-party cookies such as <code>_ga</code> and <code>_ga_*</code> to distinguish visits. Our tag sets a 180-day cookie expiry without extending it on every visit.</li>
+      <li><strong>Page measurement:</strong> The site sends canonical page URLs without query strings or fragments, page titles, and limited referrer information. Google may process device, browser, network and usage information to provide analytics reports. Numbers, dates, typed text, custom font files and generated results are not included in our measurement code.</li>
+      <li><strong>Advertising:</strong> Our analytics tag disables Google Signals and ad personalization. We have not enabled AdSense or advertising tags.</li>
+    </ul>
+    <h3>Change your choice at any time</h3>
+    <ol>
+      <li>Open <button type="button" class="secondary analytics-preferences-inline" data-analytics-preferences hidden>Privacy choices</button> here or use the Privacy choices button in the footer.</li>
+      <li>Select Reject analytics to withdraw consent, or Allow analytics to enable it. Rejecting stops future measurement by our tag and removes its accessible first-party analytics cookies.</li>
+      <li>You can also clear site data in your browser. Withdrawing consent does not delete information already transmitted to Google.</li>
+    </ol>
+    <p>Read <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses data from partner sites</a>.</p>
     <div class="policy-callout">
-      <p><strong>If advertising is added later:</strong> If we enable an advertising service such as Google AdSense in the future, third parties may use cookies, web beacons, IP addresses or similar technologies to serve and measure ads. Before those services are activated, we will update this notice to identify the providers, explain the relevant data uses and provide the required consent and privacy choices. For information about Google advertising, see <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses data on partner sites</a>. These advertising services are not active at present.</p>
+      <p><strong>Future advertising:</strong> Advertising is not active at present. If ConvertDigits later uses Google AdSense or another advertising service, we will update this notice before activation and implement the applicable consent and privacy controls. For example, Google requires a certified consent management platform when serving ads in the EEA, UK and Switzerland. Our current optional analytics choice is not advertising consent. See <a href="https://support.google.com/adsense/answer/13554116" target="_blank" rel="noopener noreferrer">Google's publisher consent guidance</a>.</p>
     </div>
   </section>
 
   <section id="contact">
     <h2>Contact and feedback</h2>
-    <p>The <a href="/contact/">Contact us</a> page provides our direct email address (<a href="mailto:contact@convertdigits.com">contact@convertdigits.com</a>) and does not store messages or submit a form to a website server. Clicking the email link opens your own email application; any message you choose to send is handled by your email provider and our email inbox as needed to review feedback or reply. Please do not include passwords, government ID numbers, bank details or other sensitive personal information.</p><p>For privacy questions or a request concerning an email you sent to us, use the same public contact address. Clearing browser site data removes your saved appearance and analytics preferences; downloaded files remain on your device until you delete them.</p>
+    <p>The <a href="/contact/">Contact us</a> page provides our direct email address (<a href="mailto:contact@convertdigits.com">contact@convertdigits.com</a>) and does not store messages or submit a form to a website server. Clicking the email link opens your own email application; any message you choose to send is handled by your email provider and our email service, including forwarding to our inbox. We use the information you provide to review feedback, answer questions, or resolve reported issues. Please do not include passwords, government ID numbers, bank details or other sensitive personal information.</p><p>For privacy questions, or to request access to, correction or deletion of personal information you shared in an email, use the same public contact address. We may need to verify the request, and applicable legal or security requirements may affect what we can delete. Clearing browser site data removes your saved appearance and analytics preferences; downloaded files remain on your device until you delete them.</p>
   </section>
 
   <section id="hosting">
